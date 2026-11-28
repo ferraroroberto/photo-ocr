@@ -28,6 +28,7 @@ STAGES: dict[str, tuple[str, dict[str, bytes]]] = {
     "doc_refs": ("$docRefsExit", {"README.md": b"\xff\xfe not utf-8\n"}),
     "dead_code": ("$deadCodeExit", {"broken.py": b"def f(:\n"}),
     "windows_only": ("$windowsOnlyExit", {"tests/test_broken.py": b"def f(:\n"}),
+    "probe_fake": ("$probeFakeExit", {"tests/test_broken.py": b"def f(:\n"}),
     "usage_track": ("$usageTrackExit", {"app/webapp/static/broken.js": b"const s = 'never closed;\n"}),
     # The map must exist and parse before the code is read, so a bare one rides along.
     "ux_surface": ("$uxSurfaceExit", {
@@ -37,7 +38,13 @@ STAGES: dict[str, tuple[str, dict[str, bytes]]] = {
 }
 
 # Rules a table must name to be valid at all; the other ratchets run on `enabled` alone.
-TABLE_EXTRA = {"usage_track": 'rules = ["untracked-control"]\n'}
+TABLE_EXTRA = {
+    "usage_track": 'rules = ["untracked-control"]\n',
+    "probe_fake": 'probes = ["src/*.py"]\n',
+}
+
+# Where a ratchet reads an empty baseline from, when it is not the entries file at the root.
+BASELINES = {"probe_fake": (".ratchets/probe-fake.json", b'{"version": 1, "hits": []}\n')}
 
 
 def _git(root: Path, *args: str) -> None:
@@ -49,9 +56,12 @@ def _git(root: Path, *args: str) -> None:
 
 @pytest.mark.parametrize("name", STAGES)
 def test_an_unreadable_tree_exits_three_not_a_pass(name: str, tmp_path: Path) -> None:
+    baseline_rel, baseline = BASELINES.get(
+        name, (f".{name.replace('_', '-')}-ratchet-baseline.json", b'{"version": 1, "entries": []}\n')
+    )
     files = {
         ".fleet.toml": f"[{name}_ratchet]\nenabled = true\n{TABLE_EXTRA.get(name, '')}".encode(),
-        f".{name.replace('_', '-')}-ratchet-baseline.json": b'{"version": 1, "entries": []}\n',
+        baseline_rel: baseline,
         **STAGES[name][1],
     }
     for rel, data in files.items():
