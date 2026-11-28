@@ -139,6 +139,17 @@ gate, naming the file and rule; a test module it cannot read or parse fails as N
 A test that needs Windows takes the marker; a hit the ratchet gets wrong carries
 `windows-only-exempt: <reason>`.
 
+The probe fake ratchet (`scripts/probe_fake_ratchet.py`, rules in `.fleet.toml`
+`[probe_fake_ratchet]`) holds the process and port probes listed in `probes` to a fake
+test per platform (win32 and darwin), because the gate runs on Windows only and a probe
+can read macOS differently. It fails the gate when a listed probe has no test reaching it
+that names a platform, beyond `.ratchets/probe-fake.json` (empty), and when a branch
+changes a listed probe without changing such a test. A branch that touches a probe also
+prints `MAC_NIGHTLY: unverified`: the fakes stand in for the Mac until its next green
+night. Vendored copies that probe stay out of `probes`; the scaffold pins them. A probe
+that reads the same on every OS carries `probe-fake-exempt: <reason>`. Exit 3 (no merge
+base, or a file that cannot be read or parsed) fails as NOT CONFIRMED, never a pass.
+
 ## Surfaces and loopback ports
 
 Each surface the suite opens is tagged `surface(page, "<id>")` from the vendored

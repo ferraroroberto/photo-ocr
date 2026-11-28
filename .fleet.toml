@@ -95,6 +95,7 @@ poll = { src = "app/webapp/static/_vendored/poll", sha = "f911e1c5adc679fee1522e
 windows_only_ratchet = { src = "scripts/windows_only_ratchet.py", sha = "48db2132dab2dfc38b6154948ca17fd1f4b9232f", dest = "scripts/windows_only_ratchet.py" }
 request_budget_probe = { src = "tests/e2e/budget/_request_budget.py", sha = "ce2242f45e2f844d7806cd04c2a275d245f8dae5", dest = "tests/e2e/budget/_request_budget.py" }
 webkit_budget_check = { src = "scripts/tools/webkit_budget_check.py", sha = "48d235419a5f2d3c52ebc6de75a52c279acedab3", dest = "scripts/tools/webkit_budget_check.py" }
+probe_fake_ratchet = { src = "scripts/probe_fake_ratchet.py", sha = "d650fd33d779c20a27a13456156b87924b6c097c", dest = "scripts/probe_fake_ratchet.py" }
 
 # [static_ratchet] -- the scaffold's baseline-and-ratchet static analysis. The gate
 # (scripts/verify-before-ship.ps1) runs scripts/static_ratchet_gate.py, which wraps
@@ -459,3 +460,14 @@ enabled    = true
 baseline   = ".ratchets/windows-only.json"
 marker     = "windows_only"
 test_paths = ["tests/**"]
+
+# [probe_fake_ratchet] -- the scaffold's ratchet on per-platform fake tests for this repo's own
+# process and port probes. The gate runs scripts/probe_fake_ratchet.py: it fails when a declared
+# probe has no test reaching it that fakes each platform (win32, darwin), and when the branch changes
+# a probe with no change to such a test. Vendored copies that probe stay out of `probes`: the
+# scaffold pins them. Exit 3 (git unusable, no merge base, a file that cannot be read or parsed) is
+# its own failure, never a pass. Procedure + limits: project-scaffolding docs/probe-fake-ratchet.md.
+[probe_fake_ratchet]
+enabled  = true
+baseline = ".ratchets/probe-fake.json"
+probes   = ["app/webapp/manager.py", "scripts/run_named_tunnel.py"]

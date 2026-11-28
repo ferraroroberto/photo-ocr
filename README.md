@@ -302,6 +302,7 @@ photo-ocr/
 │   ├── usage_track_scan.py      vendored sibling of the usage track ratchet: the HTML and JS readers
 │   ├── ux_surface_ratchet.py    vendored ratchet on `data-surface` ids vs the map; `ux_surface_map.py` renders the page
 │   ├── windows_only_ratchet.py  vendored baseline-and-ratchet on tests that need Windows but lack the `windows_only` marker the Mac nightly deselects
+│   ├── probe_fake_ratchet.py    vendored baseline-and-ratchet on process/port probes lacking a per-platform fake test
 │   ├── request_budget_ratchet.py  vendored baseline-and-ratchet on polls, background loops, handler scans and default-pool use; sibling request_budget_scan.py holds the readers
 │   ├── run-e2e.ps1              e2e leg runner (used by the pre-ship gate)
 │   ├── design_review_synthetic.py  throwaway webapp for /design-review's synthetic and e2e runs

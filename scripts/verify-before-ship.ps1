@@ -207,6 +207,17 @@ try {
     if ($windowsOnlyExit -eq 3) { Fail "windows-only ratchet NOT CONFIRMED (git unusable, or a test module could not be read or parsed)." }
     if ($windowsOnlyExit -ne 0) { Fail "windows-only ratchet failed (a test needing Windows lacks the windows_only marker, or a bad table or baseline)." }
 
+    # Probe fake ratchet: fails when a declared process or port probe has no test that fakes each
+    # platform beyond .ratchets/probe-fake.json, or the branch changes a probe with no change to
+    # such a test. Exit 3 (git unusable, no merge base with origin/main, a file that cannot be read
+    # or parsed) is its own failure, never a pass or a skip. A probe change is judged against the
+    # whole tree's tests, so it is not path-routed.
+    Write-Host "==> probe fake ratchet..." -ForegroundColor Cyan
+    & $python "scripts/probe_fake_ratchet.py"
+    $probeFakeExit = $LASTEXITCODE
+    if ($probeFakeExit -eq 3) { Fail "probe fake ratchet NOT CONFIRMED (git unusable, no merge base, or a file could not be read or parsed)." }
+    if ($probeFakeExit -ne 0) { Fail "probe fake ratchet failed (a probe lacks a per-platform fake test, or a bad table or baseline)." }
+
     # Runtime write probe, first half: what already sits untracked or ignored under the
     # code folders, so the probe after the test runs names only what they wrote.
     $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"
