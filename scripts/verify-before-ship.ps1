@@ -218,6 +218,10 @@ try {
     if ($probeFakeExit -eq 3) { Fail "probe fake ratchet NOT CONFIRMED (git unusable, no merge base, or a file could not be read or parsed)." }
     if ($probeFakeExit -ne 0) { Fail "probe fake ratchet failed (a probe lacks a per-platform fake test, or a bad table or baseline)." }
 
+    Write-Host "==> glossary ratchet (no new use of an avoided word)..." -ForegroundColor Cyan
+    & $python "scripts/glossary_ratchet.py"
+    if ($LASTEXITCODE -ne 0) { Fail "glossary ratchet failed or was NOT CONFIRMED." }
+
     # Runtime write probe, first half: what already sits untracked or ignored under the
     # code folders, so the probe after the test runs names only what they wrote.
     $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"

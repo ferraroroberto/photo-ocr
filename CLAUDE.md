@@ -47,3 +47,7 @@ Mobile-first photo OCR — capture/upload N photos of a document, screen, or pag
 - Typical green: **~2.5 min**. Investigate at **>5 min**; treat as wedged at **>10 min**.
 - Flaky leg: the WebKit/iPhone e2e projection can wedge on the hosted runner (capped by `timeout-minutes: 10`); a wedge is a flake, not the diff.
 - CI's only signal beyond the local gate is the clean machine (uncommitted file, dev-box-only dependency, state-dependent test) and the hosted-runner timing of the e2e suite. Its e2e surface = `app/webapp/`, `src/`, `tests/e2e/`, `scripts/verify-before-ship.ps1`, `scripts/classify_e2e.py`, `requirements*.txt`, `.github/workflows/ci.yml`. A diff touching none of these (docs, markdown, desktop `assets/`) gains nothing from CI.
+
+## Naming
+
+Before naming anything, read the fleet glossary (`docs/fleet-glossary.md`) and this repo's `GLOSSARY.md`. The glossary ratchet (`scripts/glossary_ratchet.py`) in the gate fails a new use of a word either lists under _Avoid_.
