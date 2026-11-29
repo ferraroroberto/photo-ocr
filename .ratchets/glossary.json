@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "entries": [
+    {"key": ".fleet.toml", "counts": {"avoided-word": 2}},
+    {"key": "CLAUDE.md", "counts": {"avoided-word": 2}},
+    {"key": "README.md", "counts": {"avoided-word": 4}},
+    {"key": "app/webapp/static/_vendored/icons/README.md", "counts": {"avoided-word": 1}},
+    {"key": "docs/architecture.mmd", "counts": {"avoided-word": 1}},
+    {"key": "docs/gate.md", "counts": {"avoided-word": 2}},
+    {"key": "docs/iphone-debugging.md", "counts": {"avoided-word": 2}},
+    {"key": "scripts/verify-before-ship.ps1", "counts": {"avoided-word": 1}},
+    {"key": "tests/e2e/conftest.py", "counts": {"avoided-word": 2}},
+    {"key": "tests/test_conventions_ratchet_gate.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/test_docs_ratchet_gate.py", "counts": {"avoided-word": 2}},
+    {"key": "tests/test_gate_result.py", "counts": {"avoided-word": 1}},
+    {"key": "tests/test_static_ratchet_gate.py", "counts": {"avoided-word": 2}}
+  ]
+}

@@ -304,6 +304,7 @@ photo-ocr/
 │   ├── windows_only_ratchet.py  vendored baseline-and-ratchet on tests that need Windows but lack the `windows_only` marker the Mac nightly deselects
 │   ├── probe_fake_ratchet.py    vendored baseline-and-ratchet on process/port probes lacking a per-platform fake test
 │   ├── request_budget_ratchet.py  vendored baseline-and-ratchet on polls, background loops, handler scans and default-pool use; sibling request_budget_scan.py holds the readers
+│   ├── glossary_ratchet.py      vendored baseline-and-ratchet on words the fleet and repo glossaries avoid
 │   ├── run-e2e.ps1              e2e leg runner (used by the pre-ship gate)
 │   ├── design_review_synthetic.py  throwaway webapp for /design-review's synthetic and e2e runs
 │   ├── disposable_webapp.py     free-port throwaway webapp shared by the e2e autoboot and the synthetic run
