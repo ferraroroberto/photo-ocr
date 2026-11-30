@@ -150,6 +150,17 @@ night. Vendored copies that probe stay out of `probes`; the scaffold pins them. 
 that reads the same on every OS carries `probe-fake-exempt: <reason>`. Exit 3 (no merge
 base, or a file that cannot be read or parsed) fails as NOT CONFIRMED, never a pass.
 
+The personal data ratchet (`scripts/personal_data_ratchet.py`, rules in `.fleet.toml`
+`[personal_data_ratchet]`) reads every tracked text file except `LICENSE` and the vendored
+copies, and counts, per file and rule, absolute local paths, personal email addresses, the
+owner's handle used as a value and words from a term list kept outside the repo
+(`~/.config/personal-data/terms.toml`, or the file `PERSONAL_DATA_TERMS` names). A count
+above `.ratchets/personal-data.json` fails the gate, naming the file, line and rule and
+never the matched text. A term rule with no list to read fails as NOT CONFIRMED (exit 3),
+never a pass. The CI runner has no list, so the workflow declares an empty one and warns
+that only the pattern rules are checked there. The baseline only shrinks
+(`--update-baseline`); a hit that must stay carries `<rule>-exempt: <reason>`.
+
 ## Surfaces and loopback ports
 
 Each surface the suite opens is tagged `surface(page, "<id>")` from the vendored

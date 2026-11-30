@@ -222,6 +222,17 @@ try {
     & $python "scripts/glossary_ratchet.py"
     if ($LASTEXITCODE -ne 0) { Fail "glossary ratchet failed or was NOT CONFIRMED." }
 
+    # Personal data ratchet: fails when a tracked file's count of local paths, personal emails,
+    # handle defaults or term-list words rises above .ratchets/personal-data.json. The output names
+    # file, line and rule, never the matched text. Exit 3 (no term list, git unusable, or a file that
+    # cannot be read) is its own failure, never a pass or a skip. It reads the whole tree, so it is
+    # not path-routed.
+    Write-Host "==> personal data ratchet..." -ForegroundColor Cyan
+    & $python "scripts/personal_data_ratchet.py"
+    $personalDataExit = $LASTEXITCODE
+    if ($personalDataExit -eq 3) { Fail "personal data ratchet NOT CONFIRMED (a term rule had no term list, git unusable, or a file could not be read)." }
+    if ($personalDataExit -ne 0) { Fail "personal data ratchet failed (a count rose, or a bad table, term list or baseline)." }
+
     # Runtime write probe, first half: what already sits untracked or ignored under the
     # code folders, so the probe after the test runs names only what they wrote.
     $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"

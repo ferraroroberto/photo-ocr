@@ -85,6 +85,16 @@ jobs:
             if (-not (Test-Path $dest)) { Copy-Item $_.FullName $dest }
           }
 
+      - name: Declare an empty personal-data term list
+        # The term list is private and never committed, so this runner has none.
+        # Empty keys let the ratchet's pattern rules run here. The term rules are
+        # checked by the local gate only, and the warning says so on the run page.
+        run: |
+          $list = Join-Path $env:RUNNER_TEMP "terms.toml"
+          "names = []", "handles = []", "emails = []", "domains = []", "apps = []" | Set-Content -Path $list -Encoding utf8
+          "PERSONAL_DATA_TERMS=$list" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "::warning::Personal-data term rules are NOT CHECKED on this runner (no private term list); only the pattern rules are."
+
       - name: Verify before ship (byte-compile, unit suite, e2e on chromium and webkit/iPhone)
         # The repo's own local gate is the single contract; running it here
         # keeps CI and the dev box on one definition of "green". CI=true makes

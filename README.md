@@ -283,7 +283,7 @@ photo-ocr/
 │   ├── verify-before-ship.ps1   pre-ship gate: byte-compile + the ratchets + pytest + e2e
 │   ├── box_lock_gate.ps1        holds fleet-config's shared box load lock for the whole gate run
 │   ├── ratchet_baseline.py      vendored sibling every ratchet loads: its baseline in .ratchets/, moved there once
-│   ├── personal_data_ratchet.py vendored baseline-and-ratchet on personal data in tracked files (not enabled)
+│   ├── personal_data_ratchet.py vendored baseline-and-ratchet on personal data in tracked files
 │   ├── static_ratchet.py        vendored baseline-and-ratchet detector (jscpd + ruff)
 │   ├── static_ratchet_gate.py   gate wrapper: only exit 0 passes, exit 3 = NOT CONFIRMED
 │   ├── docs_ratchet.py          vendored baseline-and-ratchet on README size + docs history markers
@@ -514,7 +514,7 @@ Without a tray, a bare run already boots its own disposable webapp on a free por
 
 ### Verifying changes before ship
 
-`scripts/verify-before-ship.ps1` is the single pre-ship gate: it byte-compiles `app`/`src`/`tests`, runs twelve ratchets (static, docs, structure, conventions, comment, instruction, doc refs, dead code, runtime write, usage track, request budget, windows only) plus the ux surface check, runs the non-e2e pytest suite, then runs the Playwright e2e suite (Chromium + WebKit/iPhone, proportionate to the diff) against a disposable webapp it boots itself on a free port. See [docs/gate.md](docs/gate.md) for what each ratchet checks and its config/baseline files.
+`scripts/verify-before-ship.ps1` is the single pre-ship gate: it byte-compiles `app`/`src`/`tests`, runs thirteen ratchets (static, docs, structure, conventions, comment, instruction, doc refs, dead code, runtime write, usage track, request budget, windows only, personal data) plus the ux surface check, runs the non-e2e pytest suite, then runs the Playwright e2e suite (Chromium + WebKit/iPhone, proportionate to the diff) against a disposable webapp it boots itself on a free port. See [docs/gate.md](docs/gate.md) for what each ratchet checks and its config/baseline files.
 
 ```powershell
 powershell.exe -File scripts/verify-before-ship.ps1
