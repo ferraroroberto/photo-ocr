@@ -15,7 +15,7 @@ Walked 2026-11-18 against build `e2e05dc`, at widths 390, 1280, themes light, da
 | [Chrome](#chrome) | 6 |
 | [Capture](#capture) | 13 |
 | [History](#history) | 7 |
-| [Settings](#settings) | 10 |
+| [Settings](#settings) | 12 |
 | [Keys and gestures](#keys-and-gestures) | 3 |
 
 ## Chrome
@@ -136,8 +136,8 @@ flowchart LR
   s14["Photo sheet"]
   s15["Model for this take"]
   s16["Style for this take"]
-  s34["Drop photos"]
-  s35["Shared photos"]
+  s36["Drop photos"]
+  s37["Shared photos"]
   s0(["Tab navigation · Chrome"])
   s24(["Settings · Settings"])
   s19(["Nothing saved · History"])
@@ -167,8 +167,8 @@ flowchart LR
   s21 -->|"Retry N unread"| s11
   s22 -->|"a model row"| s9
   s24 -->|"the Capture tab"| s6
-  s34 -->|"files dropped"| s8
-  s35 -->|"shared photos added"| s8
+  s36 -->|"files dropped"| s8
+  s37 -->|"shared photos added"| s8
 ```
 
 ### `capture.pane` Capture
@@ -515,13 +515,15 @@ flowchart LR
   s24["Settings"]
   s25["Display group"]
   s26["Reading group"]
-  s27["Storage group"]
-  s28["Default model"]
-  s29["Style"]
-  s30["Prompt"]
-  s31["Keep takes for"]
-  s32["Max photos per take"]
-  s33["Delete all saved takes"]
+  s27["Data structure group"]
+  s28["Data structure sheet"]
+  s29["Storage group"]
+  s30["Default model"]
+  s31["Style"]
+  s32["Prompt"]
+  s33["Keep takes for"]
+  s34["Max photos per take"]
+  s35["Delete all saved takes"]
   s1(["Pane header · Chrome"])
   s6(["Capture · Capture"])
   s17(["History · History"])
@@ -530,15 +532,17 @@ flowchart LR
   s17 -->|"the gear"| s24
   s24 -->|"Display"| s25
   s24 -->|"Reading"| s26
-  s24 -->|"Storage"| s27
+  s24 -->|"Data structure"| s27
+  s24 -->|"Storage"| s29
   s24 -->|"the Capture tab"| s6
   s24 -->|"the History tab"| s17
-  s26 -->|"Default model"| s28
-  s26 -->|"Style"| s29
-  s26 -->|"Prompt"| s30
-  s27 -->|"Keep takes for"| s31
-  s27 -->|"Max photos per take"| s32
-  s27 -->|"Delete all saved takes…"| s33
+  s26 -->|"Default model"| s30
+  s26 -->|"Style"| s31
+  s26 -->|"Prompt"| s32
+  s27 -->|"a database row"| s28
+  s29 -->|"Keep takes for"| s33
+  s29 -->|"Max photos per take"| s34
+  s29 -->|"Delete all saved takes…"| s35
 ```
 
 ### `settings.pane` Settings
@@ -547,7 +551,7 @@ flowchart LR
 - **Reach:** the gear in any pane's header
 - **Holds:**
   - the pane header, with its own sun or moon and gear
-  - the Display, Reading and Storage groups
+  - the Display, Reading, Data structure and Storage groups
   - the build readout
 - **Does:** each row saves to the server as it changes and toasts the result
 - **States:** a failed save toasts and puts the row back
@@ -555,6 +559,7 @@ flowchart LR
 - **Leads to:**
   - [Display group](#settingsdisplay-display-group) (Display)
   - [Reading group](#settingsreading-reading-group) (Reading)
+  - [Data structure group](#settingsdata-structure-data-structure-group) (Data structure)
   - [Storage group](#settingsstorage-storage-group) (Storage)
   - [Capture](#capturepane-capture) (the Capture tab)
   - [History](#historypane-history) (the History tab)
@@ -580,6 +585,35 @@ flowchart LR
   - [Default model](#settingsmodel-sheet-default-model) (Default model)
   - [Style](#settingsstyle-sheet-style) (Style)
   - [Prompt](#settingsprompt-sheet-prompt) (Prompt)
+
+### `settings.data-structure` Data structure group
+
+- **Root:** `data-surface`
+- **Reach:** Settings
+- **Holds:** one row per database the app keeps (the search index and the usage log): how many tables it has, or Unknown
+- **Does:**
+  - a tap opens that database's sheet
+  - the files are read each time Settings opens, never on a poll
+- **States:**
+  - Checking… while an answer is awaited, when the row opens nothing
+  - Unknown when the database could not be read or does not exist yet; never an empty one
+- **Leads to:** [Data structure sheet](#settingsdata-structure-sheet-data-structure-sheet) (a database row)
+
+### `settings.data-structure-sheet` Data structure sheet
+
+- **Root:** `data-surface`
+- **Reach:** Settings › Data structure › a database
+- **Holds:**
+  - the tables as a list or a diagram of their links
+  - one table with its neighbours, columns, links and indexes
+  - Copy Mermaid, and Done
+- **Does:**
+  - a tap on a table opens it with the tables it links to; the back arrow returns to all tables
+  - Copy Mermaid copies the diagram as text, also over plain http
+- **States:**
+  - a declared link is solid; one inferred from a column name is dashed and says so
+  - a database that could not be read says why, with Try again
+- **Why:** structure only, never a row of data; the sheet is the vendored data-structure's own dialog
 
 ### `settings.storage` Storage group
 
@@ -661,9 +695,9 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s36["Start buttons by keyboard"]
-  s37["Tab keys"]
-  s38["Dismissing a sheet"]
+  s38["Start buttons by keyboard"]
+  s39["Tab keys"]
+  s40["Dismissing a sheet"]
 ```
 
 ### `keys.start-labels` Start buttons by keyboard
@@ -726,12 +760,14 @@ flowchart LR
 | [Redo with](#historyredo-picker-redo-with) | a model row | [Reading progress](#captureextracting-reading-progress) |
 | [Settings](#settingspane-settings) | Display | [Display group](#settingsdisplay-display-group) |
 | [Settings](#settingspane-settings) | Reading | [Reading group](#settingsreading-reading-group) |
+| [Settings](#settingspane-settings) | Data structure | [Data structure group](#settingsdata-structure-data-structure-group) |
 | [Settings](#settingspane-settings) | Storage | [Storage group](#settingsstorage-storage-group) |
 | [Settings](#settingspane-settings) | the Capture tab | [Capture](#capturepane-capture) |
 | [Settings](#settingspane-settings) | the History tab | [History](#historypane-history) |
 | [Reading group](#settingsreading-reading-group) | Default model | [Default model](#settingsmodel-sheet-default-model) |
 | [Reading group](#settingsreading-reading-group) | Style | [Style](#settingsstyle-sheet-style) |
 | [Reading group](#settingsreading-reading-group) | Prompt | [Prompt](#settingsprompt-sheet-prompt) |
+| [Data structure group](#settingsdata-structure-data-structure-group) | a database row | [Data structure sheet](#settingsdata-structure-sheet-data-structure-sheet) |
 | [Storage group](#settingsstorage-storage-group) | Keep takes for | [Keep takes for](#settingsretention-sheet-keep-takes-for) |
 | [Storage group](#settingsstorage-storage-group) | Max photos per take | [Max photos per take](#settingsmax-photos-sheet-max-photos-per-take) |
 | [Storage group](#settingsstorage-storage-group) | Delete all saved takes… | [Delete all saved takes](#settingsconfirm-delete-all-delete-all-saved-takes) |

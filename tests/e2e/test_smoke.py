@@ -16,6 +16,7 @@ import re
 import pytest
 from playwright.sync_api import Page, expect
 
+from tests.e2e._data_structure import mock_schema, walk_data_structure
 from tests.e2e._surface import surface
 from tests.e2e.conftest import is_unpainted
 
@@ -147,6 +148,29 @@ def _open_settings_from_the_gear(page: Page):
     return pane
 
 
+def _pick_default_model_and_style(page: Page, config: _ConfigStore) -> None:
+    # Default model: a picker sheet; the pick saves at once, with a toast,
+    # and survives a reload (the store is what GET /api/config serves).
+    page.locator("#setModel").click()
+    surface(page, "settings.model-sheet")
+    page.locator("dialog.sheet").get_by_role("button", name="Claude Opus").click()
+    expect(page.locator("#setModelValue")).to_have_text("Claude Opus")
+    expect(page.locator("#toast")).to_contain_text("Default model: Claude Opus")
+    assert config.posts[-1] == {"ocr_model_default": "claude_opus"}, config.posts
+    # A failed save says so and keeps the row's old value.
+    config.fail_next = True
+    page.locator("#setModel").click()
+    page.locator("dialog.sheet").get_by_role("button", name="Gemini Flash").click()
+    expect(page.locator("#toast")).to_contain_text("Save failed")
+    expect(page.locator("#setModelValue")).to_have_text("Claude Opus")
+
+    # Style: the same picker for the default style.
+    page.locator("#setStyle").click()
+    surface(page, "settings.style-sheet")
+    page.keyboard.press("Escape")
+    expect(page.locator("dialog.sheet")).to_have_count(0)
+
+
 def _pick_retention_preset(page: Page, posts: list[dict]) -> None:
     # Keep takes for: 45 days is not a preset, so it shows as-is and no
     # segment is raised until one is picked.
@@ -228,8 +252,9 @@ def test_settings_groups_save_as_they_change(
 ) -> None:
     """Settings is never a tab (fleet NAV-03): it opens from the header gear
     every pane carries beside the theme toggle, and any tab tap leaves it.
-    It is three inset groups (Display, Reading, Storage) whose rows save to
-    the server as they change, with a toast, and revert on a failed save;
+    Its Display, Reading and Storage rows save to the server as they change,
+    with a toast, and revert on a failed save; Data structure opens the
+    vendored viewer, whose Copy Mermaid works over plain http;
     the prompt opens read-only in a sheet; a retention outside the presets
     is shown as-is; the device keeps no model / style of its own (#197).
 
@@ -239,6 +264,7 @@ def test_settings_groups_save_as_they_change(
     posts = config.posts
 
     authed_page.route("**/api/config", config.handle)
+    mock_schema(authed_page)
     # A device value left by the old Settings must not shadow the server.
     authed_page.add_init_script(
         "localStorage.setItem('photo-ocr.model', 'claude_opus');"
@@ -252,32 +278,14 @@ def test_settings_groups_save_as_they_change(
 
     pane = _open_settings_from_the_gear(authed_page)
 
-    # Three groups under overlines; no card titles, no Save button.
-    expect(pane.locator(".settings-overline")).to_have_text(["Display", "Reading", "Storage"])
+    # Four groups under overlines; no card titles, no Save button.
+    expect(pane.locator(".settings-overline")).to_have_text(["Display", "Reading", "Data structure", "Storage"])
     surface(authed_page, "settings.pane")
     expect(pane.locator(".card-title, #saveSettings, #ocrPromptPreview")).to_have_count(0)
     _expect_delete_all_is_the_outlined_danger_button(pane)
+    walk_data_structure(authed_page)
 
-    # Default model: a picker sheet; the pick saves at once, with a toast,
-    # and survives a reload (the store is what GET /api/config serves).
-    authed_page.locator("#setModel").click()
-    surface(authed_page, "settings.model-sheet")
-    authed_page.locator("dialog.sheet").get_by_role("button", name="Claude Opus").click()
-    expect(authed_page.locator("#setModelValue")).to_have_text("Claude Opus")
-    expect(authed_page.locator("#toast")).to_contain_text("Default model: Claude Opus")
-    assert posts[-1] == {"ocr_model_default": "claude_opus"}, posts
-    # A failed save says so and keeps the row's old value.
-    config.fail_next = True
-    authed_page.locator("#setModel").click()
-    authed_page.locator("dialog.sheet").get_by_role("button", name="Gemini Flash").click()
-    expect(authed_page.locator("#toast")).to_contain_text("Save failed")
-    expect(authed_page.locator("#setModelValue")).to_have_text("Claude Opus")
-
-    # Style: the same picker for the default style.
-    authed_page.locator("#setStyle").click()
-    surface(authed_page, "settings.style-sheet")
-    authed_page.keyboard.press("Escape")
-    expect(authed_page.locator("dialog.sheet")).to_have_count(0)
+    _pick_default_model_and_style(authed_page, config)
 
     _pick_retention_preset(authed_page, posts)
 

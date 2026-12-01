@@ -38,6 +38,7 @@ from src.extract_job import settle_interrupted_extracts
 from src.ocr_client import OcrClient
 from src.request_timing import RequestTimingMiddleware, default_executor
 from src.runtime_data import runtime_data_dir, runtime_db_path
+from src.schema_routes import SchemaDatabase, schema_router
 from src.self_restart import TRAY_RESTART, RestartTarget, restart_router
 from src.usage_log import usage_router
 from src.webapp_config import WebappConfig, load_webapp_config
@@ -152,6 +153,20 @@ def _mount_restart(app: FastAPI) -> None:
     ))
 
 
+def _mount_data_structure(app: FastAPI, index_db: Path, usage_db: Path) -> None:
+    """Settings > Data structure: the vendored ``GET /api/schema`` over the app's
+    two SQLite files. Structure only, never a row, and a file that is not there
+    yet reads Unknown rather than being created.
+    """
+    app.include_router(schema_router(
+        [
+            SchemaDatabase("search", "Search index", index_db),
+            SchemaDatabase("usage", "Usage log", usage_db),
+        ],
+        guard=require_authenticated,
+    ))
+
+
 def create_app() -> FastAPI:
     """Build the FastAPI app — wired with all dependencies."""
     app_config = load_app_config()
@@ -211,9 +226,11 @@ def create_app() -> FastAPI:
     # Local-only view/tap log (vendored). The bearer middleware above already
     # gates /api/usage/* (loopback bypass, token otherwise), so no extra
     # dependency is needed; the DB lives in the runtime-data root, not the repo.
-    app.include_router(
-        usage_router(runtime_db_path("photo-ocr", "usage.sqlite3", create=True))
-    )
+    usage_db = runtime_db_path("photo-ocr", "usage.sqlite3", create=True)
+    app.include_router(usage_router(usage_db))
+    # The index path comes from the archive that writes it: it moves with the
+    # archive root, and asking for it touches no disk.
+    _mount_data_structure(app, archive.index.db_path, usage_db)
     _mount_restart(app)
 
     return app

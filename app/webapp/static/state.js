@@ -113,6 +113,7 @@ export const els = {
   setRetentionValue: document.getElementById('setRetentionValue'),
   setMaxPhotos: document.getElementById('setMaxPhotos'),
   setMaxPhotosValue: document.getElementById('setMaxPhotosValue'),
+  dataStructure: document.getElementById('dataStructure'),
   buildReadout: document.getElementById('buildReadout'),
   historyHeadline: document.getElementById('historyHeadline'),
   historyList: document.getElementById('historyList'),
@@ -159,26 +160,52 @@ export function modelLabel(id) {
 }
 
 // ----------------------------------------------------------- clipboard
-// The one copy path (Capture result and History row). Rejects when nothing
-// could be copied, so a caller's success toast is always honest.
-export async function copyText(txt) {
-  // Prefer the ClipboardItem path with text/plain only — voice-transcriber's
-  // troubleshooting table flags styled-DOM leakage with the writeText
-  // path on some Safari versions; force the MIME explicitly.
-  if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
-    const blob = new Blob([txt], { type: 'text/plain' });
-    const item = new ClipboardItem({ 'text/plain': blob });
-    await navigator.clipboard.write([item]);
-  } else if (navigator.clipboard && navigator.clipboard.writeText) {
-    await navigator.clipboard.writeText(txt);
-  } else {
-    // Fallback for very old browsers.
-    const ta = document.createElement('textarea');
-    ta.value = txt;
-    document.body.appendChild(ta);
+// The one copy path (Capture result, History row, Data structure sheet).
+// Rejects when nothing could be copied, so a caller's success message is always
+// honest. A caller copying from inside a modal passes that dialog as
+// `opts.host`: the page behind it is inert, so the selection fallback (all a
+// plain-http page has) takes nothing from out there.
+export async function copyText(txt, opts) {
+  let failure = null;
+  try {
+    // Prefer the ClipboardItem path with text/plain only — voice-transcriber's
+    // troubleshooting table flags styled-DOM leakage with the writeText
+    // path on some Safari versions; force the MIME explicitly.
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      const blob = new Blob([txt], { type: 'text/plain' });
+      const item = new ClipboardItem({ 'text/plain': blob });
+      await navigator.clipboard.write([item]);
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(txt);
+      return;
+    }
+  } catch (exc) {
+    failure = exc;
+  }
+  if (!copyBySelection(txt, (opts && opts.host) || document.body)) {
+    throw failure || new Error('clipboard unavailable');
+  }
+}
+
+function copyBySelection(txt, host) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.setAttribute('readonly', '');
+  ta.setAttribute('aria-hidden', 'true');
+  ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+  const previous = document.activeElement;
+  host.appendChild(ta);
+  try {
+    ta.focus();
     ta.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(ta);
-    if (!ok) throw new Error('clipboard unavailable');
+    ta.setSelectionRange(0, txt.length);
+    return document.execCommand('copy');
+  } catch (_) {
+    return false;
+  } finally {
+    ta.remove();
+    if (previous && previous.focus) previous.focus();
   }
 }

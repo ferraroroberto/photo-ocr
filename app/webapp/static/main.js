@@ -37,7 +37,7 @@ import {
   onSearchInput,
   refreshHistoryView,
 } from './sessions.js';
-import { fetchConfig, initSettings, loadVersion } from './settings.js';
+import { fetchConfig, initSettings, loadVersion, refreshDataStructure } from './settings.js';
 import { icon } from './_vendored/icons/icons.js';
 import { initNavTabs } from './_vendored/nav/nav-tabs.js';
 import { initUsageLog } from './_vendored/usage-log/usage-log.js';
@@ -118,6 +118,7 @@ function openSettings() {
   });
   navTabs.setTab(null);
   usage.trackView('settings');
+  refreshDataStructure();
   const scroller = document.querySelector('.app');
   if (scroller) scroller.scrollTop = 0;
   window.scrollTo(0, 0);
