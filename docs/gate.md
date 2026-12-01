@@ -157,9 +157,9 @@ owner's handle used as a value and words from a term list kept outside the repo
 (`~/.config/personal-data/terms.toml`, or the file `PERSONAL_DATA_TERMS` names). A count
 above `.ratchets/personal-data.json` fails the gate, naming the file, line and rule and
 never the matched text. A term rule with no list to read fails as NOT CONFIRMED (exit 3),
-never a pass. The CI runner has no list, so the workflow declares an empty one and warns
-that only the pattern rules are checked there. The baseline only shrinks
-(`--update-baseline`); a hit that must stay carries `<rule>-exempt: <reason>`.
+never a pass. The Mac nightly runs no ratchet stage, so this check happens in the local gate
+only. The baseline only shrinks (`--update-baseline`); a hit that must stay carries
+`<rule>-exempt: <reason>`.
 
 ## Surfaces and loopback ports
 
