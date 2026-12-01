@@ -37,4 +37,4 @@ None: `extra_roots` is empty and the baseline records no root file, folder type 
 
 ## Baselined offenders
 
-`.structure-ratchet-baseline.json` is empty: no file is over 1,000 lines, no function over 100 lines and no directory over 40 modules. A new offender fails the gate; split it instead of baselining it.
+`.ratchets/structure.json` is empty: no file is over 1,000 lines, no function over 100 lines and no directory over 40 modules. A new offender fails the gate; split it instead of baselining it.

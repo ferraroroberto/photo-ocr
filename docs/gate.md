@@ -28,7 +28,7 @@ runs them there on their own through `scripts/tools/webkit_budget_check.py`.
 The static ratchet (`scripts/static_ratchet_gate.py`, rules in `.fleet.toml`
 `[static_ratchet]`) records the repo's existing duplicate blocks, unused
 imports/variables, and ruff bug (`B`) and security (`S`) findings in
-`.static-ratchet-baseline.json` and fails the gate on any new one, naming it, so the
+`.ratchets/static.json` and fails the gate on any new one, naming it, so the
 count can only go down. It needs **Node** (jscpd runs through `npx`; the first run
 needs network) and `ruff` (installed from `requirements-dev.txt`). A detector that
 cannot run fails the gate as NOT CONFIRMED rather than passing. `_vendored/` is excluded
@@ -38,14 +38,14 @@ The docs ratchet (`scripts/docs_ratchet_gate.py`, rules in `.fleet.toml`
 `[docs_ratchet]`) holds `README.md` under 40 KiB and keeps history out of the docs: it
 counts issue references, dated headings and changelog headings in `README.md` and
 `docs/**/*.md` and fails the gate, naming the file and line, when a count rises above
-`.docs-ratchet-baseline.json`. A doc it cannot read (not UTF-8, an unclosed fence) fails
+`.ratchets/docs.json`. A doc it cannot read (not UTF-8, an unclosed fence) fails
 as NOT CONFIRMED rather than passing. Lower the baseline with `--update-baseline` in the
 PR that removes debt; adding entries needs `--allow-additions`.
 
 The structure ratchet (`scripts/structure_ratchet.py`, rules in `.fleet.toml`
 `[structure_ratchet]`) fails the gate when a file passes 1,000 lines, a Python or JS
 function 100 lines, a directory 40 modules, or a `src/` module imports `app/`, beyond
-`.structure-ratchet-baseline.json`, and when a tracked root folder falls outside the
+`.ratchets/structure.json`, and when a tracked root folder falls outside the
 declared `shape` (`webapp-tray`) and `extra_roots`. The layout is never baselined;
 `docs/layout.md` gives each folder's purpose. Exit 3 (a file could not be measured, or
 an unknown shape) fails as NOT CONFIRMED, never a pass.
@@ -56,7 +56,7 @@ The conventions ratchet (`scripts/conventions_ratchet.py`, rules in `.fleet.toml
 `logging-not-print` (no `print` in `app/` or `src/` library code), `no-drive-path` (no
 hardcoded drive letters) and `subprocess-timeout` (a blocking `subprocess.run` needs
 `timeout=`). It fails the gate, naming the rule, file and line, when a file's count for
-a rule rises above `.conventions-ratchet-baseline.json`. (`secret-compare` and
+a rule rises above `.ratchets/conventions.json`. (`secret-compare` and
 `git-wrapper` are not among the enabled rules above — see CLAUDE.md for why.) A spawn
 that must break a rule carries a `# <rule>-exempt: <why>` marker. A file it cannot
 parse fails as NOT CONFIRMED, never a pass.
@@ -66,7 +66,7 @@ The comment ratchet (`scripts/comment_ratchet.py`, rules in `.fleet.toml`
 and `scripts/` (`.py`, `.js`, `.css`, `.ps1`), plus `#NNN` references inside Python
 docstrings (`docstrings = true`) and a short list of history phrases (`history_phrases
 = true`) and fails the gate, naming the file and each reference's line, when a file's
-count rises above `.comment-ratchet-baseline.json`. A comment states why the code is
+count rises above `.ratchets/comment.json`. A comment states why the code is
 the way it is now; how it got there lives in the issue, the PR and `git log`.
 `_vendored/` is excluded. A file it cannot scan fails as NOT CONFIRMED, never a pass.
 
@@ -76,7 +76,7 @@ The instruction ratchet (`scripts/instruction_ratchet.py`, rules in `.fleet.toml
 such as shouted pressure words, contradictory always/never pairs, vendor names in
 agent-neutral prose, and the size caps (`CLAUDE.md` 120 lines, `AGENTS.md` 32,768
 bytes). It fails the gate, naming the file, rule and line, when a count rises above
-`.instruction-ratchet-baseline.json` (empty). Exit 3 (a file could not be read) fails as
+`.ratchets/instruction.json` (empty). Exit 3 (a file could not be read) fails as
 NOT CONFIRMED, never a pass.
 
 The doc refs ratchet (`scripts/doc_refs_ratchet.py`, rules in `.fleet.toml`
@@ -84,7 +84,7 @@ The doc refs ratchet (`scripts/doc_refs_ratchet.py`, rules in `.fleet.toml`
 every repo path in an inline code span, `python -m` module, relative link and loopback
 port against the tracked tree and the app's own `port`. It fails the gate, naming the
 doc and line, on a reference that does not exist and is not in
-`.doc-refs-ratchet-baseline.json` (empty). The ports of the services the docs name
+`.ratchets/doc-refs.json` (empty). The ports of the services the docs name
 (`:8000` the hub, `:9221` the iOS WebKit debug proxy) are declared in `allow_refs`;
 fenced code blocks are not read. Exit 3 (git unusable, a doc that is not UTF-8, an
 unclosed fence) fails as NOT CONFIRMED, never a pass.
@@ -93,14 +93,14 @@ The dead code ratchet (`scripts/dead_code_ratchet.py`, rules in `.fleet.toml`
 `[dead_code_ratchet]`) parses the Python in `app/` and `src/` and fails the gate, naming
 the file, line and qualified name, on a function, class or variable that nothing names
 (no other file, string or non-Python source mentions it) and that is not in
-`.dead-code-ratchet-baseline.json` (empty). Exit 3 (git unusable, a `.py` file that
+`.ratchets/dead-code.json` (empty). Exit 3 (git unusable, a `.py` file that
 cannot be read or does not parse) fails as NOT CONFIRMED, never a pass.
 
 The runtime write ratchet (`scripts/runtime_write_ratchet.py` with its resolver
 `scripts/runtime_write_resolve.py`, rules in `.fleet.toml` `[runtime_write_ratchet]`)
 fails the gate when a file's count of write targets (open for writing,
 `Path.write_*`, `mkdir`, a log handler, `sqlite3.connect`) resolving under a code folder
-rises above `.runtime-write-ratchet-baseline.json`; a new target it cannot resolve fails
+rises above `.ratchets/runtime-write.json`; a new target it cannot resolve fails
 as NOT CONFIRMED. Its `--snapshot`/`--probe` pair brackets the pytest and e2e runs and
 fails on any untracked or ignored file they leave under a code folder. Runtime output
 belongs under the runtime root (`src/runtime_data.py`). A write to a path a parameter
@@ -114,7 +114,7 @@ JS and server Python and counts, per file, fixed-rate polls that reach the serve
 under the 2 s floor, server loops that sleep under 5 s or run an outside program,
 directory scans in `app/webapp/routers`, `asyncio.to_thread` and `run_in_executor(None, ...)`
 default-pool use, and a web app that never installs `RequestTimingMiddleware`. A count
-above `.request-budget-ratchet-baseline.json` fails the gate, naming the file and rule; a
+above `.ratchets/request-budget.json` fails the gate, naming the file and rule; a
 file it cannot read or parse fails as NOT CONFIRMED rather than passing. The baseline only
 shrinks (`--update-baseline`); a background loop that must run while nobody views the app
 is declared in `[[request_budget.loops]]` with its reason, and a single hit that must stay
@@ -134,7 +134,7 @@ The windows-only ratchet (`scripts/windows_only_ratchet.py`, rules in `.fleet.to
 `[windows_only_ratchet]`) reads the test modules and counts, per file and rule, tests that
 import a Windows-only module, read a Windows-only API or environment variable, or plant a
 `.exe` under a Windows install variable without `@pytest.mark.windows_only`, the marker the
-Mac nightly deselects. A count above `.windows-only-ratchet-baseline.json` (empty) fails the
+Mac nightly deselects. A count above `.ratchets/windows-only.json` (empty) fails the
 gate, naming the file and rule; a test module it cannot read or parse fails as NOT CONFIRMED.
 A test that needs Windows takes the marker; a hit the ratchet gets wrong carries
 `windows-only-exempt: <reason>`.
