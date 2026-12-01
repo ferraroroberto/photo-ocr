@@ -36,6 +36,7 @@
   /* neutral-soft: the chip / segmented-track fill (fg on it; fg-muted drops
      under AA). Never canvas-subtle inside a card: true black in dark. */
   --neutral-soft: color-mix(in srgb, var(--muted) 16%, transparent);
+  --card-2: var(--neutral-soft); /* a pressed row inside a card (read by the vendored data-structure) */
   --deficit-soft: color-mix(in srgb, var(--danger) 12%, transparent);
   --deficit-border-soft: color-mix(in srgb, var(--danger) 30%, transparent);
   --close-bg: transparent;  /* glyph-only controls draw nothing at rest */
@@ -629,8 +630,12 @@ html, body {
 }
 .settings-row + .settings-row { border-top: 1px solid var(--line-muted); }
 .settings-row > .icon { width: var(--icon-title); height: var(--icon-title); color: var(--muted); flex: none; }
-.settings-label { flex: 1 1 auto; min-width: 0; }
-.settings-value {
+/* The `settings-row-*` names are the same parts as the vendored
+   data-structure writes them (its rows, and the chevrons in its sheet). */
+.settings-label,
+.settings-row-label { flex: 1 1 auto; min-width: 0; }
+.settings-value,
+.settings-row-value {
   max-width: 50%;
   overflow: hidden;
   color: var(--muted);
@@ -638,9 +643,13 @@ html, body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.settings-row .settings-chevron { width: var(--icon-inline); height: var(--icon-inline); color: var(--muted); flex: none; }
-.settings-link { cursor: pointer; }
-.settings-link:active { background: var(--neutral-soft); }
+.settings-row .settings-chevron,
+.settings-row .settings-row-chevron,
+.schema-row .settings-row-chevron { width: var(--icon-inline); height: var(--icon-inline); color: var(--muted); flex: none; }
+.settings-link,
+.data-structure-row { cursor: pointer; }
+.settings-link:active,
+.data-structure-row:active { background: var(--neutral-soft); }
 /* A group's labelled action (the vendored outlined danger button): across the
    card under the rows, off the row rhythm. */
 .settings-action {
@@ -650,8 +659,11 @@ html, body {
 .settings-action > .button-tint { width: 100%; }
 .settings-segmented { flex: 0 1 60%; }
 
-/* Settings sheets: a note or one field, an error line in danger text. */
-.settings-sheet {
+/* Settings sheets: a note or one field, an error line in danger text. The
+   body's own class is `.settings-form`: `.settings-sheet` is the fleet's name
+   for a detail dialog (the vendored data-structure sheet carries it), and a
+   `display` rule on a dialog would show it while closed. */
+.settings-form {
   display: grid;
   gap: var(--space-sm);
 }

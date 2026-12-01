@@ -8,7 +8,8 @@
 # A change that adds, removes, renames or reshapes a user-visible surface updates
 # its entry here in the same change, adds or removes the matching `data-surface`
 # attribute in the code, and regenerates the page. Every secondary sheet is opened
-# through app/webapp/static/sheet.js; its call site stamps the sheet's id.
+# through app/webapp/static/sheet.js; its call site stamps the sheet's id. The vendored
+# data-structure sheet alone builds its own dialog and stamps it.
 
 app: photo-ocr
 
@@ -529,7 +530,7 @@ surfaces:
       - the gear in any pane's header
     holds:
       - the pane header, with its own sun or moon and gear
-      - the Display, Reading and Storage groups
+      - the Display, Reading, Data structure and Storage groups
       - the build readout
     does:
       - each row saves to the server as it changes and toasts the result
@@ -541,6 +542,8 @@ surfaces:
         via: Display
       - to: settings.reading
         via: Reading
+      - to: settings.data-structure
+        via: Data structure
       - to: settings.storage
         via: Storage
       - to: capture.pane
@@ -579,6 +582,42 @@ surfaces:
         via: Style
       - to: settings.prompt-sheet
         via: Prompt
+
+  - id: settings.data-structure
+    area: settings
+    title: Data structure group
+    root: data-surface
+    reach:
+      - Settings
+    holds:
+      - "one row per database the app keeps (the search index and the usage log): how many tables it has, or Unknown"
+    does:
+      - a tap opens that database's sheet
+      - the files are read each time Settings opens, never on a poll
+    states:
+      - Checking… while an answer is awaited, when the row opens nothing
+      - Unknown when the database could not be read or does not exist yet; never an empty one
+    links:
+      - to: settings.data-structure-sheet
+        via: a database row
+
+  - id: settings.data-structure-sheet
+    area: settings
+    title: Data structure sheet
+    root: data-surface
+    reach:
+      - Settings › Data structure › a database
+    holds:
+      - the tables as a list or a diagram of their links
+      - one table with its neighbours, columns, links and indexes
+      - Copy Mermaid, and Done
+    does:
+      - a tap on a table opens it with the tables it links to; the back arrow returns to all tables
+      - Copy Mermaid copies the diagram as text, also over plain http
+    states:
+      - a declared link is solid; one inferred from a column name is dashed and says so
+      - a database that could not be read says why, with Try again
+    why: structure only, never a row of data; the sheet is the vendored data-structure's own dialog
 
   - id: settings.storage
     area: settings

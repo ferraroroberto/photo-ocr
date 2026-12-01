@@ -1,14 +1,16 @@
 /* Photo OCR — the Settings pane: config fetch, the Display / Reading /
  * Storage inset groups whose rows save to the server as they change (the
  * default model and style a new take starts from, the prompt that style
- * sends, retention, max photos), and the build-identity footer line. */
+ * sends, retention, max photos), the Data structure group, and the
+ * build-identity footer line. */
 
 'use strict';
 
-import { state, els, toast, modelLabel } from './state.js';
+import { state, els, toast, modelLabel, copyText } from './state.js';
 import { jsonApi } from './api.js';
 import { renderTakeOptions, styleLabel } from './capture.js';
 import { openSheet } from './sheet.js';
+import { initDataStructure } from './_vendored/data-structure/data-structure.js';
 import { buildReadoutText } from './_vendored/page-foot/page-foot.js';
 
 // The server holds the defaults. These device-only copies, written before the server held the
@@ -151,7 +153,7 @@ function openPromptSheet() {
 // the presets raises no segment and is named until a preset replaces it.
 function openRetentionSheet() {
   const body = document.createElement('div');
-  body.className = 'settings-sheet';
+  body.className = 'settings-form';
   const note = document.createElement('p');
   note.className = 'settings-sheet-note';
   const group = document.createElement('div');
@@ -192,7 +194,7 @@ function openRetentionSheet() {
 // Enter), inside the 1-100 range; anything else is refused in place.
 function openMaxPhotosSheet() {
   const body = document.createElement('div');
-  body.className = 'settings-sheet';
+  body.className = 'settings-form';
   const label = document.createElement('label');
   label.className = 'settings-sheet-field';
   const caption = document.createElement('span');
@@ -233,8 +235,23 @@ function openMaxPhotosSheet() {
   sheet.dialog.dataset.surface = 'settings.max-photos-sheet';
 }
 
+// Settings > Data structure: the vendored rows and their sheet (GET /api/schema,
+// structure only, never a row). Read when Settings opens, never polled.
+let dataStructure = null;
+
+export function refreshDataStructure() {
+  if (dataStructure) dataStructure.refresh();
+}
+
 // Wire the rows once; they read the config when tapped.
 export function initSettings() {
+  dataStructure = initDataStructure(els.dataStructure, {
+    fetchJson: jsonApi,
+    // The copy starts inside the open sheet, where its fallback has to live.
+    copyText: function (text) {
+      return copyText(text, { host: document.querySelector('.data-structure-sheet') });
+    },
+  });
   els.setModel.addEventListener('click', openModelSheet);
   els.setStyle.addEventListener('click', openStyleSheet);
   els.setPrompt.addEventListener('click', openPromptSheet);

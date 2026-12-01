@@ -55,6 +55,9 @@ same archive shape, same auth model, but for pixels instead of audio.
   opens the take sheet: the text, **Copy text**, **Retry N unread** (partly
   read takes only), **Redo with…** (pick the model) and **Delete take** last,
   behind a confirm. **Delete all saved takes** is in Settings › Storage.
+- **Data structure.** Settings › Data structure shows how the app's two SQLite
+  files (search index, usage log) are built, read live and read-only: tables,
+  columns, links, a diagram and **Copy Mermaid**. Never a row of data.
 - **Pre-flight quality gate.** Each photo is scored on-device for blur,
   glare, and exposure the moment it's added — a bad shot gets an advisory
   label on its thumbnail and a one-tap Retake, before any hub round-trip is
@@ -251,6 +254,7 @@ photo-ocr/
 │   ├── build_info.py            vendored git sha of the checkout, read by restart_check
 │   ├── health_routes.py         vendored GET /healthz + GET /api/version router
 │   ├── restart_check.py         vendored one-command restart: runs tray.bat by absolute path, fails unless a new process serves HEAD
+│   ├── schema_routes.py         vendored GET /api/schema: the structure of the SQLite files, never a row
 │   └── runtime_data.py          resolves the machine-level SQLite data root
 ├── app/
 │   ├── cli/                     argparse dispatcher
@@ -264,7 +268,8 @@ photo-ocr/
 │   │       └── _vendored/       fleet components (nav · home-head · icons · card ·
 │   │                            button · toast · build-watch · empty-state · base · text-size ·
 │   │                            action-row · modal · sign-in · switch · icon-button · select-native ·
-│   │                            segmented · page-foot · usage-log · poll),
+│   │                            segmented · page-foot · usage-log · poll ·
+│   │                            data-structure),
 │   │                            copied verbatim from project-scaffolding
 │   └── tray/                    system-tray launcher
 ├── config/
@@ -355,6 +360,7 @@ photo-ocr/
 │   ├── /api/sessions                  list (newest first)        │
 │   ├── /api/sessions/{id}  PATCH      Save to history on / off   │
 │   ├── /api/search                    full-text search (FTS5)     │
+│   ├── /api/schema                      database structure       │
 │   ├── /api/config, /api/login, /api/version, …                 │
 │   └── archive/YYYY/MM/DD/<id>/  01.jpg…NN.jpg + extracted.txt   │
 │                                                                 │
