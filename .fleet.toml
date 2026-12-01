@@ -82,7 +82,7 @@ password = { src = "src/password.py", sha = "1dfb7afd31a2e7e536c91729c559438037b
 notify = { src = "src/notify", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "src/notify" }
 compression = { src = "src/compression.py", sha = "d930466848d17d47261261c490c4e9c1cce9399e", dest = "src/compression.py" }
 icons = { src = "app/webapp/static/_vendored/icons/icons.js", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/webapp/static/_vendored/icons/icons.js" }
-webapp_serve = { src = "app/webapp/serve.py", sha = "056f31e029e9ca8e6df5dede1a9b64d7c61d3806", dest = "app/webapp/serve.py" }
+webapp_serve = { src = "app/webapp/serve.py", sha = "b2aee10ff3db033495dc535e6993ec6a331b98b6", dest = "app/webapp/serve.py" }
 instruction_frontmatter = { src = "scripts/instruction_frontmatter.py", sha = "c5535ac326c398df8f44486f386ff0e0b6d4c61c", dest = "scripts/instruction_frontmatter.py" }
 instruction_repeats = { src = "scripts/instruction_repeats.py", sha = "c5535ac326c398df8f44486f386ff0e0b6d4c61c", dest = "scripts/instruction_repeats.py" }
 single_instance = { src = "app/tray/single_instance.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/tray/single_instance.py" }
@@ -96,8 +96,8 @@ windows_only_ratchet = { src = "scripts/windows_only_ratchet.py", sha = "48db213
 request_budget_probe = { src = "tests/e2e/budget/_request_budget.py", sha = "ce2242f45e2f844d7806cd04c2a275d245f8dae5", dest = "tests/e2e/budget/_request_budget.py" }
 webkit_budget_check = { src = "scripts/tools/webkit_budget_check.py", sha = "48d235419a5f2d3c52ebc6de75a52c279acedab3", dest = "scripts/tools/webkit_budget_check.py" }
 probe_fake_ratchet = { src = "scripts/probe_fake_ratchet.py", sha = "d650fd33d779c20a27a13456156b87924b6c097c", dest = "scripts/probe_fake_ratchet.py" }
-schema_routes = { src = "src/schema_routes.py", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "src/schema_routes.py" }
-data-structure = { src = "app/webapp/static/_vendored/data-structure", sha = "4bb5c213ef9a821b389ee5ee350b32205213e82d", dest = "app/webapp/static/_vendored/data-structure" }
+schema_routes = { src = "src/schema_routes.py", sha = "b2aee10ff3db033495dc535e6993ec6a331b98b6", dest = "src/schema_routes.py" }
+data-structure = { src = "app/webapp/static/_vendored/data-structure", sha = "b2aee10ff3db033495dc535e6993ec6a331b98b6", dest = "app/webapp/static/_vendored/data-structure" }
 
 # [static_ratchet] -- the scaffold's baseline-and-ratchet static analysis. The gate
 # (scripts/verify-before-ship.ps1) runs scripts/static_ratchet_gate.py, which wraps
