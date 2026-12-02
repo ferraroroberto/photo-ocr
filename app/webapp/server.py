@@ -35,6 +35,7 @@ from src.app_config import load_app_config
 from src.archive import SessionArchive
 from src.compression import StreamSafeGZipMiddleware
 from src.extract_job import settle_interrupted_extracts
+from src.js_bundle import BUNDLE_DIR, JsBundleHost
 from src.ocr_client import OcrClient
 from src.request_timing import RequestTimingMiddleware, default_executor
 from src.runtime_data import runtime_data_dir, runtime_db_path
@@ -108,6 +109,9 @@ async def _lifespan(app: FastAPI):
     # Same size as the loop's own default pool, but timed: Server-Timing then
     # shows queueing for work that has no named pool.
     asyncio.get_running_loop().set_default_executor(default_executor())
+    # Bundles the ES modules on its own thread: a cold build downloads esbuild,
+    # so start-up never waits on it and the page loads module by module till it lands.
+    app.state.js_bundle.start()
     try:
         removed = archive.cleanup_older_than(cfg.history_retention_days)
         if removed:
@@ -207,6 +211,14 @@ def create_app() -> FastAPI:
     app.state.session_locks = weakref.WeakValueDictionary()
 
     if STATIC_DIR.exists():
+        # Registered before the mount, which would otherwise answer /static/js-bundle/*.
+        @app.get(f"/static/{BUNDLE_DIR}/{{name}}", include_in_schema=False)
+        async def js_bundle_file(name: str) -> Response:
+            hit = app.state.js_bundle.file(name)
+            if hit is None:
+                return Response(status_code=404)
+            return Response(hit[0], media_type=hit[1], headers={"Cache-Control": _LONG_CACHE})
+
         app.mount(
             "/static",
             CachingStaticFiles(directory=str(STATIC_DIR)),
@@ -227,6 +239,10 @@ def create_app() -> FastAPI:
     # gates /api/usage/* (loopback bypass, token otherwise), so no extra
     # dependency is needed; the DB lives in the runtime-data root, not the repo.
     usage_db = runtime_db_path("photo-ocr", "usage.sqlite3", create=True)
+    # The bundle's cache lives beside the app's other runtime data, never in a code folder.
+    app.state.js_bundle = JsBundleHost(
+        STATIC_DIR, usage_db.parent / BUNDLE_DIR, BUILD_INFO.fleet_hash
+    )
     app.include_router(usage_router(usage_db))
     # The index path comes from the archive that writes it: it moves with the
     # archive root, and asking for it touches no disk.

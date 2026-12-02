@@ -17,6 +17,7 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from tests.e2e._data_structure import mock_schema, walk_data_structure
+from tests.e2e._modules import serve_separate_modules
 from tests.e2e._surface import surface
 from tests.e2e.conftest import is_unpainted
 
@@ -431,6 +432,7 @@ def test_toast_is_neutral_and_only_an_error_tints(
     real error tints and is announced assertively. Drives the app's own
     ``toast`` (the stamped ``state.js`` the page already loaded, so the same
     module instance) and reads the painted result."""
+    serve_separate_modules(authed_page, base_url)
     _navigate_collecting_errors(authed_page, base_url)
     authed_page.wait_for_load_state("networkidle")
 

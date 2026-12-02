@@ -7,6 +7,7 @@ import io
 import os
 import sys
 import tempfile
+import threading
 from pathlib import Path
 
 import pytest
@@ -25,6 +26,7 @@ os.environ["APP_PASSWORD_FILE"] = str(Path(tempfile.mkdtemp(prefix="photo-ocr-pa
 
 from app.webapp.server import create_app  # noqa: E402
 from src.archive import SessionArchive  # noqa: E402
+from src.js_bundle import JsBundleHost  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -55,6 +57,23 @@ def _isolated_runtime_data(tmp_path_factory, monkeypatch) -> None:
     monkeypatch.setenv(
         "PHOTO_OCR_DATA_DIR", str(tmp_path_factory.mktemp("runtime_data"))
     )
+
+
+class _IdleBundleHost(JsBundleHost):
+    """A bundle host whose lifespan start builds nothing."""
+
+    def start(self) -> threading.Thread:
+        return threading.Thread()
+
+
+@pytest.fixture(autouse=True)
+def _no_bundle_build(monkeypatch) -> None:
+    """Keep every test that enters the app's lifespan from running esbuild.
+
+    A build landing mid-test would change the served shell under it; the tests
+    that want a bundle give the app their own host with a fake build.
+    """
+    monkeypatch.setattr("app.webapp.server.JsBundleHost", _IdleBundleHost)
 
 
 @pytest.fixture

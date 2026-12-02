@@ -38,6 +38,8 @@ from __future__ import annotations
 import json
 import logging
 import os
+import shutil
+import time
 from pathlib import Path
 from typing import Iterator, List
 
@@ -46,6 +48,7 @@ from playwright.sync_api import Browser, BrowserContext, Page
 
 from scripts.disposable_webapp import WebappBootError, disposable_webapp, wait_healthz
 from tests.e2e._e2e_live_guard import require_disposable_instance
+from tests.e2e._http import SESSION
 from tests.e2e._port_pool import (  # noqa: F401 — port-pool report hooks
     pytest_runtest_makereport,
     pytest_terminal_summary,
@@ -66,6 +69,10 @@ _IPHONE_DEVICE = "iPhone 14"
 _AUTOBOOT_ENV = "PHOTO_OCR_E2E_AUTOBOOT"
 # The server answers within a fraction of a second; a longer wait only delays a real failure.
 _AUTOBOOT_TIMEOUT_S = 10.0
+# A cold esbuild build downloads the bundler; the page serves separate modules
+# until it lands, so a run that starts earlier would test the wrong page.
+_BUNDLE_TIMEOUT_S = 150.0
+
 # Explicit opt-in for adopting the LIVE tray on :8444 (issue #108) — the
 # flag name passed to the vendored _e2e_live_guard.require_disposable_instance.
 # Without it a bare `pytest tests/e2e` must not silently load-test whatever
@@ -136,9 +143,27 @@ def _autoboot_server() -> Iterator[str]:
             startup_timeout=_AUTOBOOT_TIMEOUT_S,
             log_path=logs_dir / "e2e-autoboot-webapp.log",
         ) as base:
+            _wait_for_js_bundle(base)
             yield base
     except WebappBootError as exc:
         pytest.fail(f"autoboot: {exc}")
+
+
+def _wait_for_js_bundle(base: str) -> None:
+    """Block until the shell names the ES-module bundle, so the suite runs on it.
+
+    Without Node the page keeps the separate modules by design, so that is a
+    warning; with Node a bundle that never lands is a failure.
+    """
+    deadline = time.monotonic() + _BUNDLE_TIMEOUT_S
+    while time.monotonic() < deadline:
+        if "/static/js-bundle/" in SESSION.get(f"{base}/", timeout=5).text:
+            return
+        time.sleep(1)
+    if shutil.which("npx") is None:
+        logger.warning("⚠️  no npx: the e2e run serves the ES modules separately")
+        return
+    pytest.fail(f"autoboot: the ES-module bundle did not land within {_BUNDLE_TIMEOUT_S:g}s")
 
 
 # ----------------------------------------------------------- fixtures

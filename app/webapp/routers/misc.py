@@ -14,6 +14,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 # Local imports
 from app.webapp.routers._helpers import BUILD_INFO, STATIC_DIR
 from src.health_routes import health_router
+from src.js_bundle import BUNDLE_DIR
 
 logger = logging.getLogger(__name__)
 
@@ -22,6 +23,11 @@ router = APIRouter()
 router.include_router(health_router(service="photo-ocr-webapp", identity=BUILD_INFO.as_dict()))
 
 _INDEX_CACHE_CONTROL = "no-cache, must-revalidate"
+
+# A test that imports a live module by its URL needs the page on the separate
+# modules, or the page and the test hold two instances of it. Setting this
+# cookie to "1" serves them.
+UNBUNDLED_COOKIE = "unbundled"
 
 # The manifest's share_target action. sw.js answers this POST in the browser;
 # the route below only sees it when no worker was active to take it.
@@ -63,7 +69,16 @@ async def index(request: Request) -> Response:
     # document to revalidate, so a tray restart after an edit is always
     # picked up — no stale iOS PWA cache. The ETag lets that revalidation
     # answer 304 with no body when nothing changed.
-    html = BUILD_INFO.stamp_html(index_path.read_text(encoding="utf-8"))
+    host = request.app.state.js_bundle
+    if host.bundle is not None:
+        BUILD_INFO.add_assets(
+            f"{BUNDLE_DIR}/{name}" for name in host.bundle.files if name.endswith(".js")
+        )
+    shell = host.render_shell(
+        index_path.read_text(encoding="utf-8"),
+        bundled=request.cookies.get(UNBUNDLED_COOKIE) != "1",
+    )
+    html = BUILD_INFO.stamp_html(shell)
     headers = {
         "Cache-Control": _INDEX_CACHE_CONTROL,
         "ETag": _entry_etag(html),
