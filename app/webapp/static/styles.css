@@ -634,6 +634,10 @@ html, body {
    data-structure writes them (its rows, and the chevrons in its sheet). */
 .settings-label,
 .settings-row-label { flex: 1 1 auto; min-width: 0; }
+/* A row with a hint under its label (the vendored auto-update row). */
+.settings-row-text { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; padding: var(--space-xs) 0; }
+.settings-row-text > .settings-row-label { flex: none; }
+.settings-row-hint { color: var(--muted); font-size: var(--font-body-sm); }
 .settings-value,
 .settings-row-value {
   max-width: 50%;

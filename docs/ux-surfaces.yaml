@@ -136,6 +136,22 @@ surfaces:
       - dismiss keeps it down until the server moves to yet another build
     why: a vendored component stamps this id itself
 
+  - id: app.startup-update
+    area: chrome
+    title: Startup update prompt
+    root: data-surface
+    reach:
+      - appears once at launch when the checkout is behind its remote, or an automatic pull finished
+    holds:
+      - the text Update available, with Pull and restart, or Update downloaded, with Restart
+      - a dismiss button
+    does:
+      - the button pulls if needed, restarts this app and reloads only once the new build is confirmed
+      - dismiss keeps it down until the server checks again, which is the next start
+    states:
+      - a refused or failed pull or restart says why and restarts nothing
+    why: a vendored component stamps this id itself; nothing restarts without the tap
+
   - id: shared.login
     area: chrome
     title: Sign-in sheet
@@ -530,7 +546,7 @@ surfaces:
       - the gear in any pane's header
     holds:
       - the pane header, with its own sun or moon and gear
-      - the Display, Reading, Data structure and Storage groups
+      - the Display, Reading, Data structure, Updates and Storage groups
       - the build readout
     does:
       - each row saves to the server as it changes and toasts the result
@@ -544,6 +560,8 @@ surfaces:
         via: Reading
       - to: settings.data-structure
         via: Data structure
+      - to: settings.updates
+        via: Updates
       - to: settings.storage
         via: Storage
       - to: capture.pane
@@ -639,6 +657,22 @@ surfaces:
         via: Max photos per take
       - to: settings.confirm-delete-all
         via: Delete all saved takes…
+
+  - id: settings.updates
+    area: settings
+    title: Updates group
+    root: data-surface
+    reach:
+      - Settings
+    holds:
+      - Update automatically, with a switch and a one-line hint
+    does:
+      - the switch saves to the server as it changes; it is off until turned on
+      - on, a start that finds the checkout behind pulls it and offers Restart; it never restarts by itself
+    states:
+      - the row stays hidden until the server answers its setting
+      - a refused save leaves the switch where it was and the hint says why
+    why: one setting per app on the server, not per device
 
   - id: settings.model-sheet
     area: settings

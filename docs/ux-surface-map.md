@@ -12,10 +12,10 @@ Walked 2026-11-18 against build `e2e05dc`, at widths 390, 1280, themes light, da
 
 | Area | Surfaces |
 |---|---|
-| [Chrome](#chrome) | 6 |
+| [Chrome](#chrome) | 7 |
 | [Capture](#capture) | 13 |
 | [History](#history) | 7 |
-| [Settings](#settings) | 12 |
+| [Settings](#settings) | 13 |
 | [Keys and gestures](#keys-and-gestures) | 3 |
 
 ## Chrome
@@ -29,13 +29,14 @@ flowchart LR
   s2["Build readout"]
   s3["Toast"]
   s4["New version banner"]
-  s5["Sign-in sheet"]
-  s6(["Capture · Capture"])
-  s17(["History · History"])
-  s24(["Settings · Settings"])
-  s0 -->|"Capture tab"| s6
-  s0 -->|"History tab"| s17
-  s1 -->|"the gear"| s24
+  s5["Startup update prompt"]
+  s6["Sign-in sheet"]
+  s7(["Capture · Capture"])
+  s18(["History · History"])
+  s25(["Settings · Settings"])
+  s0 -->|"Capture tab"| s7
+  s0 -->|"History tab"| s18
+  s1 -->|"the gear"| s25
 ```
 
 ### `chrome.nav` Tab navigation
@@ -107,6 +108,19 @@ flowchart LR
   - dismiss keeps it down until the server moves to yet another build
 - **Why:** a vendored component stamps this id itself
 
+### `app.startup-update` Startup update prompt
+
+- **Root:** `data-surface`
+- **Reach:** appears once at launch when the checkout is behind its remote, or an automatic pull finished
+- **Holds:**
+  - the text Update available, with Pull and restart, or Update downloaded, with Restart
+  - a dismiss button
+- **Does:**
+  - the button pulls if needed, restarts this app and reloads only once the new build is confirmed
+  - dismiss keeps it down until the server checks again, which is the next start
+- **States:** a refused or failed pull or restart says why and restarts nothing
+- **Why:** a vendored component stamps this id itself; nothing restarts without the tap
+
 ### `shared.login` Sign-in sheet
 
 - **Root:** `data-surface`
@@ -125,50 +139,50 @@ The default tab. One card shows one of three views of the take, with the sheets 
 
 ```mermaid
 flowchart LR
-  s6["Capture"]
-  s7["Empty take"]
-  s8["Photos in this take"]
-  s9["Reading progress"]
-  s10["Read failed line"]
-  s11["Result"]
-  s12["Add photos sheet"]
-  s13["This take sheet"]
-  s14["Photo sheet"]
-  s15["Model for this take"]
-  s16["Style for this take"]
-  s36["Drop photos"]
-  s37["Shared photos"]
+  s7["Capture"]
+  s8["Empty take"]
+  s9["Photos in this take"]
+  s10["Reading progress"]
+  s11["Read failed line"]
+  s12["Result"]
+  s13["Add photos sheet"]
+  s14["This take sheet"]
+  s15["Photo sheet"]
+  s16["Model for this take"]
+  s17["Style for this take"]
+  s38["Drop photos"]
+  s39["Shared photos"]
   s0(["Tab navigation · Chrome"])
-  s24(["Settings · Settings"])
-  s19(["Nothing saved · History"])
-  s21(["Take sheet · History"])
-  s22(["Redo with · History"])
-  s0 -->|"Capture tab"| s6
-  s6 -->|"no photos and no result"| s7
-  s6 -->|"photos added"| s8
-  s6 -->|"a read finished"| s11
-  s6 -->|"the gear"| s24
-  s7 -->|"photos picked, dropped or shared"| s8
-  s8 -->|"a photo tile"| s14
-  s8 -->|"the plus tile"| s12
-  s8 -->|"the model chip"| s15
-  s8 -->|"the style chip"| s16
-  s8 -->|"the more button"| s13
-  s8 -->|"Extract text"| s9
-  s8 -->|"Show the text"| s11
-  s9 -->|"the read finishes"| s11
-  s9 -->|"the read fails"| s10
-  s11 -->|"the N photos row"| s8
-  s11 -->|"New take"| s7
-  s11 -->|"Retry N unread"| s9
-  s12 -->|"photos picked"| s8
-  s14 -->|"close"| s8
-  s19 -->|"Capture a take"| s6
-  s21 -->|"Retry N unread"| s11
-  s22 -->|"a model row"| s9
-  s24 -->|"the Capture tab"| s6
-  s36 -->|"files dropped"| s8
-  s37 -->|"shared photos added"| s8
+  s25(["Settings · Settings"])
+  s20(["Nothing saved · History"])
+  s22(["Take sheet · History"])
+  s23(["Redo with · History"])
+  s0 -->|"Capture tab"| s7
+  s7 -->|"no photos and no result"| s8
+  s7 -->|"photos added"| s9
+  s7 -->|"a read finished"| s12
+  s7 -->|"the gear"| s25
+  s8 -->|"photos picked, dropped or shared"| s9
+  s9 -->|"a photo tile"| s15
+  s9 -->|"the plus tile"| s13
+  s9 -->|"the model chip"| s16
+  s9 -->|"the style chip"| s17
+  s9 -->|"the more button"| s14
+  s9 -->|"Extract text"| s10
+  s9 -->|"Show the text"| s12
+  s10 -->|"the read finishes"| s12
+  s10 -->|"the read fails"| s11
+  s12 -->|"the N photos row"| s9
+  s12 -->|"New take"| s8
+  s12 -->|"Retry N unread"| s10
+  s13 -->|"photos picked"| s9
+  s15 -->|"close"| s9
+  s20 -->|"Capture a take"| s7
+  s22 -->|"Retry N unread"| s12
+  s23 -->|"a model row"| s10
+  s25 -->|"the Capture tab"| s7
+  s38 -->|"files dropped"| s9
+  s39 -->|"shared photos added"| s9
 ```
 
 ### `capture.pane` Capture
@@ -374,31 +388,31 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s17["History"]
-  s18["Saved takes"]
-  s19["Nothing saved"]
-  s20["No matches"]
-  s21["Take sheet"]
-  s22["Redo with"]
-  s23["Delete this take"]
+  s18["History"]
+  s19["Saved takes"]
+  s20["Nothing saved"]
+  s21["No matches"]
+  s22["Take sheet"]
+  s23["Redo with"]
+  s24["Delete this take"]
   s0(["Tab navigation · Chrome"])
-  s24(["Settings · Settings"])
-  s6(["Capture · Capture"])
-  s11(["Result · Capture"])
-  s9(["Reading progress · Capture"])
-  s0 -->|"History tab"| s17
-  s17 -->|"saved takes"| s18
-  s17 -->|"nothing saved"| s19
-  s17 -->|"the gear"| s24
-  s18 -->|"the row's kebab"| s21
-  s18 -->|"a search with no hits"| s20
-  s19 -->|"Capture a take"| s6
-  s20 -->|"Clear search"| s18
-  s21 -->|"Redo with…"| s22
-  s21 -->|"Delete take"| s23
-  s21 -->|"Retry N unread"| s11
-  s22 -->|"a model row"| s9
-  s24 -->|"the History tab"| s17
+  s25(["Settings · Settings"])
+  s7(["Capture · Capture"])
+  s12(["Result · Capture"])
+  s10(["Reading progress · Capture"])
+  s0 -->|"History tab"| s18
+  s18 -->|"saved takes"| s19
+  s18 -->|"nothing saved"| s20
+  s18 -->|"the gear"| s25
+  s19 -->|"the row's kebab"| s22
+  s19 -->|"a search with no hits"| s21
+  s20 -->|"Capture a take"| s7
+  s21 -->|"Clear search"| s19
+  s22 -->|"Redo with…"| s23
+  s22 -->|"Delete take"| s24
+  s22 -->|"Retry N unread"| s12
+  s23 -->|"a model row"| s10
+  s25 -->|"the History tab"| s18
 ```
 
 ### `history.pane` History
@@ -512,37 +526,39 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s24["Settings"]
-  s25["Display group"]
-  s26["Reading group"]
-  s27["Data structure group"]
-  s28["Data structure sheet"]
-  s29["Storage group"]
-  s30["Default model"]
-  s31["Style"]
-  s32["Prompt"]
-  s33["Keep takes for"]
-  s34["Max photos per take"]
-  s35["Delete all saved takes"]
+  s25["Settings"]
+  s26["Display group"]
+  s27["Reading group"]
+  s28["Data structure group"]
+  s29["Data structure sheet"]
+  s30["Storage group"]
+  s31["Updates group"]
+  s32["Default model"]
+  s33["Style"]
+  s34["Prompt"]
+  s35["Keep takes for"]
+  s36["Max photos per take"]
+  s37["Delete all saved takes"]
   s1(["Pane header · Chrome"])
-  s6(["Capture · Capture"])
-  s17(["History · History"])
-  s1 -->|"the gear"| s24
-  s6 -->|"the gear"| s24
-  s17 -->|"the gear"| s24
-  s24 -->|"Display"| s25
-  s24 -->|"Reading"| s26
-  s24 -->|"Data structure"| s27
-  s24 -->|"Storage"| s29
-  s24 -->|"the Capture tab"| s6
-  s24 -->|"the History tab"| s17
-  s26 -->|"Default model"| s30
-  s26 -->|"Style"| s31
-  s26 -->|"Prompt"| s32
-  s27 -->|"a database row"| s28
-  s29 -->|"Keep takes for"| s33
-  s29 -->|"Max photos per take"| s34
-  s29 -->|"Delete all saved takes…"| s35
+  s7(["Capture · Capture"])
+  s18(["History · History"])
+  s1 -->|"the gear"| s25
+  s7 -->|"the gear"| s25
+  s18 -->|"the gear"| s25
+  s25 -->|"Display"| s26
+  s25 -->|"Reading"| s27
+  s25 -->|"Data structure"| s28
+  s25 -->|"Updates"| s31
+  s25 -->|"Storage"| s30
+  s25 -->|"the Capture tab"| s7
+  s25 -->|"the History tab"| s18
+  s27 -->|"Default model"| s32
+  s27 -->|"Style"| s33
+  s27 -->|"Prompt"| s34
+  s28 -->|"a database row"| s29
+  s30 -->|"Keep takes for"| s35
+  s30 -->|"Max photos per take"| s36
+  s30 -->|"Delete all saved takes…"| s37
 ```
 
 ### `settings.pane` Settings
@@ -551,7 +567,7 @@ flowchart LR
 - **Reach:** the gear in any pane's header
 - **Holds:**
   - the pane header, with its own sun or moon and gear
-  - the Display, Reading, Data structure and Storage groups
+  - the Display, Reading, Data structure, Updates and Storage groups
   - the build readout
 - **Does:** each row saves to the server as it changes and toasts the result
 - **States:** a failed save toasts and puts the row back
@@ -560,6 +576,7 @@ flowchart LR
   - [Display group](#settingsdisplay-display-group) (Display)
   - [Reading group](#settingsreading-reading-group) (Reading)
   - [Data structure group](#settingsdata-structure-data-structure-group) (Data structure)
+  - [Updates group](#settingsupdates-updates-group) (Updates)
   - [Storage group](#settingsstorage-storage-group) (Storage)
   - [Capture](#capturepane-capture) (the Capture tab)
   - [History](#historypane-history) (the History tab)
@@ -631,6 +648,19 @@ flowchart LR
   - [Max photos per take](#settingsmax-photos-sheet-max-photos-per-take) (Max photos per take)
   - [Delete all saved takes](#settingsconfirm-delete-all-delete-all-saved-takes) (Delete all saved takes…)
 
+### `settings.updates` Updates group
+
+- **Root:** `data-surface`
+- **Reach:** Settings
+- **Holds:** Update automatically, with a switch and a one-line hint
+- **Does:**
+  - the switch saves to the server as it changes; it is off until turned on
+  - on, a start that finds the checkout behind pulls it and offers Restart; it never restarts by itself
+- **States:**
+  - the row stays hidden until the server answers its setting
+  - a refused save leaves the switch where it was and the hint says why
+- **Why:** one setting per app on the server, not per device
+
 ### `settings.model-sheet` Default model
 
 - **Root:** `data-surface`
@@ -695,9 +725,9 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s38["Start buttons by keyboard"]
-  s39["Tab keys"]
-  s40["Dismissing a sheet"]
+  s40["Start buttons by keyboard"]
+  s41["Tab keys"]
+  s42["Dismissing a sheet"]
 ```
 
 ### `keys.start-labels` Start buttons by keyboard
@@ -761,6 +791,7 @@ flowchart LR
 | [Settings](#settingspane-settings) | Display | [Display group](#settingsdisplay-display-group) |
 | [Settings](#settingspane-settings) | Reading | [Reading group](#settingsreading-reading-group) |
 | [Settings](#settingspane-settings) | Data structure | [Data structure group](#settingsdata-structure-data-structure-group) |
+| [Settings](#settingspane-settings) | Updates | [Updates group](#settingsupdates-updates-group) |
 | [Settings](#settingspane-settings) | Storage | [Storage group](#settingsstorage-storage-group) |
 | [Settings](#settingspane-settings) | the Capture tab | [Capture](#capturepane-capture) |
 | [Settings](#settingspane-settings) | the History tab | [History](#historypane-history) |

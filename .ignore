@@ -3,6 +3,7 @@
 /app/tray/watchdog.py
 /app/webapp/serve.py
 /app/webapp/static/_vendored/action-row
+/app/webapp/static/_vendored/auto-update
 /app/webapp/static/_vendored/base
 /app/webapp/static/_vendored/build-watch
 /app/webapp/static/_vendored/button
@@ -57,6 +58,7 @@
 /src/build_info.py
 /src/compression.py
 /src/health_routes.py
+/src/js_bundle.py
 /src/login_alert.py
 /src/login_lockout.py
 /src/no_window.py

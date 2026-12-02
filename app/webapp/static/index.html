@@ -51,6 +51,7 @@
   <link rel="stylesheet" href="/static/_vendored/page-foot/page-foot.css">
   <link rel="stylesheet" href="/static/_vendored/page-foot/restart-sheet.css">
   <link rel="stylesheet" href="/static/_vendored/switch/switch.css">
+  <link rel="stylesheet" href="/static/_vendored/auto-update/auto-update.css">
   <link rel="stylesheet" href="/static/_vendored/text-size/text-size.css">
   <title>Photo OCR</title>
 </head>
@@ -379,6 +380,24 @@
            data-structure builds the rows and their sheet. -->
       <h2 class="settings-overline" id="dataStructureTitle">Data structure</h2>
       <section class="card settings-group" id="dataStructure" aria-labelledby="dataStructureTitle" data-surface="settings.data-structure"></section>
+
+      <!-- The vendored auto-update row: the group stays hidden until the server
+           answers its setting (main.js reveals it). The hint is shortened so it fits an iPhone-width row. -->
+      <div id="updatesGroup" hidden>
+      <h2 class="settings-overline">Updates</h2>
+      <section class="card settings-group" data-surface="settings.updates">
+        <label class="settings-row auto-update-row" id="autoUpdateRow" hidden>
+          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-refresh-cw"></use></svg>
+          <span class="settings-row-text">
+            <span class="settings-row-label">Update automatically</span>
+            <span class="settings-row-hint" aria-live="polite" data-auto-update-hint>Pulls when the app starts</span>
+          </span>
+          <button type="button" class="toggle" role="switch" aria-checked="false" aria-label="Update automatically" data-auto-update-toggle data-track="settings.auto-update">
+            <span class="knob"></span><span class="toggle-label">OFF</span>
+          </button>
+        </label>
+      </section>
+      </div>
 
       <h2 class="settings-overline">Storage</h2>
       <section class="card settings-group" data-surface="settings.storage">
