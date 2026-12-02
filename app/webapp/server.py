@@ -137,6 +137,13 @@ async def _lifespan(app: FastAPI):
         except Exception as exc:  # noqa: BLE001 — never block startup
             logger.warning(f"⚠️  Search-index reconcile failed: {exc}")
 
+    # This app passes its own lifespan, and whether an included router's startup
+    # handlers still run then depends on the FastAPI version. Run the restart
+    # router's (the once-per-start update check, idempotent) here so
+    # /api/restart/startup-check never reads "not-started" for good.
+    for handler in app.state.restart_router.on_startup:
+        handler()
+
     yield
 
     try:
@@ -150,11 +157,14 @@ def _mount_restart(app: FastAPI) -> None:
 
     Behind the same bearer gate as every other /api write (loopback bypasses it).
     """
-    app.include_router(restart_router(
+    router = restart_router(
         targets=[RestartTarget("app", "Restart app", TRAY_RESTART)],
+        startup_target="app",
         status_dir=runtime_data_dir("photo-ocr") / "restart",
         guard=require_authenticated,
-    ))
+    )
+    app.include_router(router)
+    app.state.restart_router = router
 
 
 def _mount_data_structure(app: FastAPI, index_db: Path, usage_db: Path) -> None:

@@ -58,6 +58,13 @@ same archive shape, same auth model, but for pixels instead of audio.
 - **Data structure.** Settings › Data structure shows how the app's two SQLite
   files (search index, usage log) are built, read live and read-only: tables,
   columns, links, a diagram and **Copy Mermaid**. Never a row of data.
+- **Startup update.** Once per start the app checks its remote; when the checkout
+  is behind, a toast offers **Pull and restart** (one tap pulls, runs this repo's
+  own `tray.bat --restart` and confirms the new build). Settings › Updates ›
+  **Update automatically** (off by default, kept by the server) pulls at start and
+  then offers **Restart**; nothing restarts without the tap. The check starts from
+  `_lifespan`, so it runs whatever the FastAPI version does with an included
+  router's startup handlers under a custom lifespan.
 - **Pre-flight quality gate.** Each photo is scored on-device for blur,
   glare, and exposure the moment it's added — a bad shot gets an advisory
   label on its thumbnail and a one-tap Retake, before any hub round-trip is
@@ -269,7 +276,7 @@ photo-ocr/
 │   │       └── _vendored/       fleet components (nav · home-head · icons · card ·
 │   │                            button · toast · build-watch · empty-state · base · text-size ·
 │   │                            action-row · modal · sign-in · switch · icon-button · select-native ·
-│   │                            segmented · page-foot · usage-log · poll ·
+│   │                            segmented · page-foot · auto-update · usage-log · poll ·
 │   │                            data-structure),
 │   │                            copied verbatim from project-scaffolding
 │   └── tray/                    system-tray launcher

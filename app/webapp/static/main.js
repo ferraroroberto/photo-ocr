@@ -19,6 +19,8 @@ import {
 } from './state.js';
 import { api, jsonApi, setSignInHandler } from './api.js';
 import { initRestartSheet } from './_vendored/page-foot/restart-sheet.js';
+import { initStartupUpdate } from './_vendored/page-foot/startup-update.js';
+import { bindAutoUpdate } from './_vendored/auto-update/auto-update.js';
 import {
   handleFilePick,
   renderThumbnails,
@@ -176,6 +178,9 @@ async function boot() {
 
   loadVersion();
   initRestartSheet({ fetchJson: jsonApi, postJson: postRestart });
+  initStartupUpdate({ fetchJson: jsonApi, postJson: postRestart });
+  bindAutoUpdate(document.getElementById('autoUpdateRow'), { fetchJson: jsonApi, postJson: postRestart })
+    .then(function (shown) { document.getElementById('updatesGroup').hidden = !shown; });
 
   try {
     await fetchConfig();

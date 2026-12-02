@@ -59,6 +59,19 @@ def _isolated_runtime_data(tmp_path_factory, monkeypatch) -> None:
     )
 
 
+@pytest.fixture(autouse=True)
+def _no_startup_update_fetch(monkeypatch) -> None:
+    """Keep every test that enters the app's lifespan from running `git fetch`.
+
+    The lifespan starts the startup update check on a thread; it would otherwise
+    fetch this checkout's remote (network, and a pull when auto-update is on).
+    """
+    monkeypatch.setattr(
+        "src.self_restart.inspect_update",
+        lambda checkout, fetch=False: {"state": "up-to-date", "behind": 0, "ahead": 0},
+    )
+
+
 class _IdleBundleHost(JsBundleHost):
     """A bundle host whose lifespan start builds nothing."""
 

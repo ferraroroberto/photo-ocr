@@ -279,8 +279,8 @@ def test_settings_groups_save_as_they_change(
 
     pane = _open_settings_from_the_gear(authed_page)
 
-    # Four groups under overlines; no card titles, no Save button.
-    expect(pane.locator(".settings-overline")).to_have_text(["Display", "Reading", "Data structure", "Storage"])
+    # Five groups under overlines (Updates shows once the server answers its setting); no card titles, no Save button.
+    expect(pane.locator(".settings-overline")).to_have_text(["Display", "Reading", "Data structure", "Updates", "Storage"])
     surface(authed_page, "settings.pane")
     expect(pane.locator(".card-title, #saveSettings, #ocrPromptPreview")).to_have_count(0)
     _expect_delete_all_is_the_outlined_danger_button(pane)
