@@ -195,6 +195,13 @@ class BuildInfo:
             timespec="seconds"
         )
 
+    def add_assets(self, names: Iterable[str]) -> None:
+        """Make files served outside ``static/`` (the module bundle's chunks)
+        stampable: ``stamp_html`` leaves a URL it has no hash for unchanged.
+        """
+        for name in names:
+            self.asset_hashes.setdefault(name, self.fleet_hash)
+
     def stamp_html(self, html: str) -> str:
         """Stamp the asset URLs in index.html with the fleet hash."""
         return rewrite_index_html(html, self.asset_hashes)

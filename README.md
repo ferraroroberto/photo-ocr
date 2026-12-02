@@ -244,6 +244,7 @@ photo-ocr/
 │   ├── no_window.py             NO_WINDOW helper for subprocess spawns
 │   ├── runtime_files.py         writers for caller-named runtime paths; refuse a code folder
 │   ├── static_versioning.py     cache-busting query param
+│   ├── js_bundle.py             vendored ES-module bundle (esbuild, built at start) + modulepreload links for the shell
 │   ├── compression.py           stream-safe gzip middleware for compressible responses
 │   ├── login_alert.py           vendored login-guessing alert
 │   ├── login_lockout.py         vendored per-client login lock-out

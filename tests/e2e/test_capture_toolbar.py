@@ -23,6 +23,7 @@ from collections.abc import Iterator
 import pytest
 from playwright.sync_api import Page, Route, expect
 
+from tests.e2e._modules import serve_separate_modules
 from tests.e2e._surface import surface
 
 pytestmark = pytest.mark.smoke
@@ -159,6 +160,7 @@ def test_photo_sheet_holds_every_photo_action(authed_page: Page, base_url: str) 
     deleted = _mock_session_api(authed_page)
     errors: list[str] = []
     authed_page.on("pageerror", lambda exc: errors.append(str(exc)))
+    serve_separate_modules(authed_page, base_url)  # _strip_churn imports capture.js by URL
     authed_page.goto(f"{base_url}/", wait_until="domcontentloaded")
     authed_page.wait_for_selector("#extractBtn", state="attached", timeout=5_000)
 
