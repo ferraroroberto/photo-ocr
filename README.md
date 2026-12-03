@@ -277,7 +277,7 @@ photo-ocr/
 │   │                            button · toast · build-watch · empty-state · base · text-size ·
 │   │                            action-row · modal · sign-in · switch · icon-button · select-native ·
 │   │                            segmented · page-foot · auto-update · usage-log · poll ·
-│   │                            data-structure),
+│   │                            data-structure · settings-group),
 │   │                            copied verbatim from project-scaffolding
 │   └── tray/                    system-tray launcher
 ├── config/
