@@ -20,8 +20,9 @@ where.exe python
 ## 2. Clone and set up
 
 ```powershell
+# term-app-exempt: the public clone address of this repository
 git clone https://github.com/ferraroroberto/photo-ocr.git
-cd photo-ocr
+cd photo-ocr  # term-app-exempt: the folder git clone creates
 .\setup.bat
 ```
 
@@ -49,7 +50,7 @@ curl.exe -s http://127.0.0.1:8000/v1/models
 
 A tray icon appears and keeps the webapp running on port 8444. On a PC without the `fleet-config` repo the script prints `NOTE: shared tray helper not found` and starts the tray anyway.
 
-- **Check:** `curl.exe -s http://127.0.0.1:8444/healthz` prints `{"ok":true,"service":"photo-ocr-webapp"}`. The first start can take a few seconds.
+- **Check:** `curl.exe -s http://127.0.0.1:8444/healthz` prints a line of JSON with `"ok":true`. The first start can take a few seconds.
 - **If it fails:** read `webapp\watchdog.log`. To see the server's own error, quit the tray and run `.\scripts\webapp.bat`, which stays in the foreground. If another program holds port 8444, set `webapp.port` in `config/config.json` ([README, Configuration](../README.md#configuration)).
 
 ## 5. Open the app
@@ -123,10 +124,11 @@ This writes a Let's Encrypt certificate for this PC's tailnet name into `webapp/
 Run this in an administrator PowerShell.
 
 ```powershell
+# term-app-exempt: the label of the firewall rule
 New-NetFirewallRule -DisplayName "photo-ocr 8444" -Direction Inbound -Protocol TCP -LocalPort 8444 -Action Allow -Profile Private
 ```
 
-- **Check:** `Get-NetFirewallRule -DisplayName "photo-ocr 8444"` shows the rule, enabled.
+- **Check:** the command prints the new rule with `Enabled : True`.
 - **If it fails:** `Access is denied` means the terminal is not an administrator one.
 
 ## 12. Optional: restart on HTTPS
@@ -137,7 +139,7 @@ Right-click the tray icon, choose **Quit**, then start it again.
 .\tray.bat
 ```
 
-- **Check:** `curl.exe -sk https://127.0.0.1:8444/healthz` prints `{"ok":true,"service":"photo-ocr-webapp"}`. From now on this PC uses `https://` too, and the browser warns on `localhost` or `127.0.0.1` because the certificate names the tailnet address.
+- **Check:** `curl.exe -sk https://127.0.0.1:8444/healthz` prints a line of JSON with `"ok":true`. From now on this PC uses `https://` too, and the browser warns on `localhost` or `127.0.0.1` because the certificate names the tailnet address.
 - **If it fails:** if only `http://` answers, the certificate files are missing, so repeat step 10 and restart again.
 
 ## 13. Optional: open it on the phone (human)
