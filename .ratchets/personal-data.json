@@ -3,7 +3,7 @@
   "entries": [
     {"key": ".fleet.toml", "counts": {"term-app": 3}},
     {"key": "CLAUDE.md", "counts": {"term-app": 1}},
-    {"key": "README.md", "counts": {"term-app": 6}},
+    {"key": "README.md", "counts": {"term-app": 5}},
     {"key": "app/cli/commands/webapp_cmd.py", "counts": {"term-app": 1}},
     {"key": "app/tray/tray.py", "counts": {"term-app": 4}},
     {"key": "app/webapp/login_alert.py", "counts": {"term-app": 1}},
