@@ -76,84 +76,11 @@ same archive shape, same auth model, but for pixels instead of audio.
 
 ---
 
-## Requirements
+## Install
 
-- **Windows 10/11** (tested) — POSIX should also work; the launcher batch
-  files are Windows-only.
-- **Python 3.11+** on `PATH`.
-- **[local-llm-hub](../local-llm-hub)** running on `http://127.0.0.1:8000`
-  with at least one vision-capable alias (`gemini_flash`, `gemini_pro`,
-  `gemini_lite`, `claude_haiku`, `claude_sonnet`, `claude_opus`). The hub is
-  the sole inference plane — this app does not call any vendor API directly.
-- For Cloudflare tunnel: `cloudflared` on `PATH`
-  (`winget install Cloudflare.cloudflared`).
+Follow [docs/start-here.md](docs/start-here.md): numbered steps from a fresh clone to a running app on Windows, with [local-llm-hub](../local-llm-hub) as the OCR backend, plus optional sign-in and phone access over Tailscale. How it works once it runs: [docs/quick-reference.md](docs/quick-reference.md).
 
----
-
-## One-time setup
-
-```powershell
-# In the repo root:
-setup.bat
-```
-
-This creates `.venv\` and installs `requirements.txt`. The PWA icons under
-`app/webapp/static/` are pre-generated and committed — run
-`scripts\gen_icons.py` by hand only to regenerate them (needs
-`requirements-dev.txt` installed and a sibling `project-scaffolding`
-checkout; see that script's docstring).
-
----
-
-## Quick start: access from another device over Tailscale
-
-The webapp binds `0.0.0.0:8444`, so any device on your tailnet can reach it —
-no Cloudflare tunnel needed for tailnet-only access. Four steps on the home PC,
-once:
-
-HTTPS uses a **real Let's Encrypt certificate** issued for the tailnet MagicDNS
-name via `tailscale cert` — every device already on the tailnet trusts Let's
-Encrypt, so there are **no per-device trust steps**: no CA to install, no iOS
-profile, no Certificate Trust toggle.
-
-```powershell
-# 1. One-time per tailnet: enable HTTPS in the Tailscale admin console
-#    (DNS → HTTPS Certificates), then provision the cert — it auto-detects
-#    this machine's MagicDNS name and writes cert.pem / key.pem into
-#    webapp/certificates/.
-.\.venv\Scripts\python.exe scripts\gen_tailscale_cert.py
-
-# 2. Open Windows Firewall on :8444 for the Private profile (Tailscale's
-#    interface is Private by default). Needs admin.
-New-NetFirewallRule -DisplayName "photo-ocr 8444" -Direction Inbound `
-    -Protocol TCP -LocalPort 8444 -Action Allow -Profile Private
-
-# 3. Start the webapp (foreground) — or use tray.bat for resident mode.
-.\.venv\Scripts\python.exe scripts/launcher.py webapp
-```
-
-**Open on the phone or laptop** (any device on the same tailnet):
-`https://<pc>.<tailnet>.ts.net:8444` — find your machine's MagicDNS name with
-`tailscale status` on the home PC. The lock is green immediately; **Add to Home
-Screen** installs the PWA with no certificate fuss. (`https://localhost:8444`
-warns — the cert is for the `.ts.net` name, not loopback; plain desktop access
-on the PC itself is `http://localhost:8444`.)
-
-> **Auto-renew (no calendar reminder needed).** A Let's Encrypt leaf is valid
-> ~90 days, so renewal is automated rather than manual: both boot paths
-> (`scripts/webapp.bat` and the tray's `WebappManager.start()`) run
-> `gen_tailscale_cert.py --check` on startup, which re-issues the cert only
-> when it is a `.ts.net` cert expiring within 30 days (a no-op otherwise).
-
-**Auth gate (optional)** — by default the gate is **off** and any tailnet
-device can use the app. To require a token + password:
-```powershell
-.\.venv\Scripts\python.exe scripts\gen_token.py
-.\.venv\Scripts\python.exe -m src.password set
-```
-Tailscale IPs are *not* in the loopback bypass; the phone will see the vendored sign-in
-sheet on first visit and swap the password for a bearer token that's stashed
-in `localStorage`.
+The Tailscale HTTPS certificate is valid about 90 days and needs no calendar reminder: each webapp start (tray or `scripts/webapp.bat`) re-issues it when it is within 30 days of expiry.
 
 ---
 
@@ -382,7 +309,9 @@ photo-ocr/
 
 ## Configuration
 
-### `config/config.json` (committed default)
+### `config/config.json` (committed)
+
+The committed file sets `log_level` and `default_language_hint`. A `webapp` section moves the bind address or port:
 
 ```json
 {
@@ -441,12 +370,7 @@ Four entries ship by default: `verbatim-merge` (default), `structured-markdown`,
 
 ## Optional: bearer-token auth + password gate
 
-Run once on the home PC:
-
-```powershell
-.\.venv\Scripts\python.exe scripts\gen_token.py
-.\.venv\Scripts\python.exe -m src.password set
-```
+Off by default. To turn it on, follow steps 7 and 8 of [docs/start-here.md](docs/start-here.md).
 
 - Loopback requests still bypass the gate.
 - Remote requests (Cloudflare tunnel) need either the `?token=…` query param
@@ -458,7 +382,7 @@ Run once on the home PC:
 
 ## Persistent URL via named Cloudflare tunnel
 
-One-time setup:
+Needs `cloudflared` on `PATH` (`winget install Cloudflare.cloudflared`). One-time setup:
 
 ```powershell
 cloudflared tunnel login
