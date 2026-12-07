@@ -165,6 +165,23 @@ def _check_and_renew() -> bool:
         return False
 
 
+def _next_steps_message(hostname: str) -> str:
+    """Closing text after a cert is provisioned.
+
+    Once the pair exists the webapp serves HTTPS only on 8444, so every URL
+    here is ``https://``; a plain ``http://`` one would fail at the TLS layer.
+    """
+    return (
+        "Restart the app (tray.bat --restart, or scripts/webapp.bat), then open:\n"
+        f"  https://{hostname}:8444\n"
+        "\n"
+        "Note: https://localhost:8444 serves the same app but shows a cert\n"
+        "hostname-mismatch warning, because this cert is issued only for the\n"
+        "Tailscale domain. Accept the warning for local desktop access, or use\n"
+        "the Tailscale URL above."
+    )
+
+
 def main() -> None:
     args = sys.argv[1:]
 
@@ -180,12 +197,7 @@ def main() -> None:
     print(f"Provisioning Tailscale cert for: {hostname}")
     _provision(hostname)
     print()
-    print("Restart the app (tray.bat --restart, or scripts/webapp.bat), then open:")
-    print(f"  https://{hostname}:8444")
-    print()
-    print("Note: https://localhost:8444 will show a cert hostname-mismatch warning")
-    print("because this cert is issued only for the Tailscale domain.")
-    print("Use http://localhost:8444 for plain local desktop access.")
+    print(_next_steps_message(hostname))
 
 
 if __name__ == "__main__":
