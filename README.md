@@ -222,6 +222,7 @@ photo-ocr/
 │   ├── run_named_tunnel.py      uvicorn + cloudflared
 │   ├── verify-before-ship.ps1   pre-ship gate: byte-compile + the ratchets + pytest + e2e
 │   ├── box_lock_gate.ps1        holds fleet-config's shared box load lock for the whole gate run
+│   ├── tray_lifecycle.ps1       vendored tray helper; tray.bat uses it when fleet-config's shared copy is absent
 │   ├── ratchet_baseline.py      vendored sibling every ratchet loads: its baseline in .ratchets/, moved there once
 │   ├── personal_data_ratchet.py vendored baseline-and-ratchet on personal data in tracked files
 │   ├── static_ratchet.py        vendored baseline-and-ratchet detector (jscpd + ruff)

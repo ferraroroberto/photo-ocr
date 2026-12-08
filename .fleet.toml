@@ -120,6 +120,7 @@ personal_data_ratchet = { src = "scripts/personal_data_ratchet.py", sha = "c89a6
 fleet_glossary = { src = "docs/fleet-glossary.md", sha = "a43dfb7c90ac6b2d30b70f925bc6d5545a364e34", dest = "docs/fleet-glossary.md" }
 glossary_ratchet = { src = "scripts/glossary_ratchet.py", sha = "dae54909419be4d63b1aca69552535eed3187073", dest = "scripts/glossary_ratchet.py" }
 settings-group = { src = "app/webapp/static/_vendored/settings-group", sha = "a592025570c170c016e8af40a2d109c23523c53c", dest = "app/webapp/static/_vendored/settings-group" }
+tray_lifecycle = { src = "scripts/tray_lifecycle.ps1", sha = "57bc3e5e0be8f3fc7b481da8fdc9f1c584039042", dest = "scripts/tray_lifecycle.ps1" }
 
 [static_ratchet]
 enabled  = true
