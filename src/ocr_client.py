@@ -32,6 +32,10 @@ import requests
 
 logger = logging.getLogger(__name__)
 
+# The name every hub request carries, so the hub's request and error rows say
+# which app and feature asked.
+HUB_CLIENT_ID = "photo-ocr/extract"
+
 _THINK_BLOCK_RE = re.compile(r"<think\b[^>]*>.*?</think\s*>", re.DOTALL | re.IGNORECASE)
 _OPEN_THINK_RE = re.compile(r"<think\b[^>]*>", re.IGNORECASE)
 
@@ -126,28 +130,54 @@ class OcrClient:
     def close(self) -> None:
         self._session.close()
 
-    def _backend(self, model: str) -> Optional[str]:
-        """The hub backend serving ``model`` (from `GET /v1/models`), cached.
+    def _hub_models(self, model: str) -> Optional[Dict[str, str]]:
+        """The hub's models as id -> backend (`GET /v1/models`), cached until a
+        model it does not list is asked for.
 
-        Returns None when the hub can't say; the caller then keeps the
-        configured concurrency.
+        Returns None when the hub can't say.
         """
         if model not in self._backends:
             try:
-                r = self._session.get(self.base_url + "/v1/models", timeout=5.0)
+                r = self._session.get(
+                    self.base_url + "/v1/models",
+                    timeout=5.0,
+                    headers={"X-Client-Id": HUB_CLIENT_ID},
+                )
                 r.raise_for_status()
                 self._backends = {
                     str(m.get("id")): str(m.get("backend") or "")
                     for m in r.json().get("data", [])
                 }
             except (requests.RequestException, ValueError, AttributeError) as exc:
-                logger.info(f"ℹ️  could not read hub backends ({exc})")
+                logger.info(f"ℹ️  could not read the hub's models ({exc})")
                 return None
-        return self._backends.get(model) or None
+        return self._backends or None
+
+    def _backend(self, model: str) -> Optional[str]:
+        """The hub backend serving ``model``. None when the hub can't say; the
+        caller then keeps the configured concurrency."""
+        return (self._hub_models(model) or {}).get(model) or None
+
+    def _served_models(self, attempt_models: List[str]) -> List[str]:
+        """``attempt_models`` without the ones the hub does not serve.
+
+        A hub that can't list its models rules none of them out.
+        """
+        unserved = set()
+        for model in dict.fromkeys(attempt_models):
+            listed = self._hub_models(model)
+            if listed is not None and model not in listed:
+                logger.warning(
+                    f"⚠️  {HUB_CLIENT_ID}: the LLM hub does not serve "
+                    f"model={model}; not calling it"
+                )
+                unserved.add(model)
+        return [m for m in attempt_models if m not in unserved]
 
     def is_reachable(self) -> bool:
         """Quick liveness check — the hub answers `GET /v1/models` on success."""
         try:
+            # hub-client-id-exempt: liveness check, not a feature's hub request
             r = self._session.get(self.base_url + "/v1/models", timeout=2.0)
             return r.status_code == 200
         except requests.RequestException:
@@ -174,7 +204,8 @@ class OcrClient:
         Multi-photo takes are split into units of ``chunk_size`` photos
         (one-photo overlap when ``chunk_size`` > 1) that run up to
         ``policy.concurrency`` at a time. A failed unit is retried once
-        (on ``policy.fallback_model`` when set). Python joins the unit
+        (on ``policy.fallback_model`` when set); a model the hub does not
+        list is not called. Python joins the unit
         outputs in sequence order and removes duplicate lines at each
         seam; there is intentionally no second LLM stitch pass.
 
@@ -328,10 +359,17 @@ class OcrClient:
         unit's 1-based place among ``total`` units of the whole take; the
         progress callback counts only the units run here.
         """
+        attempt_models = self._served_models(
+            [model, policy.fallback_model or model]
+        )
+        if not attempt_models:
+            raise OcrError(
+                f"the LLM hub does not serve model {model}; pick another model"
+            )
         deadline = time.monotonic() + policy.run_budget_s
         count = len(indexed_units)
         workers = max(1, min(policy.concurrency, count))
-        if workers > 1 and self._backend(model) in SERIALIZED_BACKENDS:
+        if workers > 1 and self._backend(attempt_models[0]) in SERIALIZED_BACKENDS:
             workers = 1
         logger.info(
             f"🔍 OCR model={model} units={count}/{total} "
@@ -345,7 +383,7 @@ class OcrClient:
             futures = [
                 pool.submit(
                     self._extract_unit,
-                    paths, index, total, model, system, max_tokens,
+                    paths, index, total, attempt_models, system, max_tokens,
                     policy, deadline,
                 )
                 for index, paths in indexed_units
@@ -362,14 +400,14 @@ class OcrClient:
         paths: List[Path],
         index: int,
         total: int,
-        model: str,
+        attempt_models: List[str],
         system: str,
         max_tokens: int,
         policy: ExtractPolicy,
         deadline: float,
     ) -> "_UnitOutcome":
-        """Run one unit: first attempt, then one retry, inside the run budget."""
-        attempt_models = [model, policy.fallback_model or model]
+        """Run one unit, one attempt per model in ``attempt_models``, inside the
+        run budget."""
         error: Optional[OcrError] = None
         for attempt, attempt_model in enumerate(attempt_models, start=1):
             remaining = deadline - time.monotonic()
@@ -402,7 +440,7 @@ class OcrClient:
                 attempts=attempt, result=result,
             )
         return _UnitOutcome(
-            index=index, paths=paths, model=model,
+            index=index, paths=paths, model=attempt_models[0],
             attempts=len(attempt_models), error=error,
         )
 
@@ -430,7 +468,10 @@ class OcrClient:
                 url,
                 json=payload,
                 timeout=(DEFAULT_CONNECT_TIMEOUT, read_timeout),
-                headers={"Content-Type": "application/json"},
+                headers={
+                    "Content-Type": "application/json",
+                    "X-Client-Id": HUB_CLIENT_ID,
+                },
             )
         except requests.ReadTimeout as exc:
             raise HubTimeoutError(
