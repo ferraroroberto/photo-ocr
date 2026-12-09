@@ -12,6 +12,7 @@ import pytest
 import requests
 
 from src.ocr_client import (
+    HUB_CLIENT_ID,
     ExtractPolicy,
     OcrClient,
     OcrError,
@@ -25,8 +26,8 @@ from src.ocr_client import (
 @pytest.fixture(autouse=True)
 def _no_hub_backend_lookup(monkeypatch) -> None:
     """Keep unit tests off the live hub's `GET /v1/models`; the tests that
-    exercise the backend lookup stub the session's `get` themselves."""
-    monkeypatch.setattr(OcrClient, "_backend", lambda self, model: None)
+    exercise the model list stub the session's `get` themselves."""
+    monkeypatch.setattr(OcrClient, "_hub_models", lambda self, model: None)
 
 
 def _mock_response(json_body: dict, status_code: int = 200) -> MagicMock:
@@ -382,7 +383,7 @@ def test_units_run_in_parallel_and_join_in_sequence_order(tmp_path: Path) -> Non
 def test_serialized_backend_runs_units_one_at_a_time(
     tmp_path: Path, monkeypatch
 ) -> None:
-    monkeypatch.undo()  # use the real backend lookup, stubbed below
+    monkeypatch.undo()  # use the real model list lookup, stubbed below
     photos = _numbered_photos(tmp_path, 3)
     models = MagicMock(status_code=200)
     models.json.return_value = {
@@ -410,6 +411,75 @@ def test_serialized_backend_runs_units_one_at_a_time(
     assert result.request_payload["concurrency"] == 1
     assert max(peak) == 1
     assert result.extracted_text == "page 1\npage 2\npage 3"
+
+
+# ------------------------------------------------------------ hub requests
+
+
+def _hub_listing(*model_ids: str) -> MagicMock:
+    listing = MagicMock(status_code=200)
+    listing.json.return_value = {
+        "data": [{"id": m, "backend": "claude"} for m in model_ids]
+    }
+    return listing
+
+
+def test_every_extraction_request_names_the_caller(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.undo()
+    photos = _numbered_photos(tmp_path, 2)
+    client = OcrClient()
+    with patch.object(
+        client._session, "get", return_value=_hub_listing("claude_opus")
+    ) as get, patch.object(
+        client._session, "post", side_effect=lambda url, json, **_: _page_reply(json)
+    ) as post:
+        client.extract(photos, model="claude_opus", system="x", chunk_size=1)
+
+    sent = get.call_args_list + post.call_args_list
+    assert get.called and post.call_count == 2
+    assert {c.kwargs["headers"]["X-Client-Id"] for c in sent} == {HUB_CLIENT_ID}
+
+
+def test_unserved_model_is_not_called(tmp_path: Path, monkeypatch, caplog) -> None:
+    monkeypatch.undo()
+    photos = _numbered_photos(tmp_path, 2)
+    client = OcrClient()
+    with patch.object(
+        client._session, "get", return_value=_hub_listing("claude_sonnet")
+    ), patch.object(client._session, "post") as post:
+        with pytest.raises(OcrError, match="does not serve model gemini_flash"):
+            client.extract(photos, model="gemini_flash", system="x", chunk_size=1)
+
+    post.assert_not_called()
+    skipped = [r.message for r in caplog.records if "does not serve" in r.message]
+    assert len(skipped) == 1
+    assert HUB_CLIENT_ID in skipped[0]
+
+
+def test_unserved_model_leaves_the_fallback_to_read(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.undo()
+    photos = _numbered_photos(tmp_path, 2)
+    models = []
+
+    def hub(url, json, **_):
+        models.append(json["model"])
+        return _page_reply(json)
+
+    client = OcrClient()
+    with patch.object(
+        client._session, "get", return_value=_hub_listing("claude_sonnet")
+    ), patch.object(client._session, "post", side_effect=hub):
+        result = client.extract(
+            photos, model="gemini_flash", system="x", chunk_size=1,
+            policy=ExtractPolicy(fallback_model="claude_sonnet"),
+        )
+
+    assert models == ["claude_sonnet", "claude_sonnet"]
+    assert result.extracted_text == "page 1\npage 2"
 
 
 # ------------------------------------------------------- retry_missing (#168)

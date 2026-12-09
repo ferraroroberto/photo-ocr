@@ -161,13 +161,14 @@ baseline = ".ratchets/structure.json"
 # logging-not-print: app/ and src/ are library code. no-drive-path: no hardcoded drive
 # locations. login-lockout: the password route goes through the vendored src/login_lockout.py.
 # password-input-vendored: the only password input lives in the vendored sign-in
-# sheet. secret-compare and git-wrapper stay off: the repo has no helper for either.
+# sheet. hub-client-id: every hub request names its caller with `X-Client-Id`.
+# secret-compare and git-wrapper stay off: the repo has no helper for either.
 # A file that cannot be parsed exits 3, which fails the gate. Vendored copies are skipped
 # by the script itself. Procedure + limits: project-scaffolding docs/conventions-ratchet.md.
 [conventions_ratchet]
 enabled  = true
 baseline = ".ratchets/conventions.json"
-rules    = ["no-window", "logging-not-print", "no-drive-path", "password-input-vendored", "nav-standalone-head", "login-lockout", "no-pwsh-stub", "subprocess-timeout", "browser-per-iteration", "state-literal", "state-set-repeat", "state-write", "path-sep", "launcher-tmp-ignored"]
+rules    = ["no-window", "logging-not-print", "no-drive-path", "password-input-vendored", "nav-standalone-head", "login-lockout", "no-pwsh-stub", "subprocess-timeout", "browser-per-iteration", "state-literal", "state-set-repeat", "state-write", "path-sep", "launcher-tmp-ignored", "hub-client-id"]
 
 # A SQLite connection is opened in one module: the search index owns it.
 [[conventions_ratchet.must_use]]

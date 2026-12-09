@@ -26,7 +26,10 @@ same archive shape, same auth model, but for pixels instead of audio.
   `extract_fallback_model`). If it still fails, you get the text from the
   rest with a `[missing: photo N (NN.jpg) could not be read]` line where it
   belongs, and the status payload lists `missing_photos`. "Hub down" and
-  "hub still working past the timeout" get distinct messages. A partly read
+  "hub still working past the timeout" get distinct messages. Extraction
+  requests name this app and feature to the hub (`X-Client-Id`), and a
+  configured model the hub's `GET /v1/models` does not list is not called.
+  A partly read
   take shows one **Retry missing** action (beside the result, and in its
   History row's menu) that re-reads only the unread photos, splices their
   text into place and re-collates — **Redo** still re-reads everything.
