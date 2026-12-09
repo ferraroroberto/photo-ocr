@@ -12,6 +12,7 @@ import pytest
 import requests
 
 from src.ocr_client import (
+    HUB_CLIENT_ID,
     ExtractPolicy,
     OcrClient,
     OcrError,
@@ -438,7 +439,7 @@ def test_every_extraction_request_names_the_caller(
 
     sent = get.call_args_list + post.call_args_list
     assert get.called and post.call_count == 2
-    assert {c.kwargs["headers"]["X-Client-Id"] for c in sent} == {"photo-ocr/extract"}
+    assert {c.kwargs["headers"]["X-Client-Id"] for c in sent} == {HUB_CLIENT_ID}
 
 
 def test_unserved_model_is_not_called(tmp_path: Path, monkeypatch, caplog) -> None:
@@ -454,7 +455,7 @@ def test_unserved_model_is_not_called(tmp_path: Path, monkeypatch, caplog) -> No
     post.assert_not_called()
     skipped = [r.message for r in caplog.records if "does not serve" in r.message]
     assert len(skipped) == 1
-    assert "photo-ocr/extract" in skipped[0]
+    assert HUB_CLIENT_ID in skipped[0]
 
 
 def test_unserved_model_leaves_the_fallback_to_read(

@@ -34,6 +34,7 @@ logger = logging.getLogger(__name__)
 
 # The name every hub request carries, so the hub's request and error rows say
 # which app and feature asked.
+# term-app-exempt: the hub requires <repo>/<feature>, and this repository is public
 HUB_CLIENT_ID = "photo-ocr/extract"
 
 _THINK_BLOCK_RE = re.compile(r"<think\b[^>]*>.*?</think\s*>", re.DOTALL | re.IGNORECASE)
