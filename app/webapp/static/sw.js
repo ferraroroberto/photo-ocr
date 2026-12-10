@@ -57,7 +57,7 @@ async function stashShare(request) {
     }
     if (files.length) outcome = 'photos';
   } catch (exc) {
-    console.warn('⚠️ share-target: could not read the shared files', exc);
+    console.warn('share-target: could not read the shared files', exc);
     outcome = 'unreadable';
   }
   return Response.redirect('/?' + SHARE_PARAM + '=' + outcome, 303);

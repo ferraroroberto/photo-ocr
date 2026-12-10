@@ -89,6 +89,7 @@
   --bottom-tabs-gap: 4px;
   --bottom-tabs-icon: 20px;
   --bottom-tabs-label: 11px;
+  --measure: 772px; /* design.md layout.measure, read by the vendored components */
   --tabbar-bg: rgba(255, 255, 255, 0.62);
   --tabbar-border: rgba(0, 0, 0, 0.08);
   --tabbar-pill: rgba(0, 0, 0, 0.07);
@@ -199,7 +200,7 @@ html, body {
 
 /* Content column: phone-first proportions, centered 772px desktop measure. */
 .app {
-  max-width: 772px;
+  max-width: var(--measure);
   margin: 0 auto;
   padding: calc(env(safe-area-inset-top, 0px) + var(--gap)) var(--gap)
     calc(env(safe-area-inset-bottom, 0px) + var(--space-lg));
