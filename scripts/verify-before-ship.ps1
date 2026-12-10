@@ -184,6 +184,11 @@ try {
     if ($uxSurfaceExit -eq 3) { Fail "ux surface ratchet NOT CONFIRMED (a file could not be read, or JS never closes)." }
     if ($uxSurfaceExit -ne 0) { Fail "ux surface ratchet failed (a surface root with no id, an id and a map entry that disagree, a stale generated page, or a bad table or baseline)." }
 
+    # Design lint: a new design-system contract finding, or a vendored UI file edited here, fails the ship; exit 3 (not confirmed) fails too.
+    Write-Host "==> design lint ratchet (design contracts, vendored bytes)..." -ForegroundColor Cyan
+    & $python "scripts/design_lint_ratchet.py"
+    if ($LASTEXITCODE -ne 0) { Fail "design lint ratchet failed or was NOT CONFIRMED." }
+
     # Request budget ratchet: fails when a file's count of fixed-rate polls that reach the server,
     # polls under the 2 s floor, fast or unfixed server loops, directory scans in request
     # handlers, default-pool submissions or a missing timing middleware rises above

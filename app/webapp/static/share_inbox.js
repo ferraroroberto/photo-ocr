@@ -26,7 +26,7 @@ export function registerShareWorker() {
   // Service workers need a secure context; a plain-http LAN load has none.
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
   navigator.serviceWorker.register('/sw.js').catch(function (exc) {
-    console.warn('⚠️ share-target worker not registered', exc);
+    console.warn('share-target worker not registered', exc);
   });
 }
 

@@ -24,6 +24,7 @@ Mobile-first photo OCR — capture/upload N photos of a document, screen, or pag
   - `[runtime_write_ratchet]`: `docs/runtime-write-ratchet.md`.
   - `[usage_track_ratchet]`: `docs/usage-track-ratchet.md`.
   - `[ux_surface_ratchet]`: `docs/ux-surface-ratchet.md`.
+  - `[design_lint_ratchet]`: `docs/design-lint-ratchet.md`.
   - `[request_budget_ratchet]`: `docs/request-budget-ratchet.md`. Local: blocking work runs on named pools (`app/webapp/pools.py`) and the middleware is `src/request_timing.py`; the runtime half is `tests/e2e/test_request_budget.py`.
   - `[windows_only_ratchet]`: `docs/windows-only-ratchet.md`. Gate placement and rules: `docs/gate.md`.
   - `[probe_fake_ratchet]`: `docs/probe-fake-ratchet.md`. A `MAC_NIGHTLY: unverified` line goes into the finish report as unverified.
