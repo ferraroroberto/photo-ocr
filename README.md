@@ -228,6 +228,8 @@ photo-ocr/
 │   ├── tray_lifecycle.ps1       vendored tray helper; tray.bat uses it when fleet-config's shared copy is absent
 │   ├── ratchet_baseline.py      vendored sibling every ratchet loads: its baseline in .ratchets/, moved there once
 │   ├── personal_data_ratchet.py vendored baseline-and-ratchet on personal data in tracked files
+│   ├── security_ratchet.py      vendored baseline-and-ratchet over ruff's bandit codes, Semgrep and pip-audit
+│   ├── security_rules.yaml      the scaffold's own Semgrep rules the security ratchet adds
 │   ├── static_ratchet.py        vendored baseline-and-ratchet detector (jscpd + ruff)
 │   ├── static_ratchet_gate.py   gate wrapper: only exit 0 passes, exit 3 = NOT CONFIRMED
 │   ├── docs_ratchet.py          vendored baseline-and-ratchet on README size + docs history markers
