@@ -90,3 +90,19 @@ def test_any_platform_error_code_is_no_listener(
 ) -> None:
     _fake_socket(monkeypatch, module, code)
     assert probe(PORT) is False
+
+
+@pytest.mark.parametrize("platform", CLOSED_PORT_CODES)
+def test_a_specific_bind_host_is_dialled_as_is(
+    monkeypatch: pytest.MonkeyPatch, platform: str
+) -> None:
+    calls = _fake_socket(monkeypatch, manager, 0)
+    config = manager.WebappManagerConfig(host="192.0.2.10", port=PORT)
+    assert manager.WebappManager(config).is_port_in_use() is True
+    assert calls == [(("192.0.2.10", PORT), 0.2)]
+
+
+def test_the_default_bind_stays_reachable_from_other_devices() -> None:
+    # The phone reaches the app over LAN or Tailscale; a loopback default would cut it off.
+    assert manager.load_config().host == "0.0.0.0"
+    assert manager.WebappManagerConfig().host == "0.0.0.0"

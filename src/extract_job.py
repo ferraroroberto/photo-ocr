@@ -98,7 +98,10 @@ def set_extract_progress(session: Session, **fields: Any) -> None:
 
 def photos_signature(session: Session) -> str:
     """Fingerprint of the take's photo list (files, sizes, order)."""
-    digest = hashlib.sha1()
+    # A change detector, not a security hash. The value is stored with each take,
+    # so another algorithm would mark every stored text stale.
+    # security-exempt: non-cryptographic fingerprint of the photo list; nothing is authenticated or protected by it
+    digest = hashlib.sha1(usedforsecurity=False)
     for p in session.meta.photos:
         digest.update(f"{p.path}:{p.bytes_on_disk}:{p.width}x{p.height};".encode())
     return digest.hexdigest()

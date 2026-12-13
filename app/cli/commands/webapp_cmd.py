@@ -23,7 +23,7 @@ class WebappCommand(BaseCommand):
 
     def execute(self, args: argparse.Namespace) -> int:
         # Lazy imports so a plain `webapp` subcommand doesn't drag pystray in.
-        from app.webapp.manager import cert_paths, load_config
+        from app.webapp.manager import cert_paths, dial_host, load_config
         from app.webapp.serve import run
 
         # Bind address/port have one home — config/config.json's `webapp`
@@ -47,7 +47,7 @@ class WebappCommand(BaseCommand):
             scheme = "http"
 
         logger.info(
-            f"🚀 photo-ocr webapp on {scheme}://{host if host != '0.0.0.0' else '127.0.0.1'}:{port}"
+            f"🚀 photo-ocr webapp on {scheme}://{dial_host(host)}:{port}"
         )
         run(host, port, **kwargs)
         return 0

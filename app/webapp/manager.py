@@ -45,6 +45,11 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 # iOS/macOS reject a TLS leaf whose validity span exceeds this; the Tailscale
 # (Let's Encrypt) leaf is ~90 days, well inside it.
 APPLE_MAX_VALIDITY_DAYS = 398
+# The default bind, so a phone reaches the PWA over LAN or Tailscale. Non-loopback
+# calls need the bearer token once ``auth_token`` is set (opt-in, see the README);
+# ``webapp.host`` in config/config.json narrows the bind.
+# security-exempt: deliberate all-interfaces bind for phone access, gated by the bearer-token middleware when auth_token is set
+BIND_ALL = "0.0.0.0"
 _over_cap_warned: set[tuple[str, int]] = set()
 
 
@@ -53,7 +58,7 @@ class WebappManagerConfig:
     """Runtime knobs read from config/config.json's `webapp` section."""
 
     enabled: bool = True
-    host: str = "0.0.0.0"
+    host: str = BIND_ALL
     port: int = 8444
     startup_timeout_seconds: float = 15.0
     request_timeout_seconds: float = 1.0
@@ -76,7 +81,7 @@ def load_config(raw: Optional[Dict[str, Any]] = None) -> WebappManagerConfig:
     raw = raw or {}
     return WebappManagerConfig(
         enabled=bool(raw.get("enabled", True)),
-        host=str(raw.get("host", "0.0.0.0")),
+        host=str(raw.get("host", BIND_ALL)),
         port=int(raw.get("port", 8444)),
         server=str(raw.get("server", "hypercorn")),
     )
@@ -156,8 +161,13 @@ def _renew_tailscale_cert() -> None:
         logger.warning(f"⚠️  Tailscale cert renew check failed: {exc}")
 
 
+def dial_host(host: str) -> str:
+    """The address this machine dials for a server bound to ``host``."""
+    return "127.0.0.1" if host == BIND_ALL else host
+
+
 def _probe_url(scheme: str, host: str, port: int) -> str:
-    return f"{scheme}://{host if host != '0.0.0.0' else '127.0.0.1'}:{port}"
+    return f"{scheme}://{dial_host(host)}:{port}"
 
 
 class WebappManager:
@@ -205,8 +215,7 @@ class WebappManager:
     def is_port_in_use(self) -> bool:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
             s.settimeout(0.2)
-            host = self.config.host if self.config.host != "0.0.0.0" else "127.0.0.1"
-            return s.connect_ex((host, self.config.port)) == 0
+            return s.connect_ex((dial_host(self.config.host), self.config.port)) == 0
 
     def status(self) -> WebappStatus:
         running_here = self._proc is not None and self._proc.poll() is None
