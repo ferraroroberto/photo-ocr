@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "entries": [
+    {"key": "ruff:S104:app/cli/commands/webapp_cmd.py:83b6ee49c72c", "file": "app/cli/commands/webapp_cmd.py"},
+    {"key": "ruff:S104:app/webapp/manager.py:07f974d97ff3", "file": "app/webapp/manager.py"},
+    {"key": "ruff:S104:app/webapp/manager.py:25f1e135c7c6", "file": "app/webapp/manager.py"},
+    {"key": "ruff:S104:app/webapp/manager.py:4060270259a6", "file": "app/webapp/manager.py"},
+    {"key": "ruff:S104:app/webapp/manager.py:5e85ebab2aba", "file": "app/webapp/manager.py"},
+    {"key": "semgrep:python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1:src/extract_job.py:505a184d7d52", "file": "src/extract_job.py"}
+  ]
+}
