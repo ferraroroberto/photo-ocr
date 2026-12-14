@@ -546,7 +546,7 @@ surfaces:
       - the gear in any pane's header
     holds:
       - the pane header, with its own sun or moon and gear
-      - the Display, Reading, Data structure, Updates and Storage groups
+      - the Display, Reading, Data structure, Updates, Security and Storage groups
       - the build readout
     does:
       - each row saves to the server as it changes and toasts the result
@@ -562,6 +562,8 @@ surfaces:
         via: Data structure
       - to: settings.updates
         via: Updates
+      - to: shared.security
+        via: Security
       - to: settings.storage
         via: Storage
       - to: capture.pane
@@ -673,6 +675,41 @@ surfaces:
       - the row stays hidden until the server answers its setting
       - a refused save leaves the switch where it was and the hint says why
     why: one setting per app on the server, not per device
+
+  - id: shared.security
+    area: settings
+    title: Security group
+    root: data-surface
+    reach:
+      - Settings
+    holds:
+      - Password, reading Set or, in the attention tone, Not set
+    does:
+      - the row opens the Set password sheet
+    states:
+      - Unknown when the server cannot be asked; the row still opens the sheet
+    links:
+      - to: shared.set-password
+        via: Password
+
+  - id: shared.set-password
+    area: settings
+    title: Set password
+    root: data-surface
+    reach:
+      - the Password row
+    holds:
+      - a line saying which devices sign in with it
+      - New password and Confirm
+      - Save, off until both fields have text
+    does:
+      - Save stores the password, then says it applies at once and offers Done
+      - a first password also creates the access token other devices sign in with
+    states:
+      - two entries that differ are refused before anything is sent
+      - a refused or unreachable save is one line of danger text under the fields
+      - "Restart now and Later, only if the server reported a restart is needed, which this app never does"
+    why: one vendored sheet for every fleet app; the terminal setter stays as the fallback
 
   - id: settings.model-sheet
     area: settings

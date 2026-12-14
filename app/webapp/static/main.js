@@ -18,8 +18,9 @@ import {
   HISTORY_PAGE_SIZE,
 } from './state.js';
 import { api, jsonApi, setSignInHandler } from './api.js';
-import { initRestartSheet } from './_vendored/page-foot/restart-sheet.js';
+import { initRestartSheet, openRestartSheet } from './_vendored/page-foot/restart-sheet.js';
 import { initStartupUpdate } from './_vendored/page-foot/startup-update.js';
+import { bindSecuritySettings } from './_vendored/security-settings/security-settings.js';
 import { bindAutoUpdate } from './_vendored/auto-update/auto-update.js';
 import {
   handleFilePick,
@@ -121,11 +122,25 @@ function openSettings() {
   navTabs.setTab(null);
   usage.trackView('settings');
   refreshDataStructure();
+  bindSecurity();
   const scroller = document.querySelector('.app');
   if (scroller) scroller.scrollTop = 0;
   window.scrollTo(0, 0);
 }
 for (const gear of els.settingsGears) gear.addEventListener('click', openSettings);
+
+// Settings > Security: the vendored Password row and its sheet. Bound on the
+// first Settings open (each bind builds a sheet), so a launch costs no request.
+let securityBound = false;
+function bindSecurity() {
+  if (securityBound) return;
+  securityBound = true;
+  bindSecuritySettings(document.getElementById('securityPasswordRow'), {
+    fetchJson: jsonApi,
+    postJson: postJson,
+    restart: openRestartSheet,
+  });
+}
 
 // ------------------------------------------------------- share-sheet target
 // Read (and stripped from the URL) before boot, which can stop at the sign-in
@@ -156,8 +171,8 @@ async function receiveShare() {
   handleFilePick(files);
 }
 
-// The sheet's POST reads the status itself (a refusal is an answer, not an error).
-async function postRestart(url, body) {
+// The vendored sheets' POST reads the status itself (a refusal is an answer, not an error).
+async function postJson(url, body) {
   let res;
   try {
     res = await api(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -177,9 +192,9 @@ async function boot() {
   if (fromUrl) writeToken(fromUrl);
 
   loadVersion();
-  initRestartSheet({ fetchJson: jsonApi, postJson: postRestart });
-  initStartupUpdate({ fetchJson: jsonApi, postJson: postRestart });
-  bindAutoUpdate(document.getElementById('autoUpdateRow'), { fetchJson: jsonApi, postJson: postRestart })
+  initRestartSheet({ fetchJson: jsonApi, postJson: postJson });
+  initStartupUpdate({ fetchJson: jsonApi, postJson: postJson });
+  bindAutoUpdate(document.getElementById('autoUpdateRow'), { fetchJson: jsonApi, postJson: postJson })
     .then(function (shown) { document.getElementById('updatesGroup').hidden = !shown; });
 
   try {

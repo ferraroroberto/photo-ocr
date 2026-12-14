@@ -75,7 +75,7 @@ Replace `<path-to-a-photo>` with any photo or screenshot that has text in it.
 
 ## 7. Optional: set a sign-in password (human)
 
-Without steps 7 and 8 the sign-in gate is off, and any device that can reach port 8444 can use the app. The command asks for the password twice and never shows it.
+Without steps 7 and 8 the sign-in gate is off, and any device that can reach port 8444 can use the app. Once the app runs, Settings › Security › Password does both steps: it stores the password and, the first time, creates the token. The terminal command below does the password alone; it asks twice and never shows it.
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.password set

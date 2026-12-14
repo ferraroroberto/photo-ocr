@@ -648,6 +648,8 @@ html, body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A value that asks for action (Security > Password reading Not set). */
+.settings-row-value[data-tone="attention"] { color: var(--attention-text); font-weight: 600; }
 .settings-row .settings-chevron,
 .settings-row .settings-row-chevron,
 .schema-row .settings-row-chevron { width: var(--icon-inline); height: var(--icon-inline); color: var(--muted); flex: none; }

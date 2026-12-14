@@ -58,6 +58,11 @@ same archive shape, same auth model, but for pixels instead of audio.
   opens the take sheet: the text, **Copy text**, **Retry N unread** (partly
   read takes only), **Redo with…** (pick the model) and **Delete take** last,
   behind a confirm. **Delete all saved takes** is in Settings › Storage.
+- **Password from Settings.** Settings › Security › Password shows Set or Not
+  set and opens the Set password sheet (the vendored `security-settings`
+  group over `GET`/`POST /api/security/password`). A new password applies at
+  once, no restart; a first one also creates the access token other devices
+  sign in with. `python -m src.password set` stays as the fallback.
 - **Data structure.** Settings › Data structure shows how the app's two SQLite
   files (search index, usage log) are built, read live and read-only: tables,
   columns, links, a diagram and **Copy Mermaid**. Never a row of data.
@@ -186,6 +191,7 @@ photo-ocr/
 │   ├── login_alert.py           vendored login-guessing alert
 │   ├── login_lockout.py         vendored per-client login lock-out
 │   ├── password.py              vendored app password hash + setter
+│   ├── security_routes.py       vendored GET/POST /api/security/password (Settings › Security)
 │   ├── request_timing.py        vendored request-timing middleware and timed named pools
 │   ├── usage_log.py             vendored local-only view/tap log router (SQLite; see Usage log)
 │   ├── self_restart.py          vendored build-readout restart: the /api/restart router and its detached runner
@@ -207,7 +213,7 @@ photo-ocr/
 │   │                            button · toast · build-watch · empty-state · base · text-size ·
 │   │                            action-row · modal · sign-in · switch · icon-button · select-native ·
 │   │                            segmented · page-foot · auto-update · usage-log · poll ·
-│   │                            data-structure · settings-group),
+│   │                            data-structure · settings-group · security-settings),
 │   │                            copied verbatim from project-scaffolding
 │   └── tray/                    system-tray launcher
 ├── config/
@@ -364,8 +370,8 @@ Created on the first Settings change. Schema lives in
 | `single_shot_max_photos` | `8` | Max images the synchronous `POST /api/extract` consumable endpoint accepts (see [Consumable API](#consumable-api-vendor-the-ocr-into-other-apps)). Bigger takes use the async session flow. The cap in force is the smaller of this and `max_photos_per_session`. |
 | `search_enabled` | `true` | Full-text search over the session archive (SQLite FTS5). `false` hides the search box and writes no index. |
 | `quality_gate_enabled` | `true` | On-device pre-flight image quality gate. `false` skips client-side blur/glare/exposure scoring entirely. |
-| `auth_token` | `""` | Empty = auth gate **off**. Set via `scripts/gen_token.py`. |
-| `auth_password` | `""` | Legacy password, used until `python -m src.password set` stores a hash. |
+| `auth_token` | `""` | Empty = auth gate **off**. Set via `scripts/gen_token.py`, or created by the first password saved in Settings. |
+| `auth_password` | `""` | Legacy password, used until Settings › Security or `python -m src.password set` stores a hash. |
 | `telegram_bot_token`, `telegram_alert_chat_id` | `""` | Guessing-alert Telegram target; empty = log only. |
 
 ### `config/ocr_prompts.json` (committed)
@@ -377,7 +383,7 @@ Four entries ship by default: `verbatim-merge` (default), `structured-markdown`,
 
 ## Optional: bearer-token auth + password gate
 
-Off by default. To turn it on, follow steps 7 and 8 of [docs/start-here.md](docs/start-here.md).
+Off by default. To turn it on, save a password in Settings › Security › Password, or follow steps 7 and 8 of [docs/start-here.md](docs/start-here.md) from a terminal.
 
 - Loopback requests still bypass the gate.
 - Remote requests (Cloudflare tunnel) need either the `?token=…` query param
