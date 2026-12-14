@@ -45,6 +45,7 @@
   <link rel="stylesheet" href="/static/_vendored/action-row/action-row.css">
   <link rel="stylesheet" href="/static/_vendored/modal/modal.css">
   <link rel="stylesheet" href="/static/_vendored/data-structure/data-structure.css">
+  <link rel="stylesheet" href="/static/_vendored/security-settings/security-settings.css">
   <link rel="stylesheet" href="/static/_vendored/sign-in/sign-in.css">
   <link rel="stylesheet" href="/static/sheet.css">
   <link rel="stylesheet" href="/static/_vendored/segmented/segmented.css">
@@ -398,6 +399,18 @@
         </label>
       </section>
       </div>
+
+      <!-- The vendored security-settings group: the row's value and the Set
+           password sheet come from security-settings.js. -->
+      <h2 class="settings-overline" id="settingsGroupSecurity">Security</h2>
+      <section class="card settings-group" aria-labelledby="settingsGroupSecurity" data-surface="shared.security">
+        <button type="button" class="settings-row settings-link" id="securityPasswordRow" aria-haspopup="dialog" data-track="security.password">
+          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+          <span class="settings-row-label">Password</span>
+          <span class="settings-row-value" data-security-password-state></span>
+          <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+        </button>
+      </section>
 
       <h2 class="settings-overline">Storage</h2>
       <section class="card settings-group" data-surface="settings.storage">

@@ -27,7 +27,7 @@ import requests
 import urllib3
 
 from app.webapp.manager import PROJECT_ROOT, WebappManager, cert_paths
-from src import runtime_files
+from src import password, runtime_files
 from src.archive import ARCHIVE_DIR_ENV
 
 logger = logging.getLogger(__name__)
@@ -105,6 +105,8 @@ def _spawn(cmd: list[str], log: IO[str], data_dir: Path) -> subprocess.Popen:
             "PHOTO_OCR_DATA_DIR": str(data_dir),
             # The session archive too, or the boot prune would run on the live one.
             ARCHIVE_DIR_ENV: str(data_dir / "archive"),
+            # And the login password, which Settings > Security can now set.
+            password.ENV_VAR: str(data_dir / "app_password.json"),
         },
     )
     if sys.platform == "win32":

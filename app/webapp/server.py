@@ -40,9 +40,10 @@ from src.ocr_client import OcrClient
 from src.request_timing import RequestTimingMiddleware, default_executor
 from src.runtime_data import runtime_data_dir, runtime_db_path
 from src.schema_routes import SchemaDatabase, schema_router
+from src.security_routes import security_router
 from src.self_restart import TRAY_RESTART, RestartTarget, restart_router
 from src.usage_log import usage_router
-from src.webapp_config import WebappConfig, load_webapp_config
+from src.webapp_config import WebappConfig, load_webapp_config, update_webapp_config
 
 logger = logging.getLogger(__name__)
 
@@ -181,6 +182,26 @@ def _mount_data_structure(app: FastAPI, index_db: Path, usage_db: Path) -> None:
     ))
 
 
+def _mount_security(app: FastAPI) -> None:
+    """Settings > Security: the vendored ``GET``/``POST /api/security/password``.
+
+    A new password needs no restart, since every login reads the stored hash.
+    Sign-in from another device hands out ``auth_token``, so a first password
+    also creates one.
+    """
+
+    def _store_access_token(token: str) -> None:
+        app.state.webapp_config = update_webapp_config(auth_token=token)
+
+    app.include_router(security_router(
+        guard=require_authenticated,
+        restart_needed=lambda: False,
+        legacy=lambda: app.state.webapp_config.auth_password,
+        read_access_token=lambda: app.state.webapp_config.auth_token,
+        store_access_token=_store_access_token,
+    ))
+
+
 def create_app() -> FastAPI:
     """Build the FastAPI app — wired with all dependencies."""
     app_config = load_app_config()
@@ -258,6 +279,7 @@ def create_app() -> FastAPI:
     # archive root, and asking for it touches no disk.
     _mount_data_structure(app, archive.index.db_path, usage_db)
     _mount_restart(app)
+    _mount_security(app)
 
     return app
 

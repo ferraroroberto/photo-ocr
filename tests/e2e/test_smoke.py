@@ -18,6 +18,7 @@ from playwright.sync_api import Page, expect
 
 from tests.e2e._data_structure import mock_schema, walk_data_structure
 from tests.e2e._modules import serve_separate_modules
+from tests.e2e._security import mock_security, walk_security
 from tests.e2e._surface import surface
 from tests.e2e.conftest import is_unpainted
 
@@ -255,7 +256,8 @@ def test_settings_groups_save_as_they_change(
     every pane carries beside the theme toggle, and any tab tap leaves it.
     Its Display, Reading and Storage rows save to the server as they change,
     with a toast, and revert on a failed save; Data structure opens the
-    vendored viewer, whose Copy Mermaid works over plain http;
+    vendored viewer, whose Copy Mermaid works over plain http; Security opens
+    the vendored Set password sheet;
     the prompt opens read-only in a sheet; a retention outside the presets
     is shown as-is; the device keeps no model / style of its own (#197).
 
@@ -266,6 +268,7 @@ def test_settings_groups_save_as_they_change(
 
     authed_page.route("**/api/config", config.handle)
     mock_schema(authed_page)
+    mock_security(authed_page)
     # A device value left by the old Settings must not shadow the server.
     authed_page.add_init_script(
         "localStorage.setItem('photo-ocr.model', 'claude_opus');"
@@ -280,11 +283,12 @@ def test_settings_groups_save_as_they_change(
     pane = _open_settings_from_the_gear(authed_page)
 
     # Five groups under overlines (Updates shows once the server answers its setting); no card titles, no Save button.
-    expect(pane.locator(".settings-overline")).to_have_text(["Display", "Reading", "Data structure", "Updates", "Storage"])
+    expect(pane.locator(".settings-overline")).to_have_text(["Display", "Reading", "Data structure", "Updates", "Security", "Storage"])
     surface(authed_page, "settings.pane")
     expect(pane.locator(".card-title, #saveSettings, #ocrPromptPreview")).to_have_count(0)
     _expect_delete_all_is_the_outlined_danger_button(pane)
     walk_data_structure(authed_page)
+    walk_security(authed_page)
 
     _pick_default_model_and_style(authed_page, config)
 
