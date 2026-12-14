@@ -38,5 +38,8 @@ webapp/certificates/
 webapp/cloudflared.yml
 .proof/
 
+# Generated from docs/ux-surfaces.yaml by scripts/ux_surface_map.py
+docs/ux-surface-map.md
+
 # The app password hash (src/password.py)
 config/app_password.json

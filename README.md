@@ -40,8 +40,8 @@ same archive shape, same auth model, but for pixels instead of audio.
   `"Photo 1:"` labels, and translation. The result is drop-in-clipboard-ready.
 - **Fleet design canon.** The UI follows the fleet design system (tokens from
   `design.md`/`design.dark.md`), with Settings opened from a header gear rather than a
-  tab; see [docs/ux-surface-map.md](docs/ux-surface-map.md) for every screen, pane,
-  sheet and state.
+  tab; [docs/ux-surfaces.yaml](docs/ux-surfaces.yaml) lists every screen, pane, sheet and
+  state (`python scripts/ux_surface_map.py` writes it as a readable page, not committed).
 - **Searchable archive.** A search box on the History tab runs full-text search
   (SQLite FTS5) over every past extract — "find the bakery receipt". The index
   lives in `index.sqlite` under the runtime-data directory (`PHOTO_OCR_DATA_DIR`

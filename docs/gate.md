@@ -165,14 +165,15 @@ only. The baseline only shrinks (`--update-baseline`); a hit that must stay carr
 
 Each surface the suite opens is tagged `surface(page, "<id>")` from the vendored
 `tests/e2e/_surface.py` (inert on every normal run), with its id from the map at
-[docs/ux-surface-map.md](ux-surface-map.md) or a state name for a variant.
+[docs/ux-surfaces.yaml](ux-surfaces.yaml) or a state name for a variant.
 `/design-review photo-ocr --e2e` arms it against the throwaway webapp
 `scripts/design_review_synthetic.py` boots, never the live tray.
 
-The UX surface map ([docs/ux-surface-map.md](ux-surface-map.md), source
-`docs/ux-surfaces.yaml`) lists every surface under the id its root carries as
-`data-surface`; the ux surface ratchet (`scripts/ux_surface_ratchet.py`) holds the two
-together.
+The UX surface map ([docs/ux-surfaces.yaml](ux-surfaces.yaml)) lists every surface under
+the id its root carries as `data-surface`; the ux surface ratchet
+(`scripts/ux_surface_ratchet.py`) holds the map and the code together, and fails a map that
+cannot be rendered. `python scripts/ux_surface_map.py` writes the readable page,
+`docs/ux-surface-map.md`, which is git-ignored and never committed.
 
 The suite keeps off the loopback ephemeral-port pool, and a drained pool fails as its
 own `PORT POOL EXHAUSTED` (see [docs/e2e-loopback-ports.md](e2e-loopback-ports.md)).

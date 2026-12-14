@@ -25,7 +25,6 @@
     {"key": "docs/gate.md", "counts": {"term-app": 1}},
     {"key": "docs/iphone-debugging.md", "counts": {"term-app": 3}},
     {"key": "docs/share-target.md", "counts": {"term-app": 1}},
-    {"key": "docs/ux-surface-map.md", "counts": {"term-app": 1}},
     {"key": "docs/ux-surfaces.yaml", "counts": {"term-app": 1}},
     {"key": "package.json", "counts": {"term-app": 1}},
     {"key": "requirements.txt", "counts": {"term-app": 1}},

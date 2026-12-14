@@ -174,15 +174,16 @@ try {
 
     # UX surface ratchet: fails when the web UI gains a surface root with no constant data-surface id,
     # an id with no entry in docs/ux-surfaces.yaml, a map entry no element carries, one id on two
-    # surfaces, a link to no entry, or a docs/ux-surface-map.md page not regenerated from the map,
-    # beyond .ux-surface-ratchet-baseline.json. Exit 3 (a file that cannot be read, or JS that never
+    # surfaces, a link to no entry, a map that cannot be rendered, or a committed
+    # docs/ux-surface-map.md page (generated on demand, never committed), beyond
+    # .ux-surface-ratchet-baseline.json. Exit 3 (a file that cannot be read, or JS that never
     # closes) is its own failure, never a pass or a skip. It reads the whole tree, so it is not
     # path-routed.
     Write-Host "==> ux surface ratchet..." -ForegroundColor Cyan
     & $python "scripts/ux_surface_ratchet.py"
     $uxSurfaceExit = $LASTEXITCODE
     if ($uxSurfaceExit -eq 3) { Fail "ux surface ratchet NOT CONFIRMED (a file could not be read, or JS never closes)." }
-    if ($uxSurfaceExit -ne 0) { Fail "ux surface ratchet failed (a surface root with no id, an id and a map entry that disagree, a stale generated page, or a bad table or baseline)." }
+    if ($uxSurfaceExit -ne 0) { Fail "ux surface ratchet failed (a surface root with no id, an id and a map entry that disagree, a map that cannot be rendered, a committed generated page, or a bad table or baseline)." }
 
     # Design lint: a new design-system contract finding, or a vendored UI file edited here, fails the ship; exit 3 (not confirmed) fails too.
     Write-Host "==> design lint ratchet (design contracts, vendored bytes)..." -ForegroundColor Cyan
