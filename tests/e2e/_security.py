@@ -13,7 +13,7 @@ from playwright.sync_api import Page, Route, expect
 from tests.e2e._surface import surface
 
 # Throwaway text typed into the fields; the route that would store it is mocked.
-_TYPED = "2468"
+_TYPED = "invented-2468"
 
 
 def mock_security(page: Page) -> None:
