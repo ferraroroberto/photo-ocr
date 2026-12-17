@@ -101,8 +101,13 @@ tray.bat
 ```
 
 A system-tray icon appears. It spawns the webapp on `:8444` and stays resident.
-If `webapp/cloudflared.yml` exists, the tray also launches a named Cloudflare
-tunnel in the background so the public URL is up alongside the webapp.
+If `webapp/cloudflared.yml` exists, the tray can also run a named Cloudflare
+tunnel, which is **off by default**: the tray starts it only while
+`webapp/tunnel_switch.json` says `{"on": true}` (with an optional `until`,
+ISO-8601 with a UTC offset, after which it closes) and stops it when the
+switch goes off. App Launcher's Settings > Security writes that file; the
+tray checks it every few seconds, so no restart is needed. cloudflared logs
+to `webapp/cloudflared.log`. Detail: `src/tunnel_switch.py`.
 
 - **Left-click** the tray icon → opens the webapp in your default browser.
 - **Right-click** for the menu:
@@ -183,6 +188,7 @@ photo-ocr/
 │   │                            progress state machine, archive writes, search index
 │   ├── extract_state.py         extraction phases, declared once
 │   ├── cloudflared_runner.py    spawn/monitor the named tunnel
+│   ├── tunnel_switch.py         whether the tunnel is switched on (webapp/tunnel_switch.json)
 │   ├── no_window.py             NO_WINDOW helper for subprocess spawns
 │   ├── runtime_files.py         writers for caller-named runtime paths; refuse a code folder
 │   ├── static_versioning.py     cache-busting query param

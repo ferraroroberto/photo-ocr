@@ -36,6 +36,8 @@ webapp/last_tunnel_url.txt
 webapp/e2e-junit.xml
 webapp/certificates/
 webapp/cloudflared.yml
+webapp/cloudflared.log
+webapp/tunnel_switch.json
 .proof/
 
 # Generated from docs/ux-surfaces.yaml by scripts/ux_surface_map.py

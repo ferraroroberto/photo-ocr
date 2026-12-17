@@ -117,6 +117,7 @@ def spawn_cloudflared(
     *,
     capture_output: bool,
     new_process_group: bool,
+    log_file: Optional[Path] = None,
 ) -> subprocess.Popen:
     """Spawn ``cloudflared tunnel --config <config_path> run``.
 
@@ -131,6 +132,9 @@ def spawn_cloudflared(
       windowless under ``pythonw``) and ``new_process_group=True`` (own group
       + no console window, so the ``CTRL_BREAK_EVENT`` teardown is scoped to
       the child).
+
+    ``log_file`` names cloudflared's own ``--logfile``: the tray discards
+    stdout, so without one its connection log would be lost.
     """
     bin_path = shutil.which("cloudflared")
     if bin_path is None:
@@ -138,7 +142,10 @@ def spawn_cloudflared(
             "cloudflared not found on PATH. Install: "
             "winget install Cloudflare.cloudflared"
         )
-    cmd = [bin_path, "tunnel", "--config", str(config_path), "run"]
+    cmd = [bin_path, "tunnel", "--config", str(config_path)]
+    if log_file is not None:
+        cmd += ["--logfile", str(log_file)]
+    cmd.append("run")
     logger.info(f"🌐 Starting cloudflared: {' '.join(cmd)}")
     kw: dict = dict(cwd=str(cwd))
     if capture_output:
