@@ -119,8 +119,8 @@ def test_login_200_returns_token(app_with_archive) -> None:
 
 def test_stored_hash_replaces_the_legacy_password(app_with_archive, tmp_path, monkeypatch) -> None:
     monkeypatch.setenv(password.ENV_VAR, str(tmp_path / "app_password.json"))
-    password.set_password("4321")
+    password.set_password("43214321")
     _set_token(app_with_archive, token="secret", password="hunter2")
     with TestClient(app_with_archive) as client:
-        assert client.post("/api/login", json={"password": "4321"}).json()["token"] == "secret"
+        assert client.post("/api/login", json={"password": "43214321"}).json()["token"] == "secret"
         assert client.post("/api/login", json={"password": "hunter2"}).status_code == 401
