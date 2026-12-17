@@ -13,17 +13,11 @@ from fastapi.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 # Loopback addresses bypass the bearer-token gate so local probes keep
-# working without carrying the token. Tunnel traffic arrives with a
-# non-loopback client IP and must present the token.
+# working without carrying the token. Tunnel traffic is loopback too, so
+# it is told apart by the tunnel's client header (see is_pc_itself).
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
 
-# Endpoints that must remain reachable without the token: liveness
-# probes, the page boot (so the JS can pick up the token from ?token=
-# and attach it to subsequent calls), /api/login so a device with no
-# token can swap a password for the bearer token, and /api/version so
-# the build line renders before the user has authenticated. /sw.js is a
-# static script, and /share-target only redirects (it reads no body), so
-# the share sheet, which sends no token, still lands in the app.
+
 def require_authenticated(request: Request) -> None:
     """Route dependency: refuse unless :class:`BearerTokenMiddleware` let this call in.
 
@@ -37,7 +31,16 @@ def require_authenticated(request: Request) -> None:
         raise HTTPException(status_code=401, detail="missing or invalid bearer token")
 
 
-_AUTH_EXEMPT_PREFIXES = ("/static/", "/healthz")
+# Endpoints that must remain reachable without the token: liveness
+# probes, the page boot (so the JS can pick up the token from ?token=
+# and attach it to subsequent calls), /api/login so a device with no
+# token can swap a password for the bearer token, and /api/version so
+# the build line renders before the user has authenticated. /sw.js is a
+# static script, and /share-target only redirects (it reads no body), so
+# the share sheet, which sends no token, still lands in the app.
+# /static/ is the one mount; every other entry is a single route matched
+# whole, so a path that merely starts with it still needs the token.
+_AUTH_EXEMPT_PREFIXES = ("/static/",)
 _AUTH_EXEMPT_EXACT = frozenset(
     {"/", "/healthz", "/api/login", "/api/version", "/sw.js", "/share-target"}
 )
