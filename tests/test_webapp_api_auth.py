@@ -124,3 +124,21 @@ def test_stored_hash_replaces_the_legacy_password(app_with_archive, tmp_path, mo
     with TestClient(app_with_archive) as client:
         assert client.post("/api/login", json={"password": "43214321"}).json()["token"] == "secret"
         assert client.post("/api/login", json={"password": "hunter2"}).status_code == 401
+
+
+def test_loopback_with_tunnel_header_requires_token(app_with_archive, monkeypatch) -> None:
+    """A loopback request carrying the tunnel's client header came through the
+    tunnel, so the loopback bypass must not admit it without the token."""
+    _set_token(app_with_archive, token="secret")
+    monkeypatch.setattr(
+        middleware_module,
+        "_LOOPBACK_HOSTS",
+        frozenset({"127.0.0.1", "::1", "localhost", "testclient"}),
+    )
+    with TestClient(app_with_archive) as client:
+        tunnelled = {"Cf-Connecting-IP": "203.0.113.9"}
+        assert client.get("/api/config", headers=tunnelled).status_code == 401
+        r = client.get(
+            "/api/config", headers={**tunnelled, "Authorization": "Bearer secret"}
+        )
+        assert r.status_code == 200
