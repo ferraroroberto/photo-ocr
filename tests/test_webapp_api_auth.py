@@ -152,3 +152,50 @@ def test_exempt_paths_match_whole_not_by_prefix(app_with_archive) -> None:
         assert client.get("/healthz").status_code == 200
         assert client.get("/healthzX").status_code == 401
         assert client.get("/healthz/detail").status_code == 401
+
+
+def test_cross_origin_write_refused_on_tokenless_path(app_with_archive, monkeypatch) -> None:
+    """A loopback caller needs no token, so another site's page open in the PC's
+    browser must not be able to send it a form-style write."""
+    _set_token(app_with_archive, token="secret")
+    monkeypatch.setattr(
+        middleware_module,
+        "_LOOPBACK_HOSTS",
+        frozenset({"127.0.0.1", "::1", "localhost", "testclient"}),
+    )
+    foreign = {"Origin": "https://evil.example", "Content-Type": "text/plain"}
+    with TestClient(app_with_archive) as client:
+        assert client.post("/api/usage/events", headers=foreign, content="{}").status_code == 403
+        r = client.post(
+            "/api/sessions/no-such/photos",
+            headers={"Origin": "null"},
+            files={"files": ("a.jpg", b"x", "image/jpeg")},
+        )
+        assert r.status_code == 403
+        assert client.get("/api/config", headers=foreign).status_code == 200
+        same = {"Origin": "http://testserver", "Content-Type": "text/plain"}
+        assert client.post("/api/usage/events", headers=same, content="{}").status_code != 403
+        assert client.post("/api/usage/events", content="{}").status_code != 403
+
+
+def test_cross_origin_write_refused_with_no_token_configured(app_with_archive) -> None:
+    with TestClient(app_with_archive) as client:
+        r = client.post(
+            "/api/sessions",
+            headers={"Origin": "https://evil.example", "Content-Type": "text/plain"},
+            content="{}",
+        )
+        assert r.status_code == 403
+
+
+def test_token_bearing_write_is_not_origin_checked(app_with_archive) -> None:
+    """A remote caller with the token keeps working whatever origin its page names."""
+    _set_token(app_with_archive, token="secret")
+    with TestClient(app_with_archive) as client:
+        r = client.post(
+            "/api/usage/events",
+            headers={"Origin": "https://other.example", "Authorization": "Bearer secret",
+                     "Content-Type": "text/plain"},
+            content="{}",
+        )
+        assert r.status_code != 403
