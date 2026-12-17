@@ -487,6 +487,13 @@ function   = "WebappManager._wait_until_ready"
 interval_s = 0.4
 why        = "bounded startup wait: polls the child's loopback health until it answers or 15 s pass, run once per launch by the tray and never while serving"
 
+# The tray's tunnel switch: one small local file read per beat, no request.
+[[request_budget.loops]]
+path       = "app/tray/tray.py"
+function   = "_Tunnel._supervise"
+interval_s = 5
+why        = "follows webapp/tunnel_switch.json so App Launcher can open and close the tunnel without a restart; a local file read, never a request"
+
 # [windows_only_ratchet] -- the scaffold's baseline-and-ratchet on unmarked Windows-only tests. The gate
 # (scripts/verify-before-ship.ps1) runs scripts/windows_only_ratchet.py: it fails when a test module
 # gains a test that touches a Windows-only API (module, attribute, environment variable or planted
