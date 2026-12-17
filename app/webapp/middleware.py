@@ -6,6 +6,7 @@ from __future__ import annotations
 import hmac
 import ipaddress
 from typing import Callable
+from urllib.parse import urlsplit
 
 # Third-party imports
 from fastapi import HTTPException, Request
@@ -91,6 +92,27 @@ def is_pc_itself(request: Request) -> bool:
     )
 
 
+_SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+
+
+def is_cross_origin_write(request: Request) -> bool:
+    """True for a browser write whose page came from another origin.
+
+    A loopback caller, or any caller when no token is configured, is admitted
+    without a credential, so a page on another site open in a browser that can
+    reach the app could otherwise send it a form-style write that needs no CORS
+    preflight. Browsers name the page's origin on every such write; scripts and
+    the tray send no ``Origin`` and are not affected.
+    """
+    if request.method in _SAFE_METHODS:
+        return False
+    origin = request.headers.get("origin")
+    if origin is None:
+        return False
+    host = request.headers.get("host") or request.url.netloc
+    return urlsplit(origin).netloc.lower() != host.lower()
+
+
 class BearerTokenMiddleware:
     """Require Authorization: Bearer <token> on API endpoints.
 
@@ -98,6 +120,9 @@ class BearerTokenMiddleware:
 
     - Empty configured token → short-circuit, no gate.
     - Loopback callers bypass, unless they carry the tunnel's client header.
+    - A write admitted without a token (no token configured, or loopback)
+      from a page of another origin is refused (``is_cross_origin_write``);
+      the exempt paths are public anyway.
     - `/`, `/static/*`, `/healthz`, `/api/login`, `/api/version`, `/sw.js`,
       `/share-target` exempt.
     - Otherwise accept token from `Authorization: Bearer …` header or
@@ -118,8 +143,16 @@ class BearerTokenMiddleware:
             return
 
         request = Request(scope)
-        passed = self._passed_auth(request)
-        if passed or self._is_exempt(request.url.path):
+        tokenless = self._admits_without_token(request)
+        passed = tokenless or self._presents_token(request)
+        exempt = self._is_exempt(request.url.path)
+        if tokenless and not exempt and is_cross_origin_write(request):
+            refused = JSONResponse(
+                status_code=403, content={"detail": "cross-origin request refused"}
+            )
+            await refused(scope, receive, send)
+            return
+        if passed or exempt:
             if passed:
                 request.state.auth_passed = True
             await self.app(scope, receive, send)
@@ -138,17 +171,17 @@ class BearerTokenMiddleware:
             path.startswith(p) for p in _AUTH_EXEMPT_PREFIXES
         )
 
-    def _passed_auth(self, request: Request) -> bool:
-        """True when auth admits the call: no token configured, the PC itself, or the token."""
-        token = (self._get_token() or "").strip()
-        if not token:
+    def _admits_without_token(self, request: Request) -> bool:
+        """True when no credential is needed: no token configured, or the PC itself."""
+        if not (self._get_token() or "").strip():
             return True
-
         # A loopback socket is also every tunnelled request; only one without
         # the tunnel's client header is the PC, whatever the proxy headers say.
-        if is_pc_itself(request):
-            return True
+        return is_pc_itself(request)
 
+    def _presents_token(self, request: Request) -> bool:
+        """True when the call carries the configured token, by header or query."""
+        token = (self._get_token() or "").strip()
         presented = ""
         auth_header = request.headers.get("authorization", "")
         if auth_header.lower().startswith("bearer "):
