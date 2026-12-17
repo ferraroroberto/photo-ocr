@@ -94,7 +94,7 @@ class BearerTokenMiddleware:
     Behaviour matches voice-transcriber's gate:
 
     - Empty configured token → short-circuit, no gate.
-    - Loopback callers bypass.
+    - Loopback callers bypass, unless they carry the tunnel's client header.
     - `/`, `/static/*`, `/healthz`, `/api/login`, `/api/version`, `/sw.js`,
       `/share-target` exempt.
     - Otherwise accept token from `Authorization: Bearer …` header or
@@ -136,13 +136,14 @@ class BearerTokenMiddleware:
         )
 
     def _passed_auth(self, request: Request) -> bool:
-        """True when auth admits the call: no token configured, loopback, or the token."""
+        """True when auth admits the call: no token configured, the PC itself, or the token."""
         token = (self._get_token() or "").strip()
         if not token:
             return True
 
-        client_host = request.client.host if request.client else ""
-        if client_host in _LOOPBACK_HOSTS:
+        # A loopback socket is also every tunnelled request; only one without
+        # the tunnel's client header is the PC, whatever the proxy headers say.
+        if is_pc_itself(request):
             return True
 
         presented = ""
