@@ -142,3 +142,13 @@ def test_loopback_with_tunnel_header_requires_token(app_with_archive, monkeypatc
             "/api/config", headers={**tunnelled, "Authorization": "Bearer secret"}
         )
         assert r.status_code == 200
+
+
+def test_exempt_paths_match_whole_not_by_prefix(app_with_archive) -> None:
+    """Only ``/static/`` is a mount; any other exempt path is one exact route, so
+    a path that merely starts with it still needs the token."""
+    _set_token(app_with_archive, token="secret")
+    with TestClient(app_with_archive) as client:
+        assert client.get("/healthz").status_code == 200
+        assert client.get("/healthzX").status_code == 401
+        assert client.get("/healthz/detail").status_code == 401
