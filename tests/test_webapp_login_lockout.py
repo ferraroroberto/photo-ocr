@@ -11,11 +11,11 @@ from typing import List
 import pytest
 from fastapi.testclient import TestClient
 
-from app.webapp import middleware as middleware_module
 from app.webapp.login_alert import APP_NAME, make_alert_owner
 from app.webapp.server import create_app
 from src.login_lockout import LoginLockout
 from src.webapp_config import WebappConfig
+from tests.webapp._clients import PC_CLIENT
 
 PASSWORD = "correct-horse"
 TOKEN = "bearer-token-value"
@@ -117,29 +117,30 @@ def test_three_wrong_passwords_alert_once(app, notifier) -> None:
     assert notifier.threads[0] != threading.get_ident()
 
 
-def test_pc_itself_is_never_locked(app, monkeypatch) -> None:
-    """The TestClient host counts as loopback, with no tunnel header: the PC."""
-    monkeypatch.setattr(
-        middleware_module,
-        "_LOOPBACK_HOSTS",
-        frozenset({"127.0.0.1", "::1", "localhost", "testclient"}),
-    )
-    with TestClient(app) as client:
+def test_pc_itself_is_never_locked(app) -> None:
+    """A loopback caller with no forwarding header is the PC."""
+    with TestClient(app, client=PC_CLIENT) as client:
         assert [_wrong(client).status_code for _ in range(FREE_WRONG + 4)] == [401] * (
             FREE_WRONG + 4
         )
 
 
-def test_tunnel_callers_are_keyed_on_the_tunnel_header(app, monkeypatch) -> None:
+def test_a_proxied_loopback_caller_is_not_exempt(app) -> None:
+    """A proxy on this machine forwards over loopback with its own header, so the
+    caller behind it gets no free guesses."""
+    with TestClient(app, client=PC_CLIENT) as client:
+        statuses = [
+            _wrong(client, headers={"X-Forwarded-For": "203.0.113.7"}).status_code
+            for _ in range(FREE_WRONG + 1)
+        ]
+    assert statuses == [401] * FREE_WRONG + [429]
+
+
+def test_tunnel_callers_are_keyed_on_the_tunnel_header(app) -> None:
     """Every public request reaches the app over loopback; the header tells callers apart."""
-    monkeypatch.setattr(
-        middleware_module,
-        "_LOOPBACK_HOSTS",
-        frozenset({"127.0.0.1", "::1", "localhost", "testclient"}),
-    )
     guesser = {"Cf-Connecting-Ip": "203.0.113.7"}
     bystander = {"Cf-Connecting-Ip": "203.0.113.8"}
-    with TestClient(app) as client:
+    with TestClient(app, client=PC_CLIENT) as client:
         for _ in range(FREE_WRONG):
             assert _wrong(client, headers=guesser).status_code == 401
         # Not exempt as the PC, and locked on its own address.
@@ -159,13 +160,8 @@ def test_tunnel_header_is_ignored_from_a_non_loopback_peer(app) -> None:
     assert statuses == [401] * FREE_WRONG + [429]
 
 
-def test_unparseable_tunnel_header_is_not_exempt(app, monkeypatch) -> None:
-    monkeypatch.setattr(
-        middleware_module,
-        "_LOOPBACK_HOSTS",
-        frozenset({"127.0.0.1", "::1", "localhost", "testclient"}),
-    )
-    with TestClient(app) as client:
+def test_unparseable_tunnel_header_is_not_exempt(app) -> None:
+    with TestClient(app, client=PC_CLIENT) as client:
         statuses = [
             _wrong(client, headers={"Cf-Connecting-Ip": "not-an-ip"}).status_code
             for _ in range(FREE_WRONG + 1)

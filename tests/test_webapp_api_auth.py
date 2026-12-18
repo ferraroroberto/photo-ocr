@@ -15,7 +15,6 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app.webapp import middleware as middleware_module
 from app.webapp.server import create_app
 from src import password
 from src.archive import SessionArchive
@@ -68,15 +67,10 @@ def test_startup_says_when_no_token_is_configured(caplog) -> None:
     assert "❌ no auth_token configured: only this PC (loopback) is served" in caplog.text
 
 
-def test_loopback_bypasses_token(app_with_archive, monkeypatch) -> None:
-    """Treat the TestClient host as loopback to exercise the bypass branch."""
+def test_loopback_bypasses_token(app_with_archive) -> None:
+    """A loopback caller with no forwarding header is this PC: no token needed."""
     _set_token(app_with_archive, token="secret")
-    monkeypatch.setattr(
-        middleware_module,
-        "_LOOPBACK_HOSTS",
-        frozenset({"127.0.0.1", "::1", "localhost", "testclient"}),
-    )
-    with TestClient(app_with_archive) as client:
+    with TestClient(app_with_archive, client=PC_CLIENT) as client:
         r = client.get("/api/config")
         assert r.status_code == 200
 
@@ -144,21 +138,38 @@ def test_stored_hash_replaces_the_legacy_password(app_with_archive, tmp_path, mo
         assert client.post("/api/login", json={"password": "hunter2"}).status_code == 401
 
 
-def test_loopback_with_tunnel_header_requires_token(app_with_archive, monkeypatch) -> None:
+def test_loopback_with_tunnel_header_requires_token(app_with_archive) -> None:
     """A loopback request carrying the tunnel's client header came through the
     tunnel, so the loopback bypass must not admit it without the token."""
     _set_token(app_with_archive, token="secret")
-    monkeypatch.setattr(
-        middleware_module,
-        "_LOOPBACK_HOSTS",
-        frozenset({"127.0.0.1", "::1", "localhost", "testclient"}),
-    )
-    with TestClient(app_with_archive) as client:
+    with TestClient(app_with_archive, client=PC_CLIENT) as client:
         tunnelled = {"Cf-Connecting-IP": "203.0.113.9"}
         assert client.get("/api/config", headers=tunnelled).status_code == 401
         r = client.get(
             "/api/config", headers={**tunnelled, "Authorization": "Bearer secret"}
         )
+        assert r.status_code == 200
+
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        {"X-Forwarded-For": "203.0.113.9"},
+        {"Forwarded": "for=203.0.113.9"},
+        {"X-Forwarded-Host": "app.example"},
+        {"X-Real-IP": "203.0.113.9"},
+        {"True-Client-IP": "203.0.113.9"},
+        {"Tailscale-Funnel-Request": "?1"},
+        {"Tailscale-User-Login": "someone@example.com"},
+    ],
+)
+def test_loopback_with_a_forwarding_header_is_not_this_pc(app_with_archive, header) -> None:
+    """A proxy on this machine connects from loopback too; the header it stamps
+    on what it forwards says the caller is someone else, so the token is needed."""
+    _set_token(app_with_archive, token="secret")
+    with TestClient(app_with_archive, client=PC_CLIENT) as client:
+        assert client.get("/api/config", headers=header).status_code == 401
+        r = client.get("/api/config", headers={**header, "Authorization": "Bearer secret"})
         assert r.status_code == 200
 
 
@@ -172,17 +183,12 @@ def test_exempt_paths_match_whole_not_by_prefix(app_with_archive) -> None:
         assert client.get("/healthz/detail").status_code == 401
 
 
-def test_cross_origin_write_refused_on_tokenless_path(app_with_archive, monkeypatch) -> None:
+def test_cross_origin_write_refused_on_tokenless_path(app_with_archive) -> None:
     """A loopback caller needs no token, so another site's page open in the PC's
     browser must not be able to send it a form-style write."""
     _set_token(app_with_archive, token="secret")
-    monkeypatch.setattr(
-        middleware_module,
-        "_LOOPBACK_HOSTS",
-        frozenset({"127.0.0.1", "::1", "localhost", "testclient"}),
-    )
     foreign = {"Origin": "https://evil.example", "Content-Type": "text/plain"}
-    with TestClient(app_with_archive) as client:
+    with TestClient(app_with_archive, client=PC_CLIENT) as client:
         assert client.post("/api/usage/events", headers=foreign, content="{}").status_code == 403
         r = client.post(
             "/api/sessions/no-such/photos",

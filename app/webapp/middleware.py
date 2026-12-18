@@ -13,11 +13,8 @@ from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-# Loopback addresses bypass the bearer-token gate so local probes keep
-# working without carrying the token. Tunnel traffic is loopback too, so
-# it is told apart by the tunnel's client header (see is_pc_itself).
-# With no token configured, these are the only callers served at all.
-_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
+# Local imports
+from src.local_caller import is_local_caller, is_loopback
 
 
 def require_authenticated(request: Request) -> None:
@@ -65,7 +62,7 @@ def _tunnel_client(request: Request) -> str | None:
     The header is believed only on a loopback socket: from any other peer it is
     just a header the caller chose.
     """
-    if _socket_host(request) not in _LOOPBACK_HOSTS:
+    if not is_loopback(_socket_host(request)):
         return None
     raw = request.headers.get(_TUNNEL_CLIENT_HEADER)
     if raw is None:
@@ -83,14 +80,15 @@ def client_address(request: Request) -> str:
 
 
 def is_pc_itself(request: Request) -> bool:
-    """True for a caller on this machine, not one the tunnel forwarded.
+    """True for a caller on this machine, not one a proxy or the tunnel forwarded.
 
-    A loopback socket alone proves nothing: every public request through the
-    tunnel arrives that way, so it also must not carry the tunnel's client header.
+    Loopback callers bypass the bearer-token gate so local probes work without
+    the token, and with no token configured they are the only callers served.
+    A loopback socket alone proves nothing: every request a local proxy or the
+    tunnel forwards arrives that way, so :func:`is_local_caller` also refuses
+    one that carries a forwarding header.
     """
-    return _socket_host(request) in _LOOPBACK_HOSTS and (
-        request.headers.get(_TUNNEL_CLIENT_HEADER) is None
-    )
+    return is_local_caller(_socket_host(request), request.headers)
 
 
 _SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
@@ -118,7 +116,7 @@ class BearerTokenMiddleware:
 
     Behaviour matches voice-transcriber's gate:
 
-    - Loopback callers bypass, unless they carry the tunnel's client header.
+    - Loopback callers bypass, unless they carry a forwarding header.
     - Empty configured token → every other caller is refused, so a server
       bound beyond loopback never serves without auth.
     - A write admitted without a token (loopback) from a page of another
@@ -183,8 +181,6 @@ class BearerTokenMiddleware:
     @staticmethod
     def _admits_without_token(request: Request) -> bool:
         """True when no credential is needed: only the PC itself, token or not."""
-        # A loopback socket is also every tunnelled request; only one without
-        # the tunnel's client header is the PC, whatever the proxy headers say.
         return is_pc_itself(request)
 
     def _presents_token(self, request: Request) -> bool:
