@@ -32,7 +32,6 @@
     {"key": "scripts/disposable_webapp.py", "counts": {"term-app": 1}},
     {"key": "scripts/gen_icons.py", "counts": {"term-app": 3}},
     {"key": "src/archive.py", "counts": {"term-app": 1}},
-    {"key": "src/ocr_client.py", "counts": {"user-path": 1}},
     {"key": "tests/conftest.py", "counts": {"term-app": 2}},
     {"key": "tests/e2e/conftest.py", "counts": {"term-app": 2}},
     {"key": "tests/e2e/test_extract_progress.py", "counts": {"term-app": 1}},
