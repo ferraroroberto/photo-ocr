@@ -377,7 +377,7 @@ Created on the first Settings change. Schema lives in
 | `single_shot_max_photos` | `8` | Max images the synchronous `POST /api/extract` consumable endpoint accepts (see [Consumable API](#consumable-api-vendor-the-ocr-into-other-apps)). Bigger takes use the async session flow. The cap in force is the smaller of this and `max_photos_per_session`. |
 | `search_enabled` | `true` | Full-text search over the session archive (SQLite FTS5). `false` hides the search box and writes no index. |
 | `quality_gate_enabled` | `true` | On-device pre-flight image quality gate. `false` skips client-side blur/glare/exposure scoring entirely. |
-| `auth_token` | `""` | Empty = auth gate **off**. Set via `scripts/gen_token.py`, or created by the first password saved in Settings. |
+| `auth_token` | `""` | Empty = only this PC is served; every other device is refused. Set via `scripts/gen_token.py`, or created by the first password saved in Settings. |
 | `auth_password` | `""` | Legacy password, used until Settings › Security or `python -m src.password set` stores a hash. |
 | `telegram_bot_token`, `telegram_alert_chat_id` | `""` | Guessing-alert Telegram target; empty = log only. |
 
@@ -388,11 +388,11 @@ Four entries ship by default: `verbatim-merge` (default), `structured-markdown`,
 
 ---
 
-## Optional: bearer-token auth + password gate
+## Bearer-token auth + password gate
 
-Off by default. To turn it on, save a password in Settings › Security › Password, or follow steps 7 and 8 of [docs/start-here.md](docs/start-here.md) from a terminal.
+The server never serves another device without auth. With no `auth_token` configured, only this PC (loopback) is served: every other caller, LAN, Tailscale or the Cloudflare tunnel, gets a `401` and startup logs a ❌ line saying so. To let other devices in, save a password in Settings › Security › Password on this PC (the first save also creates the token), or follow steps 7 and 8 of [docs/start-here.md](docs/start-here.md) from a terminal.
 
-- Loopback requests still bypass the gate.
+- Loopback requests bypass the gate, unless they come through the tunnel.
 - Remote requests (Cloudflare tunnel) need either the `?token=…` query param
   or the password.
 - Failed password attempts are logged with client IP to `webapp/auth.log`.

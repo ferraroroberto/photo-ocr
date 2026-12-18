@@ -75,7 +75,7 @@ Replace `<path-to-a-photo>` with any photo or screenshot that has text in it.
 
 ## 7. Optional: set a sign-in password (human)
 
-Without steps 7 and 8 the sign-in gate is off, and any device that can reach port 8444 can use the app. Once the app runs, Settings › Security › Password does both steps: it stores the password and, the first time, creates the token. The terminal command below does the password alone; it asks twice and never shows it.
+Without steps 7 and 8 only this PC can use the app: every other device that reaches port 8444 is refused. Once the app runs, Settings › Security › Password does both steps: it stores the password and, the first time, creates the token. The terminal command below does the password alone; it asks twice and never shows it.
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.password set
@@ -84,7 +84,7 @@ Without steps 7 and 8 the sign-in gate is off, and any device that can reach por
 - **Check:** `.\.venv\Scripts\python.exe -m src.password status` prints `Password hash stored`.
 - **If it fails:** an empty password changes nothing. Run the command again and type one.
 
-## 8. Optional: turn the sign-in gate on (human)
+## 8. Optional: let other devices sign in (human)
 
 This writes a secret token to `config/webapp_config.json` and prints it, so run it in your own terminal.
 
@@ -94,7 +94,7 @@ This writes a secret token to `config/webapp_config.json` and prints it, so run 
 
 Then right-click the tray icon, choose **Restart webapp**, and wait for it to come back.
 
-- **Check:** the run prints `Wrote a new auth_token`. Another device is asked to sign in; this PC is not. Details: [README, bearer-token auth](../README.md#optional-bearer-token-auth--password-gate).
+- **Check:** the run prints `Wrote a new auth_token`. Another device is asked to sign in; this PC is not. Details: [README, bearer-token auth](../README.md#bearer-token-auth--password-gate).
 - **If it fails:** `auth_token is already set` means the gate is already on; `--force` makes a new token and signs every device out.
 
 ## 9. Optional: sign in to Tailscale and enable HTTPS (human)

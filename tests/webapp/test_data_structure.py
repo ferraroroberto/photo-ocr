@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from app.webapp.server import create_app
 from src.archive import ARCHIVE_DIR_ENV
+from tests.webapp._clients import PC_CLIENT
 
 _ROW_VALUE = "a-value-from-a-row"
 
@@ -31,7 +32,7 @@ def _files(*folders: Path) -> dict[Path, bytes]:
 
 
 def test_a_database_not_written_yet_reads_unknown_and_stays_absent(folders) -> None:
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), client=PC_CLIENT) as client:
         databases = client.get("/api/schema").json()["databases"]
     assert [(d["id"], d["state"], d["reason"], d["tables"]) for d in databases] == [
         ("search", "unknown", "missing", None),
@@ -42,7 +43,7 @@ def test_a_database_not_written_yet_reads_unknown_and_stays_absent(folders) -> N
 
 def test_both_databases_are_read_with_no_row_and_no_new_file(folders) -> None:
     app = create_app()
-    with TestClient(app) as client:
+    with TestClient(app, client=PC_CLIENT) as client:
         index = app.state.archive.index
         index.index_session("a-session", "2026-01-01T00:00:00", _ROW_VALUE)
         index.close()

@@ -9,6 +9,7 @@ set so the TestClient host counts as loopback for one assertion.
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,7 @@ from app.webapp.server import create_app
 from src import password
 from src.archive import SessionArchive
 from src.webapp_config import WebappConfig
+from tests.webapp._clients import PC_CLIENT
 
 
 def _set_token(app, *, token: str = "", password: str = "") -> None:
@@ -44,10 +46,26 @@ def app_with_archive(tmp_path: Path):
     return app
 
 
-def test_no_token_no_gate(app_with_archive) -> None:
-    with TestClient(app_with_archive) as client:
-        r = client.get("/api/config")
-        assert r.status_code == 200
+def test_no_token_serves_only_the_pc(app_with_archive) -> None:
+    """With no token configured, a server bound beyond loopback must not serve
+    another device, a tunnelled caller included; the PC itself still works."""
+    with TestClient(app_with_archive) as remote:
+        r = remote.get("/api/config")
+        assert r.status_code == 401
+        assert "no access token configured" in r.json()["detail"]
+        assert remote.get("/api/config?token=").status_code == 401
+        assert remote.get("/api/config", headers={"Authorization": "Bearer "}).status_code == 401
+        assert remote.get("/healthz").status_code == 200
+    with TestClient(app_with_archive, client=PC_CLIENT) as pc:
+        assert pc.get("/api/config").status_code == 200
+        tunnelled = pc.get("/api/config", headers={"Cf-Connecting-IP": "203.0.113.9"})
+        assert tunnelled.status_code == 401
+
+
+def test_startup_says_when_no_token_is_configured(caplog) -> None:
+    with caplog.at_level(logging.ERROR, logger="app.webapp.server"):
+        create_app()
+    assert "❌ no auth_token configured: only this PC (loopback) is served" in caplog.text
 
 
 def test_loopback_bypasses_token(app_with_archive, monkeypatch) -> None:
@@ -179,7 +197,7 @@ def test_cross_origin_write_refused_on_tokenless_path(app_with_archive, monkeypa
 
 
 def test_cross_origin_write_refused_with_no_token_configured(app_with_archive) -> None:
-    with TestClient(app_with_archive) as client:
+    with TestClient(app_with_archive, client=PC_CLIENT) as client:
         r = client.post(
             "/api/sessions",
             headers={"Origin": "https://evil.example", "Content-Type": "text/plain"},

@@ -27,6 +27,7 @@ os.environ["APP_PASSWORD_FILE"] = str(Path(tempfile.mkdtemp(prefix="photo-ocr-pa
 from app.webapp.server import create_app  # noqa: E402
 from src.archive import SessionArchive  # noqa: E402
 from src.js_bundle import JsBundleHost  # noqa: E402
+from tests.webapp._clients import PC_CLIENT  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -93,7 +94,7 @@ def _no_bundle_build(monkeypatch) -> None:
 def client(tmp_path: Path):
     app = create_app()
     app.state.archive = SessionArchive(root=tmp_path / "archive")
-    with TestClient(app) as c:
+    with TestClient(app, client=PC_CLIENT) as c:
         yield c
 
 
