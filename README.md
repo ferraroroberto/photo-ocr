@@ -204,6 +204,7 @@ photo-ocr/
 │   ├── self_update.py           vendored update half: inspect and pull, called by self_restart.py
 │   ├── build_info.py            vendored git sha of the checkout, read by restart_check
 │   ├── health_routes.py         vendored GET /healthz + GET /api/version router
+│   ├── local_caller.py          vendored "is this request from this PC" check
 │   ├── restart_check.py         vendored one-command restart: runs tray.bat by absolute path, fails unless a new process serves HEAD
 │   ├── schema_routes.py         vendored GET /api/schema: the structure of the SQLite files, never a row
 │   └── runtime_data.py          resolves the machine-level SQLite data root

@@ -29,7 +29,7 @@ Same-host callers need no auth and `verify=False` on the loopback cert.
 | TLS | cert is for the `.ts.net` name, not loopback → `verify=False` | Cloudflare terminates TLS; normal verification |
 | Auth | **none** — loopback IPs bypass the gate | bearer token required; refused outright while none is configured |
 
-**Loopback bypass.** `app/webapp/middleware.py` lets any caller from `127.0.0.1`, `::1`, or `localhost` through without a token. A downstream app running on the same PC needs no credentials at all.
+**Loopback bypass.** `app/webapp/middleware.py` lets a caller whose socket is `127.0.0.1` or `::1` through without a token, unless the request carries a header a proxy or tunnel sets when forwarding (`X-Forwarded-For`, `Forwarded`, `X-Real-IP` and the like, see `src/local_caller.py`): a forwarded request needs the token. A downstream app running on the same PC and calling directly needs no credentials at all.
 
 **Loopback TLS.** The webapp serves HTTPS with a Let's Encrypt cert issued for the tailnet `.ts.net` name (`scripts/gen_tailscale_cert.py`). A same-host client hitting `127.0.0.1` must skip verification (`httpx.Client(verify=False)` / `requests(..., verify=False)` / `curl -k`) — the cert is valid but its hostname never matches loopback. If `webapp/certificates/` is absent the server falls back to plain HTTP.
 

@@ -14,7 +14,7 @@
 Behind the Cloudflare tunnel every public request reaches the app from loopback, so a loopback socket does not mean the PC. `app/webapp/middleware.py` decides:
 
 - **Key:** on a loopback socket, the tunnel's `Cf-Connecting-Ip` header (an unparseable value shares one `tunnel-unknown` bucket); otherwise the socket address. The header is ignored from any non-loopback peer, so a remote caller cannot rotate it to dodge the lock.
-- **Exempt:** a loopback socket with no tunnel header, which is the PC itself. It is never locked and its failures are never counted.
+- **Exempt:** a loopback socket with no forwarding header (`src/local_caller.py`), which is the PC itself. It is never locked and its failures are never counted.
 
 The bearer-token gate keeps its existing loopback bypass; only the login route uses this identity.
 
