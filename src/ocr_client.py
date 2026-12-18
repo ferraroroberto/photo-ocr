@@ -9,7 +9,7 @@ path, and `claude_haiku` / `claude_sonnet` / `claude_opus` for the
 Anthropic path. When the vendor ships a new version, only the hub's
 `display_name` needs updating — these aliases stay the same.
 
-The hub itself lives in `E:\\automation\\local-llm-hub\\` and binds to
+The hub itself lives in `~/.fleet/root/local-llm-hub` and binds to
 `http://127.0.0.1:8000` by default. The base URL is configurable via
 `config/webapp_config.json` so it can also point at a remote hub.
 """
