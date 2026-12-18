@@ -16,14 +16,15 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 # Loopback addresses bypass the bearer-token gate so local probes keep
 # working without carrying the token. Tunnel traffic is loopback too, so
 # it is told apart by the tunnel's client header (see is_pc_itself).
+# With no token configured, these are the only callers served at all.
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
 
 
 def require_authenticated(request: Request) -> None:
     """Route dependency: refuse unless :class:`BearerTokenMiddleware` let this call in.
 
-    The middleware marks a request it admitted by auth (no token configured,
-    loopback, or a matching token); the exempt paths (``/``, ``/static/*``,
+    The middleware marks a request it admitted by auth (the PC itself, or a
+    matching token); the exempt paths (``/``, ``/static/*``,
     login) are admitted without that mark. A route that must never be reachable
     on an exempt path, such as the restart, depends on this so it cannot be
     mounted open, and an app built without the middleware refuses it too.
@@ -98,8 +99,7 @@ _SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 def is_cross_origin_write(request: Request) -> bool:
     """True for a browser write whose page came from another origin.
 
-    A loopback caller, or any caller when no token is configured, is admitted
-    without a credential, so a page on another site open in a browser that can
+    The PC itself is admitted without a credential, so a page on another site open in a browser that can
     reach the app could otherwise send it a form-style write that needs no CORS
     preflight. Browsers name the page's origin on every such write; scripts and
     the tray send no ``Origin`` and are not affected.
@@ -118,11 +118,12 @@ class BearerTokenMiddleware:
 
     Behaviour matches voice-transcriber's gate:
 
-    - Empty configured token → short-circuit, no gate.
     - Loopback callers bypass, unless they carry the tunnel's client header.
-    - A write admitted without a token (no token configured, or loopback)
-      from a page of another origin is refused (``is_cross_origin_write``);
-      the exempt paths are public anyway.
+    - Empty configured token → every other caller is refused, so a server
+      bound beyond loopback never serves without auth.
+    - A write admitted without a token (loopback) from a page of another
+      origin is refused (``is_cross_origin_write``); the exempt paths are
+      public anyway.
     - `/`, `/static/*`, `/healthz`, `/api/login`, `/api/version`, `/sw.js`,
       `/share-target` exempt.
     - Otherwise accept token from `Authorization: Bearer …` header or
@@ -158,9 +159,14 @@ class BearerTokenMiddleware:
             await self.app(scope, receive, send)
             return
 
+        detail = (
+            "missing or invalid bearer token"
+            if self._token()
+            else "no access token configured: set a password on the server's PC first"
+        )
         response = JSONResponse(
             status_code=401,
-            content={"detail": "missing or invalid bearer token"},
+            content={"detail": detail},
             headers={"WWW-Authenticate": 'Bearer realm="photo-ocr"'},
         )
         await response(scope, receive, send)
@@ -171,17 +177,21 @@ class BearerTokenMiddleware:
             path.startswith(p) for p in _AUTH_EXEMPT_PREFIXES
         )
 
-    def _admits_without_token(self, request: Request) -> bool:
-        """True when no credential is needed: no token configured, or the PC itself."""
-        if not (self._get_token() or "").strip():
-            return True
+    def _token(self) -> str:
+        return (self._get_token() or "").strip()
+
+    @staticmethod
+    def _admits_without_token(request: Request) -> bool:
+        """True when no credential is needed: only the PC itself, token or not."""
         # A loopback socket is also every tunnelled request; only one without
         # the tunnel's client header is the PC, whatever the proxy headers say.
         return is_pc_itself(request)
 
     def _presents_token(self, request: Request) -> bool:
         """True when the call carries the configured token, by header or query."""
-        token = (self._get_token() or "").strip()
+        token = self._token()
+        if not token:
+            return False
         presented = ""
         auth_header = request.headers.get("authorization", "")
         if auth_header.lower().startswith("bearer "):

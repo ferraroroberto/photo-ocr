@@ -2,7 +2,8 @@
 in with it. The route itself is vendored and tested in project-scaffolding.
 
 TestClient calls come from ``testclient``, not loopback, so they count as
-another device.
+another device; ``pc`` calls as the PC itself, the one caller a fresh install
+with no token serves.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from fastapi.testclient import TestClient
 from app.webapp.server import create_app
 from src import password
 from src.webapp_config import load_webapp_config
+from tests.webapp._clients import PC_CLIENT
 
 _ROUTE = "/api/security/password"
 
@@ -29,12 +31,14 @@ def app(tmp_path: Path, monkeypatch):
 
 def test_a_password_saved_in_settings_signs_a_device_in(app, caplog) -> None:
     caplog.set_level(logging.DEBUG)
-    with TestClient(app) as client:
-        assert client.get(_ROUTE).json() == {"configured": False}
+    with TestClient(app) as client, TestClient(app, client=PC_CLIENT) as pc:
+        # No token yet: another device is refused until the PC sets a password.
+        assert client.get(_ROUTE).status_code == 401
+        assert pc.get(_ROUTE).json() == {"configured": False}
 
-        saved = client.post(_ROUTE, json={"password": "first-pass-7731"})
+        saved = pc.post(_ROUTE, json={"password": "first-pass-7731"})
         assert saved.status_code == 200
-        # No restart; and the gate was off, so the save also made the token.
+        # No restart; and there was no token, so the save also made it.
         assert saved.json() == {"restart_needed": False, "access_token_created": True}
         token = load_webapp_config().auth_token
         assert token and app.state.webapp_config.auth_token == token

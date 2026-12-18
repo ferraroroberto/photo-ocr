@@ -27,13 +27,13 @@ Same-host callers need no auth and `verify=False` on the loopback cert.
 |---|---|---|
 | Base URL | `https://127.0.0.1:8444` (HTTP if no cert) | your Cloudflare URL, e.g. `https://ocr.<domain>` |
 | TLS | cert is for the `.ts.net` name, not loopback → `verify=False` | Cloudflare terminates TLS; normal verification |
-| Auth | **none** — loopback IPs bypass the gate | bearer token required when enabled |
+| Auth | **none** — loopback IPs bypass the gate | bearer token required; refused outright while none is configured |
 
 **Loopback bypass.** `app/webapp/middleware.py` lets any caller from `127.0.0.1`, `::1`, or `localhost` through without a token. A downstream app running on the same PC needs no credentials at all.
 
 **Loopback TLS.** The webapp serves HTTPS with a Let's Encrypt cert issued for the tailnet `.ts.net` name (`scripts/gen_tailscale_cert.py`). A same-host client hitting `127.0.0.1` must skip verification (`httpx.Client(verify=False)` / `requests(..., verify=False)` / `curl -k`) — the cert is valid but its hostname never matches loopback. If `webapp/certificates/` is absent the server falls back to plain HTTP.
 
-**Remote auth (only if the token gate is on).** When `auth_token` is set in `config/webapp_config.json`, non-loopback callers must present it as either:
+**Remote auth.** Non-loopback callers must present the `auth_token` from `config/webapp_config.json`; while none is configured they are refused (`401`). Present it as either:
 
 - `Authorization: Bearer <token>` header (preferred for API clients), or
 - `?token=<token>` query string.
@@ -239,7 +239,7 @@ print(c.get(f"/api/sessions/{sid}/text").json()["extracted"])
 | Status | When | Notes |
 |---|---|---|
 | `400` | empty upload, unknown model, or an unreadable/invalid image | bad request shape |
-| `401` | remote caller, token gate on, token missing/wrong | loopback never sees this |
+| `401` | remote caller, token missing/wrong, or no token configured | loopback never sees this |
 | `404` | unknown `session_id` | |
 | `413` | single-shot over `single_shot_max_photos`, or a session over `max_photos_per_session` | use / split via the async flow |
 | `409` | `/retry-missing` called while an extraction is already running, or after the take's photos changed since the read | retry after the current extraction finishes; or use `/redo` when the photos changed. The photo routes (upload, reorder, remove) and `PATCH` of a take also answer `409` while an extraction is running |

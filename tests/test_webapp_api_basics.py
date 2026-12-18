@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.webapp.server import create_app
 from src.archive import SessionArchive
+from tests.webapp._clients import PC_CLIENT
 
 
 @pytest.fixture
@@ -28,7 +29,7 @@ def app_factory(tmp_path: Path, monkeypatch):
 
 
 def test_healthz_returns_ok(app_factory) -> None:
-    with TestClient(app_factory()) as client:
+    with TestClient(app_factory(), client=PC_CLIENT) as client:
         r = client.get("/healthz")
         assert r.status_code == 200
         body = r.json()
@@ -37,7 +38,7 @@ def test_healthz_returns_ok(app_factory) -> None:
 
 
 def test_get_config_returns_prompts_and_models(app_factory) -> None:
-    with TestClient(app_factory()) as client:
+    with TestClient(app_factory(), client=PC_CLIENT) as client:
         r = client.get("/api/config")
         assert r.status_code == 200
         body = r.json()
@@ -51,7 +52,7 @@ class TestBuildVersion:
     """Cache hygiene + build identity — see issue #5."""
 
     def test_version_endpoint_shape(self, app_factory) -> None:
-        with TestClient(app_factory()) as client:
+        with TestClient(app_factory(), client=PC_CLIENT) as client:
             r = client.get("/api/version")
             assert r.status_code == 200
             body = r.json()
@@ -60,7 +61,7 @@ class TestBuildVersion:
                 assert isinstance(body[key], str) and body[key]
 
     def test_index_is_content_hash_stamped(self, app_factory) -> None:
-        with TestClient(app_factory()) as client:
+        with TestClient(app_factory(), client=PC_CLIENT) as client:
             html = client.get("/").text
         # The entry module + stylesheet carry an 8-hex fleet hash
         # computed at startup.
@@ -78,7 +79,7 @@ class TestBuildVersion:
         on_disk = (static_dir / "main.js").read_text(encoding="utf-8")
         imports = re.findall(r"from\s*['\"]\./([\w\-.]+\.js)", on_disk)
         assert imports, "expected relative imports in main.js"
-        with TestClient(app_factory()) as client:
+        with TestClient(app_factory(), client=PC_CLIENT) as client:
             body = client.get("/static/main.js").text
         for name in imports:
             assert re.search(
@@ -86,12 +87,12 @@ class TestBuildVersion:
             ), f"import of {name} not stamped"
 
     def test_index_revalidates(self, app_factory) -> None:
-        with TestClient(app_factory()) as client:
+        with TestClient(app_factory(), client=PC_CLIENT) as client:
             cc = client.get("/").headers.get("cache-control", "")
         assert "no-cache" in cc
 
     def test_static_assets_are_long_cached(self, app_factory) -> None:
-        with TestClient(app_factory()) as client:
+        with TestClient(app_factory(), client=PC_CLIENT) as client:
             for asset in ("main.js", "state.js", "styles.css"):
                 cc = client.get(f"/static/{asset}").headers.get(
                     "cache-control", ""
@@ -99,7 +100,7 @@ class TestBuildVersion:
                 assert "max-age=31536000" in cc and "immutable" in cc
 
     def test_icons_revalidate_daily(self, app_factory) -> None:
-        with TestClient(app_factory()) as client:
+        with TestClient(app_factory(), client=PC_CLIENT) as client:
             cc = client.get("/static/favicon.ico").headers.get(
                 "cache-control", ""
             )

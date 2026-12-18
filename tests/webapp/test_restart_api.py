@@ -1,7 +1,8 @@
 """The build readout's restart route is mounted behind the bearer gate.
 
 `src/self_restart.py` is vendored verbatim and tested in project-scaffolding; this covers the app-side
-wiring. The TestClient's host is not loopback, so a configured token gates it; no test posts a
+wiring. The TestClient's host is not loopback, so a configured token gates it (the token-less
+tests call as the PC, which needs none); no test posts a
 same-origin restart through the real app, because that would run the real `tray.bat --restart`.
 """
 
@@ -18,6 +19,7 @@ from fastapi.testclient import TestClient
 from app.webapp.middleware import require_authenticated
 from app.webapp.server import create_app
 from src.self_restart import TRAY_RESTART, RestartTarget, restart_router
+from tests.webapp._clients import PC_CLIENT
 
 TOKEN = "t" * 32
 ORIGIN = {"Origin": "http://testserver"}
@@ -33,7 +35,7 @@ def _gated_app() -> FastAPI:
 def test_the_app_declares_the_tray_recipe_as_its_only_target() -> None:
     app = create_app()
     app.state.webapp_config = dataclasses.replace(app.state.webapp_config, auth_token="")
-    res = TestClient(app).get("/api/restart")
+    res = TestClient(app, client=PC_CLIENT).get("/api/restart")
     assert res.status_code == 200
     assert [t["id"] for t in res.json()["targets"]] == ["app"]
 
@@ -85,7 +87,7 @@ def test_the_startup_update_check_runs_when_the_app_starts(monkeypatch) -> None:
     )
     app = create_app()
     app.state.webapp_config = dataclasses.replace(app.state.webapp_config, auth_token="")
-    with TestClient(app) as client:
+    with TestClient(app, client=PC_CLIENT) as client:
         assert _startup_state(client) == "behind"
         answer = client.get("/api/restart/startup-check").json()
         assert answer["target"] == "app"
@@ -97,13 +99,13 @@ def test_the_startup_check_reads_not_started_before_the_app_starts() -> None:
     # instead of reading as in sync.
     app = create_app()
     app.state.webapp_config = dataclasses.replace(app.state.webapp_config, auth_token="")
-    assert TestClient(app).get("/api/restart/startup-check").json()["state"] == "not-started"
+    assert TestClient(app, client=PC_CLIENT).get("/api/restart/startup-check").json()["state"] == "not-started"
 
 
 def test_update_automatically_is_off_by_default_and_saved_by_the_server() -> None:
     app = create_app()
     app.state.webapp_config = dataclasses.replace(app.state.webapp_config, auth_token="")
-    client = TestClient(app)
+    client = TestClient(app, client=PC_CLIENT)
     assert client.get("/api/restart/auto-update").json() == {"enabled": False}
     assert client.post("/api/restart/auto-update", json={"enabled": True}, headers=ORIGIN).json() == {"enabled": True}
     assert client.get("/api/restart/auto-update").json() == {"enabled": True}

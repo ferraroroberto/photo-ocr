@@ -210,6 +210,11 @@ def create_app() -> FastAPI:
     ocr_client = OcrClient(webapp_cfg.llm_hub_url)
 
     auth.ensure_auth_log_handler()
+    if not webapp_cfg.auth_token.strip():
+        logger.error(
+            "❌ no auth_token configured: only this PC (loopback) is served and every "
+            "other device is refused; save a password in Settings › Security to let them in"
+        )
 
     app = FastAPI(
         title="Photo OCR",
