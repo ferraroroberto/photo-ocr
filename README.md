@@ -107,7 +107,7 @@ tunnel, which is **off by default**: the tray starts it only while
 ISO-8601 with a UTC offset, after which it closes) and stops it when the
 switch goes off. App Launcher's Settings > Security writes that file; the
 tray checks it every few seconds, so no restart is needed. cloudflared logs
-to `webapp/cloudflared.log`. Detail: `src/tunnel_switch.py`.
+to `webapp/cloudflared.log`, capped at four files of 1 MB (the log and three rotated copies), and the saved tunnel URL is removed whenever the tunnel is off. Detail: `src/tunnel_switch.py`, `src/cloudflared_runner.py`.
 
 - **Left-click** the tray icon → opens the webapp in your default browser.
 - **Right-click** for the menu:

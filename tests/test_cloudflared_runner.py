@@ -9,6 +9,7 @@ import+start smoke checks, not here.
 
 from __future__ import annotations
 
+import io
 from pathlib import Path
 
 from src import cloudflared_runner
@@ -65,3 +66,33 @@ def test_write_and_remove_tunnel_url(tmp_path: Path) -> None:
     assert not target.exists()
     # Idempotent: removing an already-gone file is a no-op, not an error.
     cloudflared_runner.remove_tunnel_url(target)
+
+
+class _PipedProc:
+    """Stands in for a cloudflared child whose output is piped."""
+
+    def __init__(self, lines: list[str]) -> None:
+        self.stdout = io.StringIO("".join(line + "\n" for line in lines))
+
+
+def test_log_handler_rotates_by_size_and_keeps_a_few_files(tmp_path: Path) -> None:
+    handler = cloudflared_runner.build_log_handler(tmp_path / "cloudflared.log")
+    try:
+        assert handler.maxBytes == cloudflared_runner.LOG_MAX_BYTES
+        assert handler.backupCount == cloudflared_runner.LOG_BACKUP_COUNT
+    finally:
+        handler.close()
+
+
+def test_log_pump_caps_the_log_at_the_rotation_limit(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(cloudflared_runner, "LOG_MAX_BYTES", 400)
+    monkeypatch.setattr(cloudflared_runner, "LOG_BACKUP_COUNT", 2)
+    log = tmp_path / "cloudflared.log"
+    lines = [f"line {i:04d} " + "x" * 40 for i in range(200)]
+
+    cloudflared_runner.start_log_pump(_PipedProc(lines), log).join(timeout=10)
+
+    files = sorted(tmp_path.glob("cloudflared.log*"))
+    assert [f.name for f in files] == ["cloudflared.log", "cloudflared.log.1", "cloudflared.log.2"]
+    assert all(f.stat().st_size <= 400 for f in files)
+    assert "line 0199" in log.read_text(encoding="utf-8")
