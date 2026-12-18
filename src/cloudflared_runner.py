@@ -23,10 +23,12 @@ from __future__ import annotations
 
 # Standard library imports
 import logging
+import logging.handlers
 import shutil
 import signal
 import subprocess
 import sys
+import threading
 from pathlib import Path
 from typing import Optional
 
@@ -39,6 +41,11 @@ from src.no_window import NEW_GROUP_NO_WINDOW
 from src.webapp_config import append_auth_token, load_webapp_config
 
 logger = logging.getLogger(__name__)
+
+# The tunnel log is capped at (backups + 1) files of this size, so a tunnel
+# left up for weeks cannot fill the disk.
+LOG_MAX_BYTES = 1_000_000
+LOG_BACKUP_COUNT = 3
 
 
 class CloudflaredNotFound(RuntimeError):
@@ -117,7 +124,6 @@ def spawn_cloudflared(
     *,
     capture_output: bool,
     new_process_group: bool,
-    log_file: Optional[Path] = None,
 ) -> subprocess.Popen:
     """Spawn ``cloudflared tunnel --config <config_path> run``.
 
@@ -128,13 +134,13 @@ def spawn_cloudflared(
 
     * the **script** wants ``capture_output=True`` (pipe + stream stdout to
       its console) and ``new_process_group=False`` (it inherits the console);
-    * the **tray** wants ``capture_output=False`` (discard output — it runs
-      windowless under ``pythonw``) and ``new_process_group=True`` (own group
-      + no console window, so the ``CTRL_BREAK_EVENT`` teardown is scoped to
-      the child).
+    * the **tray** wants ``capture_output=True`` too, to hand the output to
+      :func:`start_log_pump`, and ``new_process_group=True`` (own group + no
+      console window, so the ``CTRL_BREAK_EVENT`` teardown is scoped to the
+      child).
 
-    ``log_file`` names cloudflared's own ``--logfile``: the tray discards
-    stdout, so without one its connection log would be lost.
+    cloudflared's own ``--logfile`` never rotates, so the log is written by
+    :func:`start_log_pump` instead.
     """
     bin_path = shutil.which("cloudflared")
     if bin_path is None:
@@ -142,10 +148,7 @@ def spawn_cloudflared(
             "cloudflared not found on PATH. Install: "
             "winget install Cloudflare.cloudflared"
         )
-    cmd = [bin_path, "tunnel", "--config", str(config_path)]
-    if log_file is not None:
-        cmd += ["--logfile", str(log_file)]
-    cmd.append("run")
+    cmd = [bin_path, "tunnel", "--config", str(config_path), "run"]
     logger.info(f"🌐 Starting cloudflared: {' '.join(cmd)}")
     kw: dict = dict(cwd=str(cwd))
     if capture_output:
@@ -162,6 +165,47 @@ def spawn_cloudflared(
     if new_process_group:
         kw["creationflags"] = NEW_GROUP_NO_WINDOW
     return subprocess.Popen(cmd, **kw)
+
+
+def build_log_handler(log_file: Path) -> logging.handlers.RotatingFileHandler:
+    """Return the size-capped, rotating writer for the tunnel log."""
+    runtime_files.make_dirs(log_file.parent)
+    # runtime-write-exempt: the log path is handed in by the tray, under its runtime folder
+    handler = logging.handlers.RotatingFileHandler(
+        log_file,
+        maxBytes=LOG_MAX_BYTES,
+        backupCount=LOG_BACKUP_COUNT,
+        encoding="utf-8",
+        delay=True,
+    )
+    handler.setFormatter(logging.Formatter("%(message)s"))
+    return handler
+
+
+def start_log_pump(proc: subprocess.Popen, log_file: Path) -> threading.Thread:
+    """Copy ``proc``'s piped output into the rotating ``log_file`` until it exits.
+
+    Needs ``capture_output=True`` at spawn. The thread ends when the process
+    closes its output, so no teardown beyond stopping the process is needed.
+    """
+    # An unregistered Logger keeps these lines out of the app's own log.
+    sink = logging.Logger("cloudflared-output", level=logging.INFO)
+    sink.addHandler(build_log_handler(log_file))
+
+    def pump() -> None:
+        try:
+            for line in proc.stdout:
+                sink.info(line.rstrip("\r\n"))
+        except (OSError, ValueError) as exc:
+            logger.warning(f"⚠️  cloudflared log pump stopped: {exc}")
+        finally:
+            for handler in list(sink.handlers):
+                handler.close()
+                sink.removeHandler(handler)
+
+    thread = threading.Thread(target=pump, name="cloudflared-log", daemon=True)
+    thread.start()
+    return thread
 
 
 def stop_process(proc: subprocess.Popen, name: str) -> None:

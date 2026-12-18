@@ -325,8 +325,9 @@ class _Tunnel:
                 logger.info("ℹ️  tunnel switched on — starting cloudflared")
                 if not self._start():
                     self._next_try = time.monotonic() + tunnel_switch.RETRY_AFTER_FAILURE_SECONDS
-            elif not wanted and self.proc is not None:
-                logger.info("ℹ️  tunnel switched off — stopping cloudflared")
+            elif not wanted:
+                if self.proc is not None:
+                    logger.info("ℹ️  tunnel switched off — stopping cloudflared")
                 self._stop_locked()
 
     def _start(self) -> bool:
@@ -339,9 +340,8 @@ class _Tunnel:
             proc = cloudflared_runner.spawn_cloudflared(
                 TUNNEL_CONFIG_PATH,
                 PROJECT_ROOT,
-                capture_output=False,
+                capture_output=True,
                 new_process_group=True,
-                log_file=tunnel_switch.LOG_FILE,
             )
         except cloudflared_runner.CloudflaredNotFound:
             logger.warning(
@@ -358,6 +358,7 @@ class _Tunnel:
             _notify("Cloudflare tunnel", f"Failed to start: {exc}")
             return False
         self.proc = proc
+        cloudflared_runner.start_log_pump(proc, tunnel_switch.LOG_FILE)
         logger.info(
             f"🌍 Cloudflare tunnel started → https://{self.hostname} "
             f"(pid={proc.pid})"
@@ -376,9 +377,10 @@ class _Tunnel:
     def _stop_locked(self) -> None:
         proc = self.proc
         self.proc = None
-        if proc is None:
-            return
-        cloudflared_runner.stop_process(proc, "cloudflared")
+        if proc is not None:
+            cloudflared_runner.stop_process(proc, "cloudflared")
+        # Also with no child: a URL left by a tray that died while the tunnel
+        # was up would otherwise point at a closed tunnel.
         cloudflared_runner.remove_tunnel_url(TUNNEL_URL_FILE)
 
 
