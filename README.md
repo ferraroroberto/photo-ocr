@@ -206,6 +206,8 @@ photo-ocr/
 │   ├── health_routes.py         vendored GET /healthz + GET /api/version router
 │   ├── local_caller.py          vendored "is this request from this PC" check
 │   ├── restart_check.py         vendored one-command restart: runs tray.bat by absolute path, fails unless a new process serves HEAD
+│   ├── safe_outbound.py         vendored SSRF-safe fetch the security ratchet's outbound rule points to
+│   ├── webhook_replay.py        vendored webhook replay guard (seen ids plus a freshness window)
 │   ├── schema_routes.py         vendored GET /api/schema: the structure of the SQLite files, never a row
 │   └── runtime_data.py          resolves the machine-level SQLite data root
 ├── app/
