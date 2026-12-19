@@ -93,11 +93,26 @@ def test_non_loopback_with_valid_token(app_with_archive) -> None:
         assert r.status_code == 200
 
 
-def test_non_loopback_token_via_query_param(app_with_archive) -> None:
+def test_non_loopback_token_in_query_string_is_not_a_credential(app_with_archive) -> None:
+    """A token in the URL never admits an API call: a URL lands in logs, history and Referer."""
     _set_token(app_with_archive, token="secret")
     with TestClient(app_with_archive) as client:
-        r = client.get("/api/config?token=secret")
-        assert r.status_code == 200
+        assert client.get("/api/config?token=secret").status_code == 401
+        ok = client.get("/api/config", headers={"Authorization": "Bearer secret"})
+        assert ok.status_code == 200
+
+
+def test_every_response_carries_the_security_headers(app_with_archive) -> None:
+    """The page, an API answer and the auth gate's own 401 are all hardened."""
+    _set_token(app_with_archive, token="secret")
+    with TestClient(app_with_archive) as client:
+        page = client.get("/")
+        refused = client.get("/api/config")
+        for response in (page, refused):
+            assert response.headers["x-frame-options"] == "DENY"
+            assert response.headers["x-content-type-options"] == "nosniff"
+            assert response.headers["referrer-policy"] == "same-origin"
+        assert refused.status_code == 401
 
 
 def test_healthz_always_exempt(app_with_archive) -> None:

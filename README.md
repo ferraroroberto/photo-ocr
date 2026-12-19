@@ -215,6 +215,7 @@ photo-ocr/
 │   ├── webapp/                  FastAPI app + manager
 │   │   ├── server.py            app factory, static mount, router includes
 │   │   ├── middleware.py        bearer-token / loopback auth gate
+│   │   ├── security_headers.py  frame / nosniff / referrer headers on every response
 │   │   ├── pools.py             named worker pool for the long OCR extract jobs
 │   │   ├── routers/             APIRouter per concern (misc, config, auth, sessions, search)
 │   │   ├── manager.py
@@ -396,8 +397,12 @@ Four entries ship by default: `verbatim-merge` (default), `structured-markdown`,
 The server never serves another device without auth. With no `auth_token` configured, only this PC (loopback) is served: every other caller, LAN, Tailscale or the Cloudflare tunnel, gets a `401` and startup logs a ❌ line saying so. To let other devices in, save a password in Settings › Security › Password on this PC (the first save also creates the token), or follow steps 7 and 8 of [docs/start-here.md](docs/start-here.md) from a terminal.
 
 - Loopback requests bypass the gate, unless they come through the tunnel.
-- Remote requests (Cloudflare tunnel) need either the `?token=…` query param
-  or the password.
+- Remote requests (Cloudflare tunnel) need the bearer token in the
+  `Authorization` header; the page gets it by opening a `?token=…` link once
+  or by signing in with the password. The API never reads a query string for
+  a credential.
+- Every response carries `X-Frame-Options: DENY`, `X-Content-Type-Options:
+  nosniff` and `Referrer-Policy: same-origin` (`app/webapp/security_headers.py`).
 - Failed password attempts are logged with client IP to `webapp/auth.log`.
 - Repeated wrong passwords get a `429` and an alert; see [docs/login-lockout.md](docs/login-lockout.md).
 

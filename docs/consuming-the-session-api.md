@@ -33,10 +33,7 @@ Same-host callers need no auth and `verify=False` on the loopback cert.
 
 **Loopback TLS.** The webapp serves HTTPS with a Let's Encrypt cert issued for the tailnet `.ts.net` name (`scripts/gen_tailscale_cert.py`). A same-host client hitting `127.0.0.1` must skip verification (`httpx.Client(verify=False)` / `requests(..., verify=False)` / `curl -k`) — the cert is valid but its hostname never matches loopback. If `webapp/certificates/` is absent the server falls back to plain HTTP.
 
-**Remote auth.** Non-loopback callers must present the `auth_token` from `config/webapp_config.json`; while none is configured they are refused (`401`). Present it as either:
-
-- `Authorization: Bearer <token>` header (preferred for API clients), or
-- `?token=<token>` query string.
+**Remote auth.** Non-loopback callers must present the `auth_token` from `config/webapp_config.json`; while none is configured they are refused (`401`). Present it as an `Authorization: Bearer <token>` header. A `?token=<token>` query string is never read as a credential and gets a `401`; only the page at `/` picks a `?token=` link's value up into the browser and strips it from the address.
 
 Exempt paths that never need the token: `/`, `/static/*`, `/healthz`, `/api/login`, `/api/version`, plus the PWA's own `/sw.js` (the share-target service worker) and `POST /share-target` (the share sheet's no-worker fallback, which reads no body and only redirects to the app; it is not an upload route).
 

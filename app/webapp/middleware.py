@@ -31,7 +31,7 @@ def require_authenticated(request: Request) -> None:
 
 
 # Endpoints that must remain reachable without the token: liveness
-# probes, the page boot (so the JS can pick up the token from ?token=
+# probes, the page boot (so the JS can pick up a ?token= link's token
 # and attach it to subsequent calls), /api/login so a device with no
 # token can swap a password for the bearer token, and /api/version so
 # the build line renders before the user has authenticated. /sw.js is a
@@ -124,8 +124,9 @@ class BearerTokenMiddleware:
       public anyway.
     - `/`, `/static/*`, `/healthz`, `/api/login`, `/api/version`, `/sw.js`,
       `/share-target` exempt.
-    - Otherwise accept token from `Authorization: Bearer …` header or
-      `?token=…` query string.
+    - Otherwise accept the token from the `Authorization: Bearer …` header
+      only; a query string is never read as a credential, so it cannot reach
+      a log, a Referer header or browser history through an API call.
 
     A plain ASGI middleware, not ``BaseHTTPMiddleware``: that base class
     re-streams every body in chunks, which hides each response's real size
@@ -184,7 +185,7 @@ class BearerTokenMiddleware:
         return is_pc_itself(request)
 
     def _presents_token(self, request: Request) -> bool:
-        """True when the call carries the configured token, by header or query."""
+        """True when the call carries the configured token in its bearer header."""
         token = self._token()
         if not token:
             return False
@@ -192,7 +193,5 @@ class BearerTokenMiddleware:
         auth_header = request.headers.get("authorization", "")
         if auth_header.lower().startswith("bearer "):
             presented = auth_header[7:].strip()
-        if not presented:
-            presented = request.query_params.get("token", "").strip()
 
         return bool(presented) and hmac.compare_digest(presented, token)

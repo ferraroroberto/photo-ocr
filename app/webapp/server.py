@@ -31,6 +31,7 @@ from app.webapp.login_alert import build_login_lockout
 from app.webapp.middleware import BearerTokenMiddleware, require_authenticated
 from app.webapp.routers import auth, config, misc, search, sessions
 from app.webapp.routers._helpers import BUILD_INFO, STATIC_DIR
+from app.webapp.security_headers import SecurityHeadersMiddleware
 from src.app_config import load_app_config
 from src.archive import SessionArchive
 from src.compression import StreamSafeGZipMiddleware
@@ -228,6 +229,8 @@ def create_app() -> FastAPI:
         BearerTokenMiddleware,
         get_token=lambda: getattr(app.state.webapp_config, "auth_token", ""),
     )
+    # Outside the auth gate, so its 401 and 403 carry the headers too.
+    app.add_middleware(SecurityHeadersMiddleware)
     # Wraps the auth gate, so Server-Timing and the slow-request log cover a 401
     # too. It sits just inside compression, which must stay outermost. No budget
     # classes are declared.
