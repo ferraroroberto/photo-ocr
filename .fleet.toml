@@ -558,3 +558,5 @@ enabled = true
 enabled  = true
 baseline = ".ratchets/security.json"
 tools    = ["ruff", "semgrep", "pip-audit"]
+# Every control in the contract test is exempted with a reason; an unfilled contract fails the gate.
+require_contract = true
