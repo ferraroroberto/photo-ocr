@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 # Standard library imports
+import atexit
 import io
 import os
+import shutil
+import stat
 import sys
 import tempfile
 import threading
@@ -22,7 +25,19 @@ if str(PROJECT_ROOT) not in sys.path:
 # must never see the live config/app_password.json: point it at a file that
 # does not exist. Assigned, not defaulted, so no outer value reaches the live
 # file; servers the suite spawns inherit it.
-os.environ["APP_PASSWORD_FILE"] = str(Path(tempfile.mkdtemp(prefix="photo-ocr-password-")) / "app_password.json")
+_PASSWORD_DIR = Path(tempfile.mkdtemp(prefix="photo-ocr-password-"))
+os.environ["APP_PASSWORD_FILE"] = str(_PASSWORD_DIR / "app_password.json")
+
+
+def _force_remove(func, path, _exc) -> None:
+    """``rmtree`` error hook (``onexc``): clear a read-only bit (Windows) and retry once."""
+    os.chmod(path, stat.S_IWRITE)
+    func(path)
+
+
+# The directory is made at import, before any fixture exists, so the process
+# exit is the only hook that sees every run (unit and e2e) end.
+atexit.register(shutil.rmtree, _PASSWORD_DIR, onexc=_force_remove)
 
 from app.webapp.server import create_app  # noqa: E402
 from src.archive import SessionArchive  # noqa: E402
