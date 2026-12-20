@@ -139,6 +139,7 @@ class OcrClient:
         """
         if model not in self._backends:
             try:
+                # security-exempt: base_url is the owner-set llm_hub_url (loopback hub by default); /api/config cannot change it
                 r = self._session.get(
                     self.base_url + "/v1/models",
                     timeout=5.0,
@@ -179,6 +180,7 @@ class OcrClient:
         """Quick liveness check — the hub answers `GET /v1/models` on success."""
         try:
             # hub-client-id-exempt: liveness check, not a feature's hub request
+            # security-exempt: base_url is the owner-set llm_hub_url (loopback hub by default); /api/config cannot change it
             r = self._session.get(self.base_url + "/v1/models", timeout=2.0)
             return r.status_code == 200
         except requests.RequestException:
@@ -465,6 +467,7 @@ class OcrClient:
             f"🔍 POST {url} model={model} photos={len(image_paths)}"
         )
         try:
+            # security-exempt: url is the owner-set llm_hub_url plus a fixed path; /api/config cannot change the hub URL
             response = self._session.post(
                 url,
                 json=payload,

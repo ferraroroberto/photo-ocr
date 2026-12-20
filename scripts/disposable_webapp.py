@@ -63,6 +63,7 @@ def wait_healthz(
             if proc is not None and proc.poll() is not None:
                 return False
             try:
+                # security-exempt: `base` is the throwaway webapp this script just spawned on 127.0.0.1; no outside input builds it
                 if session.get(f"{base}/healthz", timeout=2, verify=False).status_code == 200:
                     return True
             except requests.RequestException:

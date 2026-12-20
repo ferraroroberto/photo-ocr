@@ -48,6 +48,32 @@ def test_get_config_returns_prompts_and_models(app_factory) -> None:
         assert any(p["id"] == "verbatim-merge" for p in body["ocr_prompts"])
 
 
+def test_post_config_cannot_repoint_the_hub(app_factory, monkeypatch) -> None:
+    """The hub URL is owner-configured, so a request must never reach it.
+
+    `llm_hub_url` is what the OCR client dials; the `security-exempt:` reasons
+    on its calls hold only while the config API drops it from a patch.
+    """
+    seen: dict = {}
+
+    def record(**fields):
+        seen.update(fields)
+        return app.state.webapp_config
+
+    app = app_factory()
+    monkeypatch.setattr("app.webapp.routers.config.update_webapp_config", record)
+    with TestClient(app, client=PC_CLIENT) as client:
+        r = client.post(
+            "/api/config",
+            json={
+                "llm_hub_url": "http://169.254.169.254",
+                "history_retention_days": 7,
+            },
+        )
+        assert r.status_code == 200
+    assert seen == {"history_retention_days": 7}
+
+
 class TestBuildVersion:
     """Cache hygiene + build identity — see issue #5."""
 

@@ -102,6 +102,26 @@ def test_a_specific_bind_host_is_dialled_as_is(
     assert calls == [(("192.0.2.10", PORT), 0.2)]
 
 
+@pytest.mark.parametrize(
+    ("host", "dialled"), [("0.0.0.0", "127.0.0.1"), ("192.0.2.10", "192.0.2.10")]
+)
+def test_the_health_probe_dials_only_the_configured_host_and_port(
+    monkeypatch: pytest.MonkeyPatch, host: str, dialled: str
+) -> None:
+    # The `security-exempt:` on the probe holds only while its URL is built from the manager's own config.
+    urls: list[str] = []
+
+    def get(url: str, **_kwargs: object) -> SimpleNamespace:
+        urls.append(url)
+        return SimpleNamespace(status_code=503)
+
+    config = manager.WebappManagerConfig(host=host, port=PORT)
+    probe = manager.WebappManager(config)
+    monkeypatch.setattr(probe._session, "get", get)
+    assert probe.is_reachable() is False
+    assert urls == [f"{scheme}://{dialled}:{PORT}/healthz" for scheme in ("https", "http")]
+
+
 def test_the_default_bind_stays_reachable_from_other_devices() -> None:
     # The phone reaches the app over LAN or Tailscale; a loopback default would cut it off.
     assert manager.load_config().host == "0.0.0.0"
