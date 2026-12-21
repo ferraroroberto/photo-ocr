@@ -69,11 +69,11 @@ def test_the_gate_maps_exit_three_to_its_own_failure() -> None:
 
 def test_the_stage_follows_the_other_ratchets_and_is_not_path_routed() -> None:
     text = _gate_text()
-    assert text.index("scripts.docs_ratchet_gate") < text.index("conventions_ratchet.py")
-    assert text.index("structure_ratchet.py") < text.index("conventions_ratchet.py")
+    assert text.index("scripts.docs_ratchet_gate") < text.index("fleet_ratchets.conventions_ratchet")
+    assert text.index("fleet_ratchets.structure_ratchet") < text.index("fleet_ratchets.conventions_ratchet")
     # Before the e2e routing block, so a diff that routes to tier `skip` still runs
     # it: a rule count needs the whole tree.
-    assert text.index("conventions_ratchet.py") < text.index('$tier = "full"')
+    assert text.index("fleet_ratchets.conventions_ratchet") < text.index('$tier = "full"')
 
 
 def test_the_ratchet_is_declared() -> None:
