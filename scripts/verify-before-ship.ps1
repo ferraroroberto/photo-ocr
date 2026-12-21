@@ -93,7 +93,7 @@ try {
     # unknown shape) is its own failure, never a pass or a skip. It reads the whole
     # tree, so it is not path-routed.
     Write-Host "==> structure ratchet..." -ForegroundColor Cyan
-    & $python "scripts/structure_ratchet.py"
+    & $python -m fleet_ratchets.structure_ratchet
     $structureExit = $LASTEXITCODE
     if ($structureExit -eq 3) { Fail "structure ratchet NOT CONFIRMED (a file could not be measured, or the shape is unknown)." }
     if ($structureExit -ne 0) { Fail "structure ratchet failed (a new or grown offender, a root folder outside the shape, or a bad table or baseline)." }
@@ -103,7 +103,7 @@ try {
     # Exit 3 (git unusable, or a .py file that cannot be read or parsed) is its own
     # failure, never a pass or a skip. It reads the whole tree, so it is not path-routed.
     Write-Host "==> conventions ratchet..." -ForegroundColor Cyan
-    & $python "scripts/conventions_ratchet.py"
+    & $python -m fleet_ratchets.conventions_ratchet
     $conventionsExit = $LASTEXITCODE
     if ($conventionsExit -eq 3) { Fail "conventions ratchet NOT CONFIRMED (git unusable, or a .py file could not be read or parsed)." }
     if ($conventionsExit -ne 0) { Fail "conventions ratchet failed (a rule count rose, or a bad table or baseline)." }
@@ -113,7 +113,7 @@ try {
     # unusable, or a file that cannot be scanned) is its own failure, never a pass or a
     # skip. It reads the whole tree, so it is not path-routed.
     Write-Host "==> comment ratchet..." -ForegroundColor Cyan
-    & $python "scripts/comment_ratchet.py"
+    & $python -m fleet_ratchets.comment_ratchet
     $commentExit = $LASTEXITCODE
     if ($commentExit -eq 3) { Fail "comment ratchet NOT CONFIRMED (git unusable, or a file could not be scanned)." }
     if ($commentExit -ne 0) { Fail "comment ratchet failed (an issue reference was added to a comment, or a bad table or baseline)." }
@@ -124,7 +124,7 @@ try {
     # never a pass or a skip. A reader of CLAUDE.md depends on AGENTS.md, so it is not
     # path-routed.
     Write-Host "==> instruction ratchet..." -ForegroundColor Cyan
-    & $python "scripts/instruction_ratchet.py"
+    & $python -m fleet_ratchets.instruction_ratchet
     $instructionExit = $LASTEXITCODE
     if ($instructionExit -eq 3) { Fail "instruction ratchet NOT CONFIRMED (git unusable, or an instruction file could not be read)." }
     if ($instructionExit -ne 0) { Fail "instruction ratchet failed (a rule count rose, a file passed its size cap, or a bad table or baseline)." }
@@ -135,7 +135,7 @@ try {
     # failure, never a pass or a skip. A code change can strand a doc reference without
     # touching the doc, so it is not path-routed.
     Write-Host "==> doc refs ratchet..." -ForegroundColor Cyan
-    & $python "scripts/doc_refs_ratchet.py"
+    & $python -m fleet_ratchets.doc_refs_ratchet
     $docRefsExit = $LASTEXITCODE
     if ($docRefsExit -eq 3) { Fail "doc refs ratchet NOT CONFIRMED (git unusable, or a doc could not be read)." }
     if ($docRefsExit -ne 0) { Fail "doc refs ratchet failed (a doc names a path, module or port that does not exist, or a bad table or baseline)." }
@@ -146,7 +146,7 @@ try {
     # pass or a skip. Deleting the last caller in one file strands a definition in another,
     # so it is not path-routed.
     Write-Host "==> dead code ratchet..." -ForegroundColor Cyan
-    & $python "scripts/dead_code_ratchet.py"
+    & $python -m fleet_ratchets.dead_code_ratchet
     $deadCodeExit = $LASTEXITCODE
     if ($deadCodeExit -eq 3) { Fail "dead code ratchet NOT CONFIRMED (git unusable, or a .py file could not be read or parsed)." }
     if ($deadCodeExit -ne 0) { Fail "dead code ratchet failed (a definition nothing names, or a bad table or baseline)." }
@@ -156,7 +156,7 @@ try {
     # cannot resolve, git unusable, a .py file that cannot be parsed) is its own failure,
     # never a pass or a skip. It reads the whole tree, so it is not path-routed.
     Write-Host "==> runtime write ratchet..." -ForegroundColor Cyan
-    & $python "scripts/runtime_write_ratchet.py"
+    & $python -m fleet_ratchets.runtime_write_ratchet
     $runtimeWriteExit = $LASTEXITCODE
     if ($runtimeWriteExit -eq 3) { Fail "runtime write ratchet NOT CONFIRMED (a new write target could not be resolved, or a .py file could not be read)." }
     if ($runtimeWriteExit -ne 0) { Fail "runtime write ratchet failed (a write under a code folder was added, or a bad table or baseline)." }
@@ -167,7 +167,7 @@ try {
     # never closes) is its own failure, never a pass or a skip. It reads the whole tree, so it is
     # not path-routed.
     Write-Host "==> usage track ratchet..." -ForegroundColor Cyan
-    & $python "scripts/usage_track_ratchet.py"
+    & $python -m fleet_ratchets.usage_track_ratchet
     $usageTrackExit = $LASTEXITCODE
     if ($usageTrackExit -eq 3) { Fail "usage track ratchet NOT CONFIRMED (a file could not be read, or JS never closes)." }
     if ($usageTrackExit -ne 0) { Fail "usage track ratchet failed (an untracked control or sheet, a built id, the usage log not wired, or a bad table or baseline)." }
@@ -180,14 +180,14 @@ try {
     # closes) is its own failure, never a pass or a skip. It reads the whole tree, so it is not
     # path-routed.
     Write-Host "==> ux surface ratchet..." -ForegroundColor Cyan
-    & $python "scripts/ux_surface_ratchet.py"
+    & $python -m fleet_ratchets.ux_surface_ratchet
     $uxSurfaceExit = $LASTEXITCODE
     if ($uxSurfaceExit -eq 3) { Fail "ux surface ratchet NOT CONFIRMED (a file could not be read, or JS never closes)." }
     if ($uxSurfaceExit -ne 0) { Fail "ux surface ratchet failed (a surface root with no id, an id and a map entry that disagree, a map that cannot be rendered, a committed generated page, or a bad table or baseline)." }
 
     # Design lint: a new design-system contract finding, or a vendored UI file edited here, fails the ship; exit 3 (not confirmed) fails too.
     Write-Host "==> design lint ratchet (design contracts, vendored bytes)..." -ForegroundColor Cyan
-    & $python "scripts/design_lint_ratchet.py"
+    & $python -m fleet_ratchets.design_lint_ratchet
     if ($LASTEXITCODE -ne 0) { Fail "design lint ratchet failed or was NOT CONFIRMED." }
 
     # Request budget ratchet: fails when a file's count of fixed-rate polls that reach the server,
@@ -197,7 +197,7 @@ try {
     # closes, Python that does not parse) is its own failure, never a pass or a skip. It reads
     # the whole tree, so it is not path-routed.
     Write-Host "==> request budget ratchet..." -ForegroundColor Cyan
-    & $python "scripts/request_budget_ratchet.py"
+    & $python -m fleet_ratchets.request_budget_ratchet
     $requestBudgetExit = $LASTEXITCODE
     if ($requestBudgetExit -eq 3) { Fail "request budget ratchet NOT CONFIRMED (a file could not be read or parsed, or JS never closes)." }
     if ($requestBudgetExit -ne 0) { Fail "request budget ratchet failed (a poll, loop, scan or pool use was added, or a bad table or baseline)." }
@@ -208,7 +208,7 @@ try {
     # Exit 3 (git unusable, a test module that cannot be read or parsed) is its own failure,
     # never a pass or a skip. It reads every test module, so it is not path-routed.
     Write-Host "==> windows-only ratchet..." -ForegroundColor Cyan
-    & $python "scripts/windows_only_ratchet.py"
+    & $python -m fleet_ratchets.windows_only_ratchet
     $windowsOnlyExit = $LASTEXITCODE
     if ($windowsOnlyExit -eq 3) { Fail "windows-only ratchet NOT CONFIRMED (git unusable, or a test module could not be read or parsed)." }
     if ($windowsOnlyExit -ne 0) { Fail "windows-only ratchet failed (a test needing Windows lacks the windows_only marker, or a bad table or baseline)." }
@@ -219,13 +219,13 @@ try {
     # or parsed) is its own failure, never a pass or a skip. A probe change is judged against the
     # whole tree's tests, so it is not path-routed.
     Write-Host "==> probe fake ratchet..." -ForegroundColor Cyan
-    & $python "scripts/probe_fake_ratchet.py"
+    & $python -m fleet_ratchets.probe_fake_ratchet
     $probeFakeExit = $LASTEXITCODE
     if ($probeFakeExit -eq 3) { Fail "probe fake ratchet NOT CONFIRMED (git unusable, no merge base, or a file could not be read or parsed)." }
     if ($probeFakeExit -ne 0) { Fail "probe fake ratchet failed (a probe lacks a per-platform fake test, or a bad table or baseline)." }
 
     Write-Host "==> glossary ratchet (no new use of an avoided word)..." -ForegroundColor Cyan
-    & $python "scripts/glossary_ratchet.py"
+    & $python -m fleet_ratchets.glossary_ratchet
     if ($LASTEXITCODE -ne 0) { Fail "glossary ratchet failed or was NOT CONFIRMED." }
 
     # Personal data ratchet: fails when a tracked file's count of local paths, personal emails,
@@ -234,7 +234,7 @@ try {
     # cannot be read) is its own failure, never a pass or a skip. It reads the whole tree, so it is
     # not path-routed.
     Write-Host "==> personal data ratchet..." -ForegroundColor Cyan
-    & $python "scripts/personal_data_ratchet.py"
+    & $python -m fleet_ratchets.personal_data_ratchet
     $personalDataExit = $LASTEXITCODE
     if ($personalDataExit -eq 3) { Fail "personal data ratchet NOT CONFIRMED (a term rule had no term list, git unusable, or a file could not be read)." }
     if ($personalDataExit -ne 0) { Fail "personal data ratchet failed (a count rose, or a bad table, term list or baseline)." }
@@ -243,7 +243,7 @@ try {
     # pip-audit) keyed into one baseline: exit 1 is a new High finding, or a new finding in a touched
     # file; exit 3 is "not confirmed" (a listed scanner missing or silent). Both fail.
     Write-Host "==> security ratchet..." -ForegroundColor Cyan
-    & $python "scripts/security_ratchet.py"
+    & $python -m fleet_ratchets.security_ratchet
     if ($LASTEXITCODE -eq 3) { Fail "security ratchet NOT CONFIRMED (exit 3) -- a listed scanner is not installed or did not answer." }
     if ($LASTEXITCODE -ne 0) { Fail "security ratchet failed (see findings above)." }
 
@@ -251,7 +251,7 @@ try {
     # code folders, so the probe after the test runs names only what they wrote.
     $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"
     Write-Host "==> runtime write probe (snapshot)..." -ForegroundColor Cyan
-    & $python "scripts/runtime_write_ratchet.py" --snapshot $runtimeSnapshot
+    & $python -m fleet_ratchets.runtime_write_ratchet --snapshot $runtimeSnapshot
     if ($LASTEXITCODE -ne 0) { Fail "runtime write probe could not take its snapshot (exit $LASTEXITCODE)." }
 
     Write-Host "==> pytest (non-e2e)..." -ForegroundColor Cyan
@@ -380,7 +380,7 @@ try {
 
     # Runtime write probe, second half: any file the unit and e2e runs left under a code folder.
     Write-Host "==> runtime write probe..." -ForegroundColor Cyan
-    & $python "scripts/runtime_write_ratchet.py" --probe $runtimeSnapshot
+    & $python -m fleet_ratchets.runtime_write_ratchet --probe $runtimeSnapshot
     $probeExit = $LASTEXITCODE
     if ($probeExit -eq 3) { Fail "runtime write probe NOT CONFIRMED (the snapshot could not be read)." }
     if ($probeExit -ne 0) { Fail "runtime write probe failed: the test runs left a file under a code folder." }

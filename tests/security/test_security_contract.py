@@ -2,7 +2,7 @@
 
 The app is a single-user photo-to-text service. It takes no URL from a caller, receives no signed
 webhook and opens no WebSocket, so each of the three controls in
-`tests/security/_security_contract.py` is exempted below with the reason; the security ratchet
+`fleet_ratchets.security_contract` is exempted below with the reason; the security ratchet
 reads the markers. A feature that adds one of these surfaces replaces its marker with a test that
 calls the matching check (see `test_security_contract.py.template`).
 """

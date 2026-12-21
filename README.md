@@ -41,7 +41,7 @@ same archive shape, same auth model, but for pixels instead of audio.
 - **Fleet design canon.** The UI follows the fleet design system (tokens from
   `design.md`/`design.dark.md`), with Settings opened from a header gear rather than a
   tab; [docs/ux-surfaces.yaml](docs/ux-surfaces.yaml) lists every screen, pane, sheet and
-  state (`python scripts/ux_surface_map.py` writes it as a readable page, not committed).
+  state (`python -m fleet_ratchets.ux_surface_map` writes it as a readable page, not committed).
 - **Searchable archive.** A search box on the History tab runs full-text search
   (SQLite FTS5) over every past extract — "find the bakery receipt". The index
   lives in `index.sqlite` under the runtime-data directory (`PHOTO_OCR_DATA_DIR`
@@ -243,32 +243,11 @@ photo-ocr/
 │   ├── verify-before-ship.ps1   pre-ship gate: byte-compile + the ratchets + pytest + e2e
 │   ├── box_lock_gate.ps1        holds fleet-config's shared box load lock for the whole gate run
 │   ├── tray_lifecycle.ps1       vendored tray helper; tray.bat uses it when fleet-config's shared copy is absent
-│   ├── ratchet_baseline.py      vendored sibling every ratchet loads: its baseline in .ratchets/, moved there once
 │   ├── personal_data_ratchet.py vendored baseline-and-ratchet on personal data in tracked files
-│   ├── security_ratchet.py      vendored baseline-and-ratchet over ruff's bandit codes, Semgrep and pip-audit
-│   ├── security_rules.yaml      the scaffold's own Semgrep rules the security ratchet adds
-│   ├── static_ratchet.py        vendored baseline-and-ratchet detector (jscpd + ruff)
 │   ├── static_ratchet_gate.py   gate wrapper: only exit 0 passes, exit 3 = NOT CONFIRMED
-│   ├── docs_ratchet.py          vendored baseline-and-ratchet on README size + docs history markers
 │   ├── docs_ratchet_gate.py     gate wrapper: only exit 0 passes, exit 3 = NOT CONFIRMED
-│   ├── structure_ratchet.py     vendored baseline-and-ratchet on file/function/directory size, layering and root layout
-│   ├── structure_layout.py      vendored sibling of the structure ratchet: shape presets, extra roots and folder placement
-│   ├── structure_band.py        vendored sibling of the structure ratchet: the near-limit warning band
-│   ├── conventions_ratchet.py   vendored ratchet on convention rule hits; loads conventions_readers.py, conventions_state.py, conventions_hub.py
-│   ├── comment_ratchet.py       vendored baseline-and-ratchet on #NNN issue references inside comments
-│   ├── instruction_ratchet.py   vendored ratchet on CLAUDE.md/AGENTS.md prompt-audit hits + size cap; siblings instruction_frontmatter.py, instruction_repeats.py
-│   ├── doc_refs_ratchet.py      vendored baseline-and-ratchet on unresolved repo paths/modules/links in docs
-│   ├── dead_code_ratchet.py     vendored baseline-and-ratchet on unused functions/classes/variables
 │   ├── runtime_write_ratchet.py vendored baseline-and-ratchet on writes resolving under a code folder, + the test-run probe
 │   ├── runtime_write_resolve.py vendored sibling of the runtime write ratchet: the static path resolver
-│   ├── usage_track_ratchet.py   vendored baseline-and-ratchet on untracked controls/sheets and built ids in the web UI, + the usage-log wiring
-│   ├── usage_track_scan.py      vendored sibling of the usage track ratchet: the HTML and JS readers
-│   ├── ux_surface_ratchet.py    vendored ratchet on `data-surface` ids vs the map; `ux_surface_map.py` renders the page
-│   ├── design_lint_ratchet.py   vendored ratchet on design contract findings and in-app vendored edits
-│   ├── windows_only_ratchet.py  vendored baseline-and-ratchet on tests that need Windows but lack the `windows_only` marker the Mac nightly deselects
-│   ├── probe_fake_ratchet.py    vendored baseline-and-ratchet on process/port probes lacking a per-platform fake test
-│   ├── request_budget_ratchet.py  vendored baseline-and-ratchet on polls, background loops, handler scans and default-pool use; sibling request_budget_scan.py holds the readers
-│   ├── glossary_ratchet.py      vendored baseline-and-ratchet on words the fleet and repo glossaries avoid
 │   ├── run-e2e.ps1              e2e leg runner (used by the pre-ship gate)
 │   ├── design_review_synthetic.py  throwaway webapp for /design-review's synthetic and e2e runs
 │   ├── disposable_webapp.py     free-port throwaway webapp shared by the e2e autoboot and the synthetic run

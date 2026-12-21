@@ -40,7 +40,7 @@ webapp/cloudflared.log
 webapp/tunnel_switch.json
 .proof/
 
-# Generated from docs/ux-surfaces.yaml by scripts/ux_surface_map.py
+# Generated from docs/ux-surfaces.yaml by fleet_ratchets.ux_surface_map
 docs/ux-surface-map.md
 
 # The app password hash (src/password.py)

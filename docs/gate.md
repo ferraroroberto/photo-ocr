@@ -42,7 +42,7 @@ counts issue references, dated headings and changelog headings in `README.md` an
 as NOT CONFIRMED rather than passing. Lower the baseline with `--update-baseline` in the
 PR that removes debt; adding entries needs `--allow-additions`.
 
-The structure ratchet (`scripts/structure_ratchet.py`, rules in `.fleet.toml`
+The structure ratchet (`fleet_ratchets.structure_ratchet`, rules in `.fleet.toml`
 `[structure_ratchet]`) fails the gate when a file passes 1,000 lines, a Python or JS
 function 100 lines, a directory 40 modules, or a `src/` module imports `app/`, beyond
 `.ratchets/structure.json`, and when a tracked root folder falls outside the
@@ -50,7 +50,7 @@ declared `shape` (`webapp-tray`) and `extra_roots`. The layout is never baseline
 `docs/layout.md` gives each folder's purpose. Exit 3 (a file could not be measured, or
 an unknown shape) fails as NOT CONFIRMED, never a pass.
 
-The conventions ratchet (`scripts/conventions_ratchet.py`, rules in `.fleet.toml`
+The conventions ratchet (`fleet_ratchets.conventions_ratchet`, rules in `.fleet.toml`
 `[conventions_ratchet]`) holds fleet conventions as `ast` rules: `no-window` (every
 `subprocess` spawn passes `creationflags`, since the tray and webapp have no console),
 `logging-not-print` (no `print` in `app/` or `src/` library code), `no-drive-path` (no
@@ -61,7 +61,7 @@ a rule rises above `.ratchets/conventions.json`. (`secret-compare` and
 that must break a rule carries a `# <rule>-exempt: <why>` marker. A file it cannot
 parse fails as NOT CONFIRMED, never a pass.
 
-The comment ratchet (`scripts/comment_ratchet.py`, rules in `.fleet.toml`
+The comment ratchet (`fleet_ratchets.comment_ratchet`, rules in `.fleet.toml`
 `[comment_ratchet]`) counts `#NNN` issue references inside comments in `app/`, `src/`
 and `scripts/` (`.py`, `.js`, `.css`, `.ps1`), plus `#NNN` references inside Python
 docstrings (`docstrings = true`) and a short list of history phrases (`history_phrases
@@ -70,7 +70,7 @@ count rises above `.ratchets/comment.json`. A comment states why the code is
 the way it is now; how it got there lives in the issue, the PR and `git log`.
 `_vendored/` is excluded. A file it cannot scan fails as NOT CONFIRMED, never a pass.
 
-The instruction ratchet (`scripts/instruction_ratchet.py`, rules in `.fleet.toml`
+The instruction ratchet (`fleet_ratchets.instruction_ratchet`, rules in `.fleet.toml`
 `[instruction_ratchet]`) runs the lint-tier rules of the fleet's prompt audit over
 `CLAUDE.md` and `AGENTS.md` (the repo ships no skills or rules folder): phrase patterns
 such as shouted pressure words, contradictory always/never pairs, vendor names in
@@ -79,7 +79,7 @@ bytes). It fails the gate, naming the file, rule and line, when a count rises ab
 `.ratchets/instruction.json` (empty). Exit 3 (a file could not be read) fails as
 NOT CONFIRMED, never a pass.
 
-The doc refs ratchet (`scripts/doc_refs_ratchet.py`, rules in `.fleet.toml`
+The doc refs ratchet (`fleet_ratchets.doc_refs_ratchet`, rules in `.fleet.toml`
 `[doc_refs_ratchet]`) reads `README.md`, `CLAUDE.md` and `docs/**/*.md` and resolves
 every repo path in an inline code span, `python -m` module, relative link and loopback
 port against the tracked tree and the app's own `port`. It fails the gate, naming the
@@ -89,15 +89,15 @@ doc and line, on a reference that does not exist and is not in
 fenced code blocks are not read. Exit 3 (git unusable, a doc that is not UTF-8, an
 unclosed fence) fails as NOT CONFIRMED, never a pass.
 
-The dead code ratchet (`scripts/dead_code_ratchet.py`, rules in `.fleet.toml`
+The dead code ratchet (`fleet_ratchets.dead_code_ratchet`, rules in `.fleet.toml`
 `[dead_code_ratchet]`) parses the Python in `app/` and `src/` and fails the gate, naming
 the file, line and qualified name, on a function, class or variable that nothing names
 (no other file, string or non-Python source mentions it) and that is not in
 `.ratchets/dead-code.json` (empty). Exit 3 (git unusable, a `.py` file that
 cannot be read or does not parse) fails as NOT CONFIRMED, never a pass.
 
-The runtime write ratchet (`scripts/runtime_write_ratchet.py` with its resolver
-`scripts/runtime_write_resolve.py`, rules in `.fleet.toml` `[runtime_write_ratchet]`)
+The runtime write ratchet (`fleet_ratchets.runtime_write_ratchet` with its resolver
+`fleet_ratchets.runtime_write_resolve`, rules in `.fleet.toml` `[runtime_write_ratchet]`)
 fails the gate when a file's count of write targets (open for writing,
 `Path.write_*`, `mkdir`, a log handler, `sqlite3.connect`) resolving under a code folder
 rises above `.ratchets/runtime-write.json`; a new target it cannot resolve fails
@@ -108,7 +108,7 @@ or config names goes through `src/runtime_files.py`, which raises at runtime whe
 path resolves under `src/`, `app/` or `scripts/`; only that module (plus the search
 index connection) carries runtime-write exempt markers.
 
-The request budget ratchet (`scripts/request_budget_ratchet.py` with its sibling
+The request budget ratchet (`fleet_ratchets.request_budget_ratchet` with its sibling
 `request_budget_scan.py`, rules in `.fleet.toml` `[request_budget_ratchet]`) reads browser
 JS and server Python and counts, per file, fixed-rate polls that reach the server, polls
 under the 2 s floor, server loops that sleep under 5 s or run an outside program,
@@ -130,7 +130,7 @@ events), a hidden minute against zero, and the return to the foreground against 
 read per path. The one request a hidden page may send is the usage log's flush at the moment
 the tab hides, named in the test. A budget the probe cannot read is NOT CONFIRMED, never a pass.
 
-The windows-only ratchet (`scripts/windows_only_ratchet.py`, rules in `.fleet.toml`
+The windows-only ratchet (`fleet_ratchets.windows_only_ratchet`, rules in `.fleet.toml`
 `[windows_only_ratchet]`) reads the test modules and counts, per file and rule, tests that
 import a Windows-only module, read a Windows-only API or environment variable, or plant a
 `.exe` under a Windows install variable without `@pytest.mark.windows_only`, the marker the
@@ -139,7 +139,7 @@ gate, naming the file and rule; a test module it cannot read or parse fails as N
 A test that needs Windows takes the marker; a hit the ratchet gets wrong carries
 `windows-only-exempt: <reason>`.
 
-The probe fake ratchet (`scripts/probe_fake_ratchet.py`, rules in `.fleet.toml`
+The probe fake ratchet (`fleet_ratchets.probe_fake_ratchet`, rules in `.fleet.toml`
 `[probe_fake_ratchet]`) holds the process and port probes listed in `probes` to a fake
 test per platform (win32 and darwin), because the gate runs on Windows only and a probe
 can read macOS differently. It fails the gate when a listed probe has no test reaching it
@@ -150,7 +150,7 @@ night. Vendored copies that probe stay out of `probes`; the scaffold pins them. 
 that reads the same on every OS carries `probe-fake-exempt: <reason>`. Exit 3 (no merge
 base, or a file that cannot be read or parsed) fails as NOT CONFIRMED, never a pass.
 
-The personal data ratchet (`scripts/personal_data_ratchet.py`, rules in `.fleet.toml`
+The personal data ratchet (`fleet_ratchets.personal_data_ratchet`, rules in `.fleet.toml`
 `[personal_data_ratchet]`) reads every tracked text file except `LICENSE` and the vendored
 copies, and counts, per file and rule, absolute local paths, personal email addresses, the
 owner's handle used as a value and words from a term list kept outside the repo
@@ -171,8 +171,8 @@ Each surface the suite opens is tagged `surface(page, "<id>")` from the vendored
 
 The UX surface map ([docs/ux-surfaces.yaml](ux-surfaces.yaml)) lists every surface under
 the id its root carries as `data-surface`; the ux surface ratchet
-(`scripts/ux_surface_ratchet.py`) holds the map and the code together, and fails a map that
-cannot be rendered. `python scripts/ux_surface_map.py` writes the readable page,
+(`fleet_ratchets.ux_surface_ratchet`) holds the map and the code together, and fails a map that
+cannot be rendered. `python -m fleet_ratchets.ux_surface_map` writes the readable page,
 `docs/ux-surface-map.md`, which is git-ignored and never committed.
 
 The suite keeps off the loopback ephemeral-port pool, and a drained pool fails as its

@@ -14,11 +14,15 @@ import sys
 import tomllib
 from pathlib import Path
 
+import fleet_ratchets
+
 from src.no_window import NO_WINDOW
+
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 GATE_PS1 = REPO_ROOT / "scripts" / "verify-before-ship.ps1"
-SCRIPT = REPO_ROOT / "scripts" / "conventions_ratchet.py"
+SCRIPT = _RATCHETS / "conventions_ratchet.py"
 
 
 def _gate_text() -> str:
