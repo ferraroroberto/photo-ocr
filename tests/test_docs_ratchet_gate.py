@@ -65,10 +65,7 @@ def test_the_docs_stage_follows_the_static_ratchet_and_is_not_path_routed() -> N
     assert text.index("scripts.docs_ratchet_gate") < text.index('$tier = "full"')
 
 
-def test_the_ratchet_is_declared_and_its_script_is_vendored() -> None:
+def test_the_ratchet_is_declared() -> None:
     fleet = tomllib.loads((REPO_ROOT / ".fleet.toml").read_text(encoding="utf-8"))
     assert fleet["docs_ratchet"]["enabled"] is True
     assert (REPO_ROOT / fleet["docs_ratchet"]["baseline"]).is_file()
-    entry = fleet["vendored"]["docs_ratchet"]
-    assert entry["dest"] == "scripts/docs_ratchet.py"
-    assert (REPO_ROOT / entry["dest"]).is_file()

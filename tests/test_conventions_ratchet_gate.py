@@ -76,7 +76,7 @@ def test_the_stage_follows_the_other_ratchets_and_is_not_path_routed() -> None:
     assert text.index("conventions_ratchet.py") < text.index('$tier = "full"')
 
 
-def test_the_ratchet_is_declared_and_its_script_is_vendored() -> None:
+def test_the_ratchet_is_declared() -> None:
     fleet = tomllib.loads((REPO_ROOT / ".fleet.toml").read_text(encoding="utf-8"))
     table = fleet["conventions_ratchet"]
     assert table["enabled"] is True
@@ -99,6 +99,3 @@ def test_the_ratchet_is_declared_and_its_script_is_vendored() -> None:
         "launcher-tmp-ignored",
         "hub-client-id",
     }
-    entry = fleet["vendored"]["conventions_ratchet"]
-    assert entry["dest"] == "scripts/conventions_ratchet.py"
-    assert (REPO_ROOT / entry["dest"]).is_file()
