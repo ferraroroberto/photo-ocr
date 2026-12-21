@@ -1,6 +1,6 @@
 # Layout
 
-Where new code goes, and why each top-level folder exists. The structure ratchet (`scripts/structure_ratchet.py`, rules in `.fleet.toml`) checks this layout on every gate run: the shape is `webapp-tray`, so `app`, `src`, `tests` and `docs` are required, and `scripts`, `data`, `brand`, `assets` and `config` are allowed by the preset. The README's "Repo layout" section is the file-by-file tree; this page is the placement rule.
+Where new code goes, and why each top-level folder exists. The structure ratchet (`fleet_ratchets.structure_ratchet`, rules in `.fleet.toml`) checks this layout on every gate run: the shape is `webapp-tray`, so `app`, `src`, `tests` and `docs` are required, and `scripts`, `data`, `brand`, `assets` and `config` are allowed by the preset. The README's "Repo layout" section is the file-by-file tree; this page is the placement rule.
 
 ## Top-level folders
 

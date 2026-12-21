@@ -14,11 +14,15 @@ import sys
 import tomllib
 from pathlib import Path
 
+import fleet_ratchets
+
 from src.no_window import NO_WINDOW
+
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 GATE_PS1 = REPO_ROOT / "scripts" / "verify-before-ship.ps1"
-SCRIPT = REPO_ROOT / "scripts" / "conventions_ratchet.py"
+SCRIPT = _RATCHETS / "conventions_ratchet.py"
 
 
 def _gate_text() -> str:
@@ -65,14 +69,14 @@ def test_the_gate_maps_exit_three_to_its_own_failure() -> None:
 
 def test_the_stage_follows_the_other_ratchets_and_is_not_path_routed() -> None:
     text = _gate_text()
-    assert text.index("scripts.docs_ratchet_gate") < text.index("conventions_ratchet.py")
-    assert text.index("structure_ratchet.py") < text.index("conventions_ratchet.py")
+    assert text.index("scripts.docs_ratchet_gate") < text.index("fleet_ratchets.conventions_ratchet")
+    assert text.index("fleet_ratchets.structure_ratchet") < text.index("fleet_ratchets.conventions_ratchet")
     # Before the e2e routing block, so a diff that routes to tier `skip` still runs
     # it: a rule count needs the whole tree.
-    assert text.index("conventions_ratchet.py") < text.index('$tier = "full"')
+    assert text.index("fleet_ratchets.conventions_ratchet") < text.index('$tier = "full"')
 
 
-def test_the_ratchet_is_declared_and_its_script_is_vendored() -> None:
+def test_the_ratchet_is_declared() -> None:
     fleet = tomllib.loads((REPO_ROOT / ".fleet.toml").read_text(encoding="utf-8"))
     table = fleet["conventions_ratchet"]
     assert table["enabled"] is True
@@ -95,6 +99,3 @@ def test_the_ratchet_is_declared_and_its_script_is_vendored() -> None:
         "launcher-tmp-ignored",
         "hub-client-id",
     }
-    entry = fleet["vendored"]["conventions_ratchet"]
-    assert entry["dest"] == "scripts/conventions_ratchet.py"
-    assert (REPO_ROOT / entry["dest"]).is_file()

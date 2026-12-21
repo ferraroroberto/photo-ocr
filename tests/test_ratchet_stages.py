@@ -14,9 +14,12 @@ import sys
 import tomllib
 from pathlib import Path
 
+import fleet_ratchets
 import pytest
 
 from src.no_window import NO_WINDOW
+
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 GATE_PS1 = REPO_ROOT / "scripts" / "verify-before-ship.ps1"
@@ -70,7 +73,7 @@ def test_an_unreadable_tree_exits_three_not_a_pass(name: str, tmp_path: Path) ->
     _git(tmp_path, "init", "-q")
     _git(tmp_path, "add", ".")
     proc = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "scripts" / f"{name}_ratchet.py"), "--root", str(tmp_path)],
+        [sys.executable, str(_RATCHETS / f"{name}_ratchet.py"), "--root", str(tmp_path)],
         capture_output=True, text=True, stdin=subprocess.DEVNULL,
         creationflags=NO_WINDOW, check=False,
     )
@@ -83,22 +86,19 @@ def test_the_gate_runs_the_stage_unrouted_and_fails_closed_on_three(name: str) -
     text = GATE_PS1.read_text(encoding="utf-8")
     lines = text.splitlines()
     var = STAGES[name][0]
-    run = [ln for ln in lines if f"{name}_ratchet.py" in ln and ln.lstrip().startswith("&")]
+    run = [ln for ln in lines if f"fleet_ratchets.{name}_ratchet" in ln and ln.lstrip().startswith("&")]
     assert len(run) == 1
     three = [ln for ln in lines if f"{var} -eq 3" in ln]
     assert len(three) == 1 and "NOT CONFIRMED" in three[0] and "Fail" in three[0]
     assert any(f"{var} -ne 0" in ln and "Fail" in ln for ln in lines)
     # Ahead of the e2e routing block, so a diff routed to tier `skip` still runs it:
     # a whole-tree count cannot be narrowed by the diff.
-    assert text.index(f"{name}_ratchet.py") < text.index('$tier = "full"')
+    assert text.index(f"fleet_ratchets.{name}_ratchet") < text.index('$tier = "full"')
 
 
 @pytest.mark.parametrize("name", STAGES)
-def test_the_ratchet_is_declared_with_its_script_vendored(name: str) -> None:
+def test_the_ratchet_is_declared(name: str) -> None:
     fleet = tomllib.loads((REPO_ROOT / ".fleet.toml").read_text(encoding="utf-8"))
     table = fleet[f"{name}_ratchet"]
     assert table["enabled"] is True
     assert (REPO_ROOT / table["baseline"]).is_file()
-    entry = fleet["vendored"][f"{name}_ratchet"]
-    assert entry["dest"] == f"scripts/{name}_ratchet.py"
-    assert (REPO_ROOT / entry["dest"]).is_file()

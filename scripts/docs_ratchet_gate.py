@@ -20,9 +20,13 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import fleet_ratchets
+
 from scripts import static_ratchet_gate as runner
 
-SCRIPT = runner.REPO_ROOT / "scripts" / "docs_ratchet.py"
+_RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
+
+SCRIPT = _RATCHETS / "docs_ratchet.py"
 
 _FAIL_LABELS = {
     runner.EXIT_NEW: "a README size or history-marker count rose, or the baseline is missing",
