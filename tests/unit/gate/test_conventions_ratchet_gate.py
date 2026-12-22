@@ -20,7 +20,7 @@ from src.no_window import NO_WINDOW
 
 _RATCHETS = __import__("pathlib").Path(fleet_ratchets.__path__[0])
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 GATE_PS1 = REPO_ROOT / "scripts" / "verify-before-ship.ps1"
 SCRIPT = _RATCHETS / "conventions_ratchet.py"
 

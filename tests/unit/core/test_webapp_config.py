@@ -209,7 +209,7 @@ def test_extract_defaults_follow_the_ocr_client_constants() -> None:
     assert cfg.extract_concurrency == policy.concurrency == DEFAULT_CONCURRENCY
     assert cfg.extract_chunk_size == DEFAULT_CHUNK_SIZE
     sample = json.loads(
-        (Path(__file__).resolve().parents[1] / "config" / "webapp_config.sample.json")
+        (Path(__file__).resolve().parents[3] / "config" / "webapp_config.sample.json")
         .read_text(encoding="utf-8")
     )
     assert sample["extract_request_timeout_s"] == DEFAULT_TIMEOUT

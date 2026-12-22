@@ -23,7 +23,7 @@ import pytest
 
 from src.no_window import NO_WINDOW
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[3]
 GATE = REPO_ROOT / "scripts" / "verify-before-ship.ps1"
 POWERSHELL = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
 
@@ -139,5 +139,5 @@ def test_request_budget_gets_its_own_webkit_run_only_when_the_suite_had_none(
 
 def test_request_budget_test_is_not_opted_out_of_the_webkit_projection() -> None:
     """The browser suite is the full tier's only WebKit run of it, and a skip there is silent."""
-    budget_test = REPO_ROOT / "tests" / "e2e" / "test_request_budget.py"
+    budget_test = REPO_ROOT / "tests" / "e2e" / "shell" / "test_request_budget.py"
     assert "desktop_only" not in budget_test.read_text(encoding="utf-8")
