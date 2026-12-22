@@ -21,7 +21,7 @@ from tests.e2e.budget._request_budget import (
     visible_budget,
 )
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 
 # The one request a hidden page may send. The usage log pushes `session_end`
 # and flushes its queue once, as a beacon, at the moment the tab hides, so the

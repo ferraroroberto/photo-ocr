@@ -122,7 +122,7 @@ carries `request-budget-exempt: <reason>`. The baseline is empty: blocking work 
 named pool (`app/webapp/pools.py`), `RequestTimingMiddleware` is installed, and the one
 server loop is declared. The vendored `_vendored/poll` helper stays for any new browser poll.
 
-The runtime half of the budget is the e2e test `tests/e2e/test_request_budget.py`. It runs the
+The runtime half of the budget is the e2e test `tests/e2e/shell/test_request_budget.py`. It runs the
 vendored probe `tests/e2e/budget/_request_budget.py` on the main page with a frozen clock
 (`page.clock`) and counts API requests by path: a visible minute against `[request_budget]
 visible_requests_per_minute` in `.fleet.toml` (1, the usage log's batched send of the boot

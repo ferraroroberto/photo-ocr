@@ -300,9 +300,9 @@ views        = ["/"]
 # get a "none" rule -- anything unmatched fail-safes to the full suite by
 # construction, so leaving a path out is always the safe choice. Keep this
 # table current in the same PR as any new e2e-relevant directory, and mirror
-# each rule with a representative assertion in tests/test_classify_e2e.py.
+# each rule with a representative assertion in tests/unit/gate/test_classify_e2e.py.
 [e2e]
-static_pytest_target = "tests/e2e/test_smoke.py"
+static_pytest_target = "tests/e2e/shell/test_smoke.py"
 static_browsers = ["chromium"]
 full_pytest_target = "tests/e2e"
 # JUnit XML the pre-ship gate writes (timing source for /e2e-audit).
@@ -420,7 +420,7 @@ label = "webapp-facing-src"
 # be read, JS that never closes, Python that does not parse) is its own failure, never a pass.
 # Procedure + limits: project-scaffolding docs/request-budget-ratchet.md.
 # What the main page may send in a visible minute on the frozen-clock probe
-# (tests/e2e/test_request_budget.py). Measured: 1, the usage log's one batched
+# (tests/e2e/shell/test_request_budget.py). Measured: 1, the usage log's one batched
 # send of the boot events; the page has no poll, so any further request is a regression.
 [request_budget]
 visible_requests_per_minute = 1

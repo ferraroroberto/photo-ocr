@@ -20,4 +20,4 @@ A share that arrives before the worker is installed (the app was installed but n
 - Android Chrome or another browser that supports Web Share Target, with the app installed to the home screen. iOS has no share-target support for web apps.
 - Chrome refreshes an installed app's manifest on its own schedule, so an install from before this feature may need a reinstall, or a few days, before **Photo OCR** appears in the share sheet.
 - A share larger than the take's photo cap keeps the first photos up to the cap, the same as **Choose photos**.
-- The e2e suite blocks service workers by default (a controlled page's requests would bypass `page.route` mocks); `tests/e2e/test_share_target.py` opens its own context that allows them.
+- The e2e suite blocks service workers by default (a controlled page's requests would bypass `page.route` mocks); `tests/e2e/capture/test_share_target.py` opens its own context that allows them.
