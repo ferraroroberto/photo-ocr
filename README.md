@@ -189,27 +189,8 @@ photo-ocr/
 │   ├── extract_state.py         extraction phases, declared once
 │   ├── cloudflared_runner.py    spawn/monitor the named tunnel
 │   ├── tunnel_switch.py         whether the tunnel is switched on (webapp/tunnel_switch.json)
-│   ├── no_window.py             NO_WINDOW helper for subprocess spawns
 │   ├── runtime_files.py         writers for caller-named runtime paths; refuse a code folder
-│   ├── static_versioning.py     cache-busting query param
-│   ├── js_bundle.py             vendored ES-module bundle (esbuild, built at start) + modulepreload links for the shell
-│   ├── compression.py           stream-safe gzip middleware for compressible responses
-│   ├── login_alert.py           vendored login-guessing alert
-│   ├── login_lockout.py         vendored per-client login lock-out
-│   ├── password.py              vendored app password hash + setter
-│   ├── security_routes.py       vendored GET/POST /api/security/password (Settings › Security)
-│   ├── request_timing.py        vendored request-timing middleware and timed named pools
-│   ├── usage_log.py             vendored local-only view/tap log router (SQLite; see Usage log)
-│   ├── self_restart.py          vendored build-readout restart: the /api/restart router and its detached runner
-│   ├── self_update.py           vendored update half: inspect and pull, called by self_restart.py
-│   ├── build_info.py            vendored git sha of the checkout, read by restart_check
-│   ├── health_routes.py         vendored GET /healthz + GET /api/version router
-│   ├── local_caller.py          vendored "is this request from this PC" check
-│   ├── restart_check.py         vendored one-command restart: runs tray.bat by absolute path, fails unless a new process serves HEAD
-│   ├── safe_outbound.py         vendored SSRF-safe fetch the security ratchet's outbound rule points to
-│   ├── webhook_replay.py        vendored webhook replay guard (seen ids plus a freshness window)
-│   ├── schema_routes.py         vendored GET /api/schema: the structure of the SQLite files, never a row
-│   └── runtime_data.py          resolves the machine-level SQLite data root
+│   └── static_versioning.py     cache-busting query param
 ├── app/
 │   ├── cli/                     argparse dispatcher
 │   ├── webapp/                  FastAPI app + manager
