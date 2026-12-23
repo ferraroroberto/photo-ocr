@@ -101,7 +101,7 @@ def test_an_off_pattern_control_id_is_dropped(tmp_path: Path, monkeypatch) -> No
 def tracked_ids() -> list[str]:
     html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
     js = "\n".join(
-        p.read_text(encoding="utf-8") for p in sorted(STATIC_DIR.glob("*.js"))
+        p.read_text(encoding="utf-8") for p in sorted(p for p in STATIC_DIR.rglob("*.js") if not {"_vendored", "__tests__"} & set(p.parts))
     )
     return re.findall(r'data-track="([^"]*)"', html) + re.findall(
         r"dataset\.track\s*=\s*'([^']*)'", js
@@ -116,7 +116,7 @@ def test_control_ids_are_constants_in_the_bounded_pattern(tracked_ids) -> None:
 def test_no_control_id_is_derived_from_content() -> None:
     # An id built from text, a template or a variable would leak content.
     js = "\n".join(
-        p.read_text(encoding="utf-8") for p in sorted(STATIC_DIR.glob("*.js"))
+        p.read_text(encoding="utf-8") for p in sorted(p for p in STATIC_DIR.rglob("*.js") if not {"_vendored", "__tests__"} & set(p.parts))
     )
     # The sheet builders stamp the caller's `track:` constant (the usage-track
     # ratchet makes every caller pass a literal), so only that pass-through is

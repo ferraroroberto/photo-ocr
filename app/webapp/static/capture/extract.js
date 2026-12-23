@@ -4,8 +4,8 @@
 
 'use strict';
 
-import { state, els, toast, modelLabel, copyText } from './state.js';
-import { jsonApi } from './api.js';
+import { state, els, toast, modelLabel, copyText } from '../state.js';
+import { jsonApi } from '../api.js';
 import {
   renderThumbnails,
   renderTakeOptions,
@@ -16,10 +16,10 @@ import {
   clearProgress,
   syncPhotoOrder,
 } from './capture.js';
-import { loadHistory } from './sessions.js';
+import { loadHistory } from '../history/sessions.js';
 import { pollUntilDone, extractProgress } from './poll.js';
-import { defaultModel, defaultPromptId } from './settings.js';
-import { icon } from './_vendored/icons/icons.js';
+import { defaultModel, defaultPromptId } from '../settings/settings.js';
+import { icon } from '../_vendored/icons/icons.js';
 import { isExtractDone, isExtractFailed } from './extract_phase.js';
 import { isPhotoReady } from './photo_state.js';
 

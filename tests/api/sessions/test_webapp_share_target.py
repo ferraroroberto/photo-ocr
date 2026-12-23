@@ -42,7 +42,7 @@ def test_manifest_share_target_matches_worker() -> None:
     manifest = json.loads((STATIC_DIR / "manifest.webmanifest").read_text(encoding="utf-8"))
     target = manifest["share_target"]
     sw = (STATIC_DIR / "sw.js").read_text(encoding="utf-8")
-    page = (STATIC_DIR / "share_inbox.js").read_text(encoding="utf-8")
+    page = (STATIC_DIR / "capture" / "share_inbox.js").read_text(encoding="utf-8")
 
     assert target["method"] == "POST"
     assert target["enctype"] == "multipart/form-data"

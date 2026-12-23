@@ -6,7 +6,7 @@
  * unit-tested here; it is exercised by the webapp e2e smoke suite.
  */
 import { describe, it, expect } from 'vitest';
-import { analyzePixels, THRESHOLDS } from '../quality.js';
+import { analyzePixels, THRESHOLDS } from '../capture/quality.js';
 
 // Build an ImageData-shaped object from a per-pixel [r, g, b] function.
 function makeImage(w, h, fn) {

@@ -114,7 +114,7 @@ def _strip_churn(page: Page) -> Iterator[None]:
     """
     page.evaluate(
         """async () => {
-            const { renderThumbnails } = await import('/static/capture.js');
+            const { renderThumbnails } = await import('/static/capture/capture.js');
             window.__churn = setInterval(renderThumbnails, 5);
         }"""
     )

@@ -28,8 +28,8 @@ pytestmark = pytest.mark.skipif(NODE is None, reason="node is not on PATH")
 def _run(script: str) -> Any:
     """Run ``script`` as an ES module with the static dir's modules importable."""
     header = (
-        f"import * as photo from {json.dumps((STATIC_DIR / 'photo_state.js').as_uri())};\n"
-        f"import * as phase from {json.dumps((STATIC_DIR / 'extract_phase.js').as_uri())};\n"
+        f"import * as photo from {json.dumps((STATIC_DIR / 'capture' / 'photo_state.js').as_uri())};\n"
+        f"import * as phase from {json.dumps((STATIC_DIR / 'capture' / 'extract_phase.js').as_uri())};\n"
     )
     proc = subprocess.run(
         [str(NODE), "--input-type=module", "-e", header + textwrap.dedent(script)],

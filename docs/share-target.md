@@ -7,7 +7,7 @@ The installed app is an Android share-sheet target for images: share a screensho
 1. `app/webapp/static/manifest.webmanifest` declares a `share_target`: a multipart `POST` to `/share-target` with the images in the `photos` field.
 2. The share sheet sends that POST as a navigation, with no bearer token (the token lives in the page's `localStorage`, which a share cannot reach). So the server never takes the photos.
 3. The service worker `app/webapp/static/sw.js`, served at `/sw.js` so its scope covers the whole app, answers the POST in the browser: it parks the files in Cache Storage (`photo-ocr-share`) and redirects to `/?share-target=photos`.
-4. On boot the page (`app/webapp/static/share_inbox.js`, wired in `main.js`) strips the outcome from the URL, switches to Capture, reads the parked files back in share order, empties the cache and hands them to the normal Capture upload, which is signed in. A share that waits on the sign-in sheet stays parked until sign-in completes.
+4. On boot the page (`app/webapp/static/capture/share_inbox.js`, wired in `main.js`) strips the outcome from the URL, switches to Capture, reads the parked files back in share order, empties the cache and hands them to the normal Capture upload, which is signed in. A share that waits on the sign-in sheet stays parked until sign-in completes.
 
 The worker handles nothing else: every other request goes to the network, so there is no offline shell and a deploy is never hidden behind a stale cache.
 

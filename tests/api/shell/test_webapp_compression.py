@@ -26,7 +26,7 @@ def test_entry_document_is_gzipped(client: TestClient) -> None:
 
 
 def test_static_css_is_gzipped(client: TestClient) -> None:
-    r = client.get("/static/styles.css", headers=_GZIP)
+    r = client.get("/static/styles/styles.css", headers=_GZIP)
     assert r.status_code == 200
     assert r.headers.get("content-encoding") == "gzip"
 

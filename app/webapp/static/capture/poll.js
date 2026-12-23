@@ -8,7 +8,7 @@
 
 'use strict';
 
-import { jsonApi } from './api.js';
+import { jsonApi } from '../api.js';
 import {
   ExtractPhase,
   deriveExtractPhase,

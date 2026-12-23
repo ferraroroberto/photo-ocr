@@ -92,7 +92,7 @@ class TestBuildVersion:
         # The entry module + stylesheet carry an 8-hex fleet hash
         # computed at startup.
         assert re.search(r"/static/main\.js\?v=[0-9a-f]{8}", html)
-        assert re.search(r"/static/styles\.css\?v=[0-9a-f]{8}", html)
+        assert re.search(r"/static/styles/styles\.css\?v=[0-9a-f]{8}", html)
 
     def test_served_js_modules_have_stamped_imports(self, app_factory) -> None:
         # main.js imports the other modules; every relative import in
@@ -103,7 +103,7 @@ class TestBuildVersion:
             / "app" / "webapp" / "static"
         )
         on_disk = (static_dir / "main.js").read_text(encoding="utf-8")
-        imports = re.findall(r"from\s*['\"]\./([\w\-.]+\.js)", on_disk)
+        imports = re.findall(r"from\s*['\"]\./([\w\-./]+\.js)", on_disk)
         assert imports, "expected relative imports in main.js"
         with TestClient(app_factory(), client=PC_CLIENT) as client:
             body = client.get("/static/main.js").text
@@ -119,7 +119,7 @@ class TestBuildVersion:
 
     def test_static_assets_are_long_cached(self, app_factory) -> None:
         with TestClient(app_factory(), client=PC_CLIENT) as client:
-            for asset in ("main.js", "state.js", "styles.css"):
+            for asset in ("main.js", "state.js", "styles/styles.css"):
                 cc = client.get(f"/static/{asset}").headers.get(
                     "cache-control", ""
                 )
@@ -127,7 +127,7 @@ class TestBuildVersion:
 
     def test_icons_revalidate_daily(self, app_factory) -> None:
         with TestClient(app_factory(), client=PC_CLIENT) as client:
-            cc = client.get("/static/favicon.ico").headers.get(
+            cc = client.get("/static/icons/favicon.ico").headers.get(
                 "cache-control", ""
             )
         assert "max-age=86400" in cc
