@@ -32,8 +32,8 @@ type   = "PhotoStatus"
 derive = "derivePhotoStatus"
 
 [vendored]
-security_ratchet_doc = { src = "docs/security-ratchet.md", sha = "ed092e26e7588cd77ae80a376ab73d7d0eb663cf", dest = "docs/security-ratchet.md" }
-design_lint_ratchet_doc = { src = "docs/design-lint-ratchet.md", sha = "0dc5decb43d52217b60e229af04dba65bb521e6b", dest = "docs/design-lint-ratchet.md" }
+security_ratchet_doc = { src = "docs/ratchets/safety/security-ratchet.md", sha = "8720322", dest = "docs/ratchets/safety/security-ratchet.md" }
+design_lint_ratchet_doc = { src = "docs/ratchets/web/design-lint-ratchet.md", sha = "8720322", dest = "docs/ratchets/web/design-lint-ratchet.md" }
 geometry = { src = "tests/e2e/_geometry.py", sha = "3af2ddd093e691c69e931df6c9414ca5471161cc", dest = "tests/e2e/_geometry.py" }
 surface_capture = { src = "tests/e2e/_surface.py", sha = "c52594aa8229d12e99c71e7553bb392eae65ec15", dest = "tests/e2e/_surface.py" }
 e2e_live_guard = { src = "tests/e2e/_e2e_live_guard.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "tests/e2e/_e2e_live_guard.py" }
@@ -77,26 +77,26 @@ data-structure = { src = "app/webapp/static/_vendored/data-structure", sha = "b2
 # .static-ratchet-baseline.json. Needs Node and ruff in the gate's venv; a detector
 # that cannot run exits 3, which fails the gate. Vendored copies are duplicates by
 # design, so they are excluded. Procedure + limits: project-scaffolding
-# docs/static-ratchet.md.
+# docs/ratchets/code/static-ratchet.md.
 fleet_glossary = { src = "docs/fleet-glossary.md", sha = "c1db5cbeafae0131e5fd1b8cc5288eaaf8f7af4a", dest = "docs/fleet-glossary.md" }
 settings-group = { src = "app/webapp/static/_vendored/settings-group", sha = "978ef661f001567a1df31c29a7f7a885b69de1a2", dest = "app/webapp/static/_vendored/settings-group" }
 tray_lifecycle = { src = "scripts/tray_lifecycle.ps1", sha = "af465ff6e291e033f2f1343fe58c8828e9b17cda", dest = "scripts/tray_lifecycle.ps1" }
-comment_ratchet_doc = { src = "docs/comment-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/comment-ratchet.md" }
-conventions_ratchet_doc = { src = "docs/conventions-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/conventions-ratchet.md" }
-dead_code_ratchet_doc = { src = "docs/dead-code-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/dead-code-ratchet.md" }
-doc_refs_ratchet_doc = { src = "docs/doc-refs-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/doc-refs-ratchet.md" }
-docs_ratchet_doc = { src = "docs/docs-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/docs-ratchet.md" }
-glossary_ratchet_doc = { src = "docs/glossary-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/glossary-ratchet.md" }
-instruction_ratchet_doc = { src = "docs/instruction-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/instruction-ratchet.md" }
-personal_data_ratchet_doc = { src = "docs/personal-data-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/personal-data-ratchet.md" }
-probe_fake_ratchet_doc = { src = "docs/probe-fake-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/probe-fake-ratchet.md" }
-request_budget_ratchet_doc = { src = "docs/request-budget-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/request-budget-ratchet.md" }
-runtime_write_ratchet_doc = { src = "docs/runtime-write-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/runtime-write-ratchet.md" }
-static_ratchet_doc = { src = "docs/static-ratchet.md", sha = "6573b1b06ac219ba66ced2717c878cf1c342cbb3", dest = "docs/static-ratchet.md" }
-structure_ratchet_doc = { src = "docs/structure-ratchet.md", sha = "d62181f28cf36ca676f8a3b424271c5c3a728487", dest = "docs/structure-ratchet.md" }
-usage_track_ratchet_doc = { src = "docs/usage-track-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/usage-track-ratchet.md" }
-ux_surface_ratchet_doc = { src = "docs/ux-surface-ratchet.md", sha = "823b50dc8a712a8aff4684f64b8a0cab0fac95f1", dest = "docs/ux-surface-ratchet.md" }
-windows_only_ratchet_doc = { src = "docs/windows-only-ratchet.md", sha = "9a69719c9234af0f8124d696fc8854c2f9cdcca3", dest = "docs/windows-only-ratchet.md" }
+comment_ratchet_doc = { src = "docs/ratchets/code/comment-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/comment-ratchet.md" }
+conventions_ratchet_doc = { src = "docs/ratchets/code/conventions-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/conventions-ratchet.md" }
+dead_code_ratchet_doc = { src = "docs/ratchets/code/dead-code-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/dead-code-ratchet.md" }
+doc_refs_ratchet_doc = { src = "docs/ratchets/writing/doc-refs-ratchet.md", sha = "8720322", dest = "docs/ratchets/writing/doc-refs-ratchet.md" }
+docs_ratchet_doc = { src = "docs/ratchets/writing/docs-ratchet.md", sha = "8720322", dest = "docs/ratchets/writing/docs-ratchet.md" }
+glossary_ratchet_doc = { src = "docs/ratchets/writing/glossary-ratchet.md", sha = "8720322", dest = "docs/ratchets/writing/glossary-ratchet.md" }
+instruction_ratchet_doc = { src = "docs/ratchets/writing/instruction-ratchet.md", sha = "8720322", dest = "docs/ratchets/writing/instruction-ratchet.md" }
+personal_data_ratchet_doc = { src = "docs/ratchets/safety/personal-data-ratchet.md", sha = "8720322", dest = "docs/ratchets/safety/personal-data-ratchet.md" }
+probe_fake_ratchet_doc = { src = "docs/ratchets/testing/probe-fake-ratchet.md", sha = "8720322", dest = "docs/ratchets/testing/probe-fake-ratchet.md" }
+request_budget_ratchet_doc = { src = "docs/ratchets/web/request-budget-ratchet.md", sha = "8720322", dest = "docs/ratchets/web/request-budget-ratchet.md" }
+runtime_write_ratchet_doc = { src = "docs/ratchets/safety/runtime-write-ratchet.md", sha = "8720322", dest = "docs/ratchets/safety/runtime-write-ratchet.md" }
+static_ratchet_doc = { src = "docs/ratchets/code/static-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/static-ratchet.md" }
+structure_ratchet_doc = { src = "docs/ratchets/code/structure-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/structure-ratchet.md" }
+usage_track_ratchet_doc = { src = "docs/ratchets/web/usage-track-ratchet.md", sha = "8720322", dest = "docs/ratchets/web/usage-track-ratchet.md" }
+ux_surface_ratchet_doc = { src = "docs/ratchets/web/ux-surface-ratchet.md", sha = "8720322", dest = "docs/ratchets/web/ux-surface-ratchet.md" }
+windows_only_ratchet_doc = { src = "docs/ratchets/testing/windows-only-ratchet.md", sha = "8720322", dest = "docs/ratchets/testing/windows-only-ratchet.md" }
 
 [static_ratchet]
 enabled  = true
@@ -111,7 +111,7 @@ exclude  = ["**/_vendored/**"]
 # .docs-ratchet-baseline.json. Docs state the present-tense why; history lives in
 # git, PRs and issues. A doc that cannot be read exits 3, which fails the gate.
 # No exclude: docs/ holds no generated or dated report folder. Procedure +
-# limits: project-scaffolding docs/docs-ratchet.md.
+# limits: project-scaffolding docs/ratchets/writing/docs-ratchet.md.
 [docs_ratchet]
 enabled  = true
 baseline = ".ratchets/docs.json"
@@ -123,7 +123,7 @@ baseline = ".ratchets/docs.json"
 # root folder is outside the `shape` preset and `extra_roots` above (never baselined;
 # docs/layout.md says why each exception stays). Stdlib only. A file that cannot be
 # measured exits 3, which fails the gate. Vendored copies are excluded by the script
-# itself. Procedure + limits: project-scaffolding docs/structure-ratchet.md.
+# itself. Procedure + limits: project-scaffolding docs/ratchets/code/structure-ratchet.md.
 [structure_ratchet]
 enabled  = true
 baseline = ".ratchets/structure.json"
@@ -139,7 +139,7 @@ baseline = ".ratchets/structure.json"
 # sheet. hub-client-id: every hub request names its caller with `X-Client-Id`.
 # secret-compare and git-wrapper stay off: the repo has no helper for either.
 # A file that cannot be parsed exits 3, which fails the gate. Vendored copies are skipped
-# by the script itself. Procedure + limits: project-scaffolding docs/conventions-ratchet.md.
+# by the script itself. Procedure + limits: project-scaffolding docs/ratchets/code/conventions-ratchet.md.
 [conventions_ratchet]
 enabled  = true
 baseline = ".ratchets/conventions.json"
@@ -166,7 +166,7 @@ paths  = ["app/", "src/"]
 # folder, beyond .runtime-write-ratchet-baseline.json; a new target it cannot resolve
 # is "not confirmed" (exit 3), never clean. The same script brackets the test stages
 # (--snapshot before, --probe after) and fails on any untracked or ignored file the
-# run left under a code folder. Mechanism: project-scaffolding docs/runtime-write-ratchet.md.
+# run left under a code folder. Mechanism: project-scaffolding docs/ratchets/safety/runtime-write-ratchet.md.
 [runtime_write_ratchet]
 enabled  = true
 baseline = ".ratchets/runtime-write.json"
@@ -176,7 +176,7 @@ baseline = ".ratchets/runtime-write.json"
 # constant `data-track` id, a <dialog> with no `data-track-view`, or a tracking id built at
 # run time, beyond .usage-track-ratchet-baseline.json; `usage-log-wired` also fails, never
 # baselined, when the app does not vendor, start and mount its usage log. Exit 3 is "not
-# confirmed", never clean. Mechanism: project-scaffolding docs/usage-track-ratchet.md.
+# confirmed", never clean. Mechanism: project-scaffolding docs/ratchets/web/usage-track-ratchet.md.
 [usage_track_ratchet]
 enabled  = true
 baseline = ".ratchets/usage-track.json"
@@ -190,7 +190,7 @@ builders = ["app/webapp/static/sheet.js:openSheet", "app/webapp/static/sheet.js:
 # carries, one id on two surfaces, a link to an id with no entry, a map that cannot be rendered, or
 # a committed docs/ux-surface-map.md page (generated, never committed), beyond
 # .ux-surface-ratchet-baseline.json. Exit 3 is "not confirmed", never clean. Every secondary sheet is built by sheet.js, whose call sites
-# stamp their own constant id. Mechanism: project-scaffolding docs/ux-surface-ratchet.md.
+# stamp their own constant id. Mechanism: project-scaffolding docs/ratchets/web/ux-surface-ratchet.md.
 [ux_surface_ratchet]
 enabled  = true
 baseline = ".ratchets/ux-surface.json"
@@ -203,7 +203,7 @@ map      = "docs/ux-surfaces.yaml"
 # the issue, the PR and git log. Tests are out of scope. _vendored/ is excluded because it
 # holds byte-identical scaffold copies. A file that cannot be scanned exits 3, which fails
 # the gate.
-# Procedure + limits: project-scaffolding docs/comment-ratchet.md.
+# Procedure + limits: project-scaffolding docs/ratchets/code/comment-ratchet.md.
 [comment_ratchet]
 enabled  = true
 baseline = ".ratchets/comment.json"
@@ -218,7 +218,7 @@ exclude  = ["**/_vendored/**"]
 # count for a rule rises above .instruction-ratchet-baseline.json, or a file passes its size
 # cap. The repo ships no skills or rules folder, so skill_dirs is empty. A file it cannot read
 # exits 3, which fails the gate. Procedure + limits: project-scaffolding
-# docs/instruction-ratchet.md.
+# docs/ratchets/writing/instruction-ratchet.md.
 [instruction_ratchet]
 enabled     = true
 baseline    = ".ratchets/instruction.json"
@@ -234,7 +234,7 @@ claude_md_max_lines = 120
 # against the tracked tree and this file, and fails on a dangling one that
 # .doc-refs-ratchet-baseline.json does not record. allow_refs lists the ports of the other
 # services the docs name: :8000 is the local LLM hub, :9221 the iOS WebKit debug proxy
-# (docs/iphone-debugging.md). Procedure + limits: project-scaffolding docs/doc-refs-ratchet.md.
+# (docs/iphone-debugging.md). Procedure + limits: project-scaffolding docs/ratchets/writing/doc-refs-ratchet.md.
 [doc_refs_ratchet]
 enabled    = true
 trees    = true
@@ -245,7 +245,7 @@ allow_refs = [":8000", ":9221"]
 # The gate (scripts/verify-before-ship.ps1) runs fleet_ratchets.dead_code_ratchet: it fails on an
 # unused function, class or variable in app/ and src/ that .dead-code-ratchet-baseline.json does
 # not record. A name another file, a string or a non-Python source mentions counts as used.
-# Procedure + limits: project-scaffolding docs/dead-code-ratchet.md.
+# Procedure + limits: project-scaffolding docs/ratchets/code/dead-code-ratchet.md.
 [dead_code_ratchet]
 enabled  = true
 baseline = ".ratchets/dead-code.json"
@@ -418,7 +418,7 @@ label = "webapp-facing-src"
 # server loops, directory scans in request handlers, default-pool submissions or a missing
 # timing middleware rises above .request-budget-ratchet-baseline.json. Exit 3 (a file that cannot
 # be read, JS that never closes, Python that does not parse) is its own failure, never a pass.
-# Procedure + limits: project-scaffolding docs/request-budget-ratchet.md.
+# Procedure + limits: project-scaffolding docs/ratchets/web/request-budget-ratchet.md.
 # What the main page may send in a visible minute on the frozen-clock probe
 # (tests/e2e/shell/test_request_budget.py). Measured: 1, the usage log's one batched
 # send of the boot events; the page has no poll, so any further request is a regression.
@@ -451,7 +451,7 @@ why        = "follows webapp/tunnel_switch.json so App Launcher can open and clo
 # .exe lookup) without the windows_only marker the Mac nightly deselects, beyond
 # .windows-only-ratchet-baseline.json. Exit 3 (git unusable, a test module that cannot be read or
 # parsed) is its own failure, never a pass. Procedure + limits: project-scaffolding
-# docs/windows-only-ratchet.md.
+# docs/ratchets/testing/windows-only-ratchet.md.
 [windows_only_ratchet]
 enabled    = true
 baseline   = ".ratchets/windows-only.json"
@@ -463,7 +463,7 @@ test_paths = ["tests/**"]
 # probe has no test reaching it that fakes each platform (win32, darwin), and when the branch changes
 # a probe with no change to such a test. Vendored copies that probe stay out of `probes`: the
 # scaffold pins them. Exit 3 (git unusable, no merge base, a file that cannot be read or parsed) is
-# its own failure, never a pass. Procedure + limits: project-scaffolding docs/probe-fake-ratchet.md.
+# its own failure, never a pass. Procedure + limits: project-scaffolding docs/ratchets/testing/probe-fake-ratchet.md.
 [probe_fake_ratchet]
 enabled  = true
 baseline = ".ratchets/probe-fake.json"
@@ -483,7 +483,7 @@ baseline = ".ratchets/glossary.json"
 # with no list to read (~/.config/personal-data/terms.toml, or the file PERSONAL_DATA_TERMS names) is
 # `unknown`, exit 3, never a pass. A finding is reported as file, line and rule, never the matched
 # text. LICENSE is excluded: it names the copyright holder on purpose, and a team copy is published
-# without it. Mechanism: project-scaffolding docs/personal-data-ratchet.md.
+# without it. Mechanism: project-scaffolding docs/ratchets/safety/personal-data-ratchet.md.
 [personal_data_ratchet]
 enabled  = true
 baseline = ".ratchets/personal-data.json"
@@ -499,7 +499,7 @@ enabled = true
 # or a new finding in a file the change touches, beyond .ratchets/security.json.
 # A listed tool that is not installed is exit 3 (not run), never a pass. semgrep
 # and pip-audit are isolated tools on PATH, not packages of this venv.
-# Mechanism + limits: docs/security-ratchet.md.
+# Mechanism + limits: docs/ratchets/safety/security-ratchet.md.
 # CVE-2026-137940 (pillow) is accepted in the baseline by the owner: the affected
 # ImageMath module is not used here. Remove the entry once Pillow ships a fixed release.
 [security_ratchet]
@@ -509,7 +509,7 @@ tools    = ["ruff", "semgrep", "pip-audit"]
 # Every control in the contract test is exempted with a reason; an unfilled contract fails the gate.
 require_contract = true
 
-# fleet-ratchets update bot (project-scaffolding docs/ratchets-package.md, "Update bot"):
+# fleet-ratchets update bot (project-scaffolding docs/ratchets/general/ratchets-package.md, "Update bot"):
 # a daily local job opens a bump pull request when a newer ratchets-v release is tagged.
 # auto_merge is the owner's switch; a major never merges itself.
 [ratchets_update]
