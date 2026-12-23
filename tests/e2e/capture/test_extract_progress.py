@@ -36,7 +36,7 @@ from tests.e2e._surface import surface
 pytestmark = pytest.mark.smoke
 
 # Gap between two extract/status polls — must match sleep(1000) in
-# app/webapp/static/poll.js.
+# app/webapp/static/capture/poll.js.
 _POLL_INTERVAL_MS = 1_000
 
 

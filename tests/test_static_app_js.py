@@ -24,7 +24,8 @@ STATIC_DIR = (
 def js_source() -> str:
     return "\n".join(
         path.read_text(encoding="utf-8")
-        for path in sorted(STATIC_DIR.glob("*.js"))
+        for path in sorted(STATIC_DIR.rglob("*.js"))
+        if not {"_vendored", "__tests__"} & set(path.relative_to(STATIC_DIR).parts)
     )
 
 
@@ -77,7 +78,7 @@ def test_history_renders_source_badge(js_source: str) -> None:
 def test_one_status_chip_class() -> None:
     # design.md "status chip": one class with a data-tone, never a chip style
     # per surface. The two one-offs it replaced must not come back.
-    styles = (STATIC_DIR / "styles.css").read_text(encoding="utf-8")
+    styles = (STATIC_DIR / "styles" / "styles.css").read_text(encoding="utf-8")
     assert '.chip[data-tone="attention"]' in styles
     assert "warn-chip" not in styles
     assert "source-badge" not in styles
@@ -93,7 +94,7 @@ def test_no_native_dialogs(js_source: str) -> None:
 def test_toast_is_the_vendored_neutral_one(js_source: str) -> None:
     # Fleet COLOR-05: only an error tints. A local `.toast` rule or a
     # `'good'` kind is how the green success toast comes back.
-    styles = (STATIC_DIR / "styles.css").read_text(encoding="utf-8")
+    styles = (STATIC_DIR / "styles" / "styles.css").read_text(encoding="utf-8")
     assert ".toast" not in styles
     assert "_vendored/toast/toast.js" in js_source
     assert ", 'good')" not in js_source
@@ -103,7 +104,7 @@ def test_no_success_green_token() -> None:
     # Fleet COLOR-04: on-state is the accent, never a success green. The
     # vendored switch reads --accent-fill; a local --on is how a green
     # on-colour (and the copy flash that used it) comes back.
-    styles = (STATIC_DIR / "styles.css").read_text(encoding="utf-8")
+    styles = (STATIC_DIR / "styles" / "styles.css").read_text(encoding="utf-8")
     assert "--on:" not in styles
     assert "var(--on)" not in styles
 
@@ -132,7 +133,7 @@ def test_no_dead_js_exports() -> None:
     A helper nothing imports reads as live behavior (an unused auth helper sat
     in state.js); delete it, or stop exporting it if only its own file uses it.
     Vendored components are byte-identical copies and are not judged here."""
-    app_files = sorted(STATIC_DIR.glob("*.js"))
+    app_files = sorted(p for p in STATIC_DIR.rglob("*.js") if not {"_vendored", "__tests__"} & set(p.parts))
     every_file = [*STATIC_DIR.rglob("*.js")]
     texts = {p: p.read_text(encoding="utf-8") for p in every_file}
     dead = []

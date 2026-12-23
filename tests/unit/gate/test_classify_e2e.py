@@ -60,8 +60,8 @@ def test_inert_paths_route_skip(path, config):
 @pytest.mark.parametrize(
     "path",
     [
-        "app/webapp/static/icon-192.png",
-        "app/webapp/static/favicon.ico",
+        "app/webapp/static/icons/icon-192.png",
+        "app/webapp/static/icons/favicon.ico",
     ],
 )
 def test_served_images_route_static(path, config):
@@ -104,9 +104,9 @@ def test_unclassified_paths_fail_safe_to_full(path, config):
 
 def test_mixed_diff_takes_the_widest_tier(config):
     """The worst-matching path wins across the whole diff."""
-    assert route(["docs/x.md", "app/webapp/static/icon-192.png"], config) == "static"
+    assert route(["docs/x.md", "app/webapp/static/icons/icon-192.png"], config) == "static"
     assert route(["docs/x.md", "src/ocr_client.py"], config) == "full"
-    assert route(["app/webapp/static/icon-192.png", "src/ocr_client.py"], config) == "full"
+    assert route(["app/webapp/static/icons/icon-192.png", "src/ocr_client.py"], config) == "full"
 
 
 def test_empty_diff_fail_safes_to_full(config):

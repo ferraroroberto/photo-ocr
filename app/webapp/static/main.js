@@ -32,15 +32,15 @@ import {
   openTakeMoreSheet,
   showPhotosView,
   setupDragDrop,
-} from './capture.js';
-import { extract, copyExtracted, renderExtracted, resetTake, retryMissing } from './extract.js';
+} from './capture/capture.js';
+import { extract, copyExtracted, renderExtracted, resetTake, retryMissing } from './capture/extract.js';
 import {
   loadHistory,
   cleanAllHistory,
   onSearchInput,
   refreshHistoryView,
-} from './sessions.js';
-import { fetchConfig, initSettings, loadVersion, refreshDataStructure } from './settings.js';
+} from './history/sessions.js';
+import { fetchConfig, initSettings, loadVersion, refreshDataStructure } from './settings/settings.js';
 import { icon } from './_vendored/icons/icons.js';
 import { initNavTabs } from './_vendored/nav/nav-tabs.js';
 import { initUsageLog } from './_vendored/usage-log/usage-log.js';
@@ -52,7 +52,7 @@ import {
   collectSharedFiles,
   registerShareWorker,
   takeShareOutcome,
-} from './share_inbox.js';
+} from './capture/share_inbox.js';
 
 // --------------------------------------------------------------- theme toggle
 // Same feature as home-automation / app-launcher: the pre-paint script in

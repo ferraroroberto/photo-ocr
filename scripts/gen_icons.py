@@ -5,7 +5,7 @@ master art is photo-ocr's vendored Lucide ``camera.svg``, not a bespoke
 Pillow-drawn silhouette (so the icons form a coherent family across the
 fleet).
 
-Writes into ``app/webapp/static/``: ``icon-512.png``, ``icon-512-maskable.png``,
+Writes into ``app/webapp/static/icons/``: ``icon-512.png``, ``icon-512-maskable.png``,
 ``icon-180.png``, ``icon-192.png``, ``favicon.ico``. Into ``assets/tray/``:
 ``photo-ocr.ico``. Into ``assets/stream-deck/``: ``photo-ocr-144.png``.
 
@@ -36,7 +36,7 @@ SCAFFOLDING_MASTER = SCAFFOLDING_ROOT / "brand" / "camera.svg"
 if not SCAFFOLDING_SCRIPTS.is_dir():
     raise SystemExit(
         f"project-scaffolding not found at {SCAFFOLDING_ROOT!s} — icons are "
-        "already committed under app/webapp/static/, so this script is only "
+        "already committed under app/webapp/static/icons/, so this script is only "
         "needed for a deliberate icon refresh. Clone project-scaffolding "
         "alongside this repo, or set PROJECT_SCAFFOLDING_ROOT to its path."
     )
@@ -51,12 +51,12 @@ STATIC_DIR = PROJECT_ROOT / "app" / "webapp" / "static"
 def main() -> None:
     render_set(
         master=SCAFFOLDING_MASTER,
-        out_dir=STATIC_DIR,
+        out_dir=STATIC_DIR / "icons",
         tray_out_dir=PROJECT_ROOT / "assets" / "tray",
         stream_deck_out_dir=PROJECT_ROOT / "assets" / "stream-deck",
         project_slug="photo-ocr",
     )
-    print(f"wrote icons to {STATIC_DIR}")
+    print(f"wrote icons to {STATIC_DIR / 'icons'}")
 
 
 if __name__ == "__main__":

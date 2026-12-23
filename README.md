@@ -200,7 +200,7 @@ photo-ocr/
 │   │   ├── pools.py             named worker pool for the long OCR extract jobs
 │   │   ├── routers/             APIRouter per concern (misc, config, auth, sessions, search)
 │   │   ├── manager.py
-│   │   └── static/              PWA: index.html, ES-module JS, styles.css, icons
+│   │   └── static/              PWA: index.html, shell modules; capture/, history/, settings/, styles/, icons/
 │   │       └── _vendored/       fleet components (nav · home-head · icons · card ·
 │   │                            button · toast · build-watch · empty-state · base · text-size ·
 │   │                            action-row · modal · sign-in · switch · icon-button · select-native ·

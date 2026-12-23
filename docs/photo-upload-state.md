@@ -1,6 +1,6 @@
 # Photo upload status
 
-A photo in the Capture strip has a short lifecycle: it is added, uploaded, and ends on the server or failed. The lifecycle is declared once in `app/webapp/static/photo_state.js` (`PhotoStatus`, `derivePhotoStatus`, `setPhotoStatus` and the move table) and registered in `.fleet.toml` as the `photo-upload` state machine. Every reader asks that module; none spells a status or tests a pair of them.
+A photo in the Capture strip has a short lifecycle: it is added, uploaded, and ends on the server or failed. The lifecycle is declared once in `app/webapp/static/capture/photo_state.js` (`PhotoStatus`, `derivePhotoStatus`, `setPhotoStatus` and the move table) and registered in `.fleet.toml` as the `photo-upload` state machine. Every reader asks that module; none spells a status or tests a pair of them.
 
 ## Why it is declared
 
