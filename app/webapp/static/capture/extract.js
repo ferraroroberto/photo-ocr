@@ -19,7 +19,7 @@ import {
 import { loadHistory } from '../history/sessions.js';
 import { pollUntilDone, extractProgress } from './poll.js';
 import { defaultModel, defaultPromptId } from '../settings/settings.js';
-import { icon } from '../_vendored/icons/icons.js';
+import { icon } from '../_vendored/shell/icons/icons.js';
 import { isExtractDone, isExtractFailed } from './extract_phase.js';
 import { isPhotoReady } from './photo_state.js';
 

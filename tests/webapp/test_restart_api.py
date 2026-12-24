@@ -86,7 +86,9 @@ def test_the_startup_update_check_runs_when_the_app_starts(monkeypatch) -> None:
         lambda checkout, fetch=False: {"state": "behind", "behind": 2, "ahead": 0},
     )
     app = create_app()
-    app.state.webapp_config = dataclasses.replace(app.state.webapp_config, auth_token="")
+    app.state.webapp_config = dataclasses.replace(
+        app.state.webapp_config, auth_token=""
+    )
     with TestClient(app, client=PC_CLIENT) as client:
         assert _startup_state(client) == "behind"
         answer = client.get("/api/restart/startup-check").json()
@@ -98,20 +100,36 @@ def test_the_startup_check_reads_not_started_before_the_app_starts() -> None:
     # No `with`: the lifespan never runs, so the check must say it did not start
     # instead of reading as in sync.
     app = create_app()
-    app.state.webapp_config = dataclasses.replace(app.state.webapp_config, auth_token="")
-    assert TestClient(app, client=PC_CLIENT).get("/api/restart/startup-check").json()["state"] == "not-started"
+    app.state.webapp_config = dataclasses.replace(
+        app.state.webapp_config, auth_token=""
+    )
+    assert (
+        TestClient(app, client=PC_CLIENT)
+        .get("/api/restart/startup-check")
+        .json()["state"]
+        == "not-started"
+    )
 
 
 def test_update_automatically_is_off_by_default_and_saved_by_the_server() -> None:
     app = create_app()
-    app.state.webapp_config = dataclasses.replace(app.state.webapp_config, auth_token="")
+    app.state.webapp_config = dataclasses.replace(
+        app.state.webapp_config, auth_token=""
+    )
     client = TestClient(app, client=PC_CLIENT)
     assert client.get("/api/restart/auto-update").json() == {"enabled": False}
-    assert client.post("/api/restart/auto-update", json={"enabled": True}, headers=ORIGIN).json() == {"enabled": True}
+    assert client.post(
+        "/api/restart/auto-update", json={"enabled": True}, headers=ORIGIN
+    ).json() == {"enabled": True}
     assert client.get("/api/restart/auto-update").json() == {"enabled": True}
 
 
 def test_the_auto_update_setting_is_gated_like_the_restart() -> None:
     client = TestClient(_gated_app())
     assert client.get("/api/restart/auto-update").status_code == 401
-    assert client.post("/api/restart/auto-update", json={"enabled": True}, headers=ORIGIN).status_code == 401
+    assert (
+        client.post(
+            "/api/restart/auto-update", json={"enabled": True}, headers=ORIGIN
+        ).status_code
+        == 401
+    )

@@ -7,7 +7,7 @@
 'use strict';
 
 import { readToken, writeToken } from './state.js';
-import { requestSignIn } from './_vendored/sign-in/sign-in.js';
+import { requestSignIn } from './_vendored/access/sign-in/sign-in.js';
 
 const DEFAULT_TIMEOUT_MS = 45000;
 

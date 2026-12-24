@@ -10,7 +10,7 @@
 import { state, els, toast, modelLabel } from '../state.js';
 import { jsonApi } from '../api.js';
 import { assessImage } from './quality.js';
-import { icon } from '../_vendored/icons/icons.js';
+import { icon } from '../_vendored/shell/icons/icons.js';
 import { resetTake } from './extract.js';
 import { openSheet } from '../sheet.js';
 import {

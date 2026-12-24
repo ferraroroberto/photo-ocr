@@ -18,10 +18,10 @@ import {
   HISTORY_PAGE_SIZE,
 } from './state.js';
 import { api, jsonApi, setSignInHandler } from './api.js';
-import { initRestartSheet, openRestartSheet } from './_vendored/page-foot/restart-sheet.js';
-import { initStartupUpdate } from './_vendored/page-foot/startup-update.js';
-import { bindSecuritySettings } from './_vendored/security-settings/security-settings.js';
-import { bindAutoUpdate } from './_vendored/auto-update/auto-update.js';
+import { initRestartSheet, openRestartSheet } from './_vendored/shell/page-foot/restart-sheet.js';
+import { initStartupUpdate } from './_vendored/shell/page-foot/startup-update.js';
+import { bindSecuritySettings } from './_vendored/access/security-settings/security-settings.js';
+import { bindAutoUpdate } from './_vendored/shell/auto-update/auto-update.js';
 import {
   handleFilePick,
   renderThumbnails,
@@ -41,12 +41,12 @@ import {
   refreshHistoryView,
 } from './history/sessions.js';
 import { fetchConfig, initSettings, loadVersion, refreshDataStructure } from './settings/settings.js';
-import { icon } from './_vendored/icons/icons.js';
-import { initNavTabs } from './_vendored/nav/nav-tabs.js';
-import { initUsageLog } from './_vendored/usage-log/usage-log.js';
-import { bindTextSize } from './_vendored/text-size/text-size.js';
-import { switchEl, setSwitch } from './_vendored/switch/switch.js';
-import { initBuildWatch } from './_vendored/build-watch/build-watch.js';
+import { icon } from './_vendored/shell/icons/icons.js';
+import { initNavTabs } from './_vendored/shell/nav/nav-tabs.js';
+import { initUsageLog } from './_vendored/data/usage-log/usage-log.js';
+import { bindTextSize } from './_vendored/shell/text-size/text-size.js';
+import { switchEl, setSwitch } from './_vendored/controls/switch/switch.js';
+import { initBuildWatch } from './_vendored/shell/build-watch/build-watch.js';
 import {
   SHARE_PROBLEMS,
   collectSharedFiles,
@@ -82,7 +82,7 @@ bindTextSize(document.getElementById('textSizeControl'), 'photo-ocr');
 
 // ----------------------------------------------------------------- usage log
 // Vendored local-only log of which views and controls get used (see
-// _vendored/usage-log/README.md): posts to this app's own /api/usage/events and
+// _vendored/data/usage-log/README.md): posts to this app's own /api/usage/events and
 // nowhere else. The bearer header rides along so a phone on the tunnel passes
 // the auth gate; it is read per send, so a token set at boot is picked up.
 const usage = initUsageLog({
@@ -93,7 +93,7 @@ const usage = initUsageLog({
 });
 
 // --------------------------------------------------------------- bottom tabs
-// Vendored fleet nav (see _vendored/nav/README.md): discovers the tabs
+// Vendored fleet nav (see _vendored/shell/nav/README.md): discovers the tabs
 // from the markup, persists the active one so the installed PWA reopens where
 // you left it, and owns the iOS pinning behaviour. Settings is no tab (fleet
 // NAV-03): every pane's header gear opens it, and choosing any tab leaves it,

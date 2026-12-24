@@ -1,7 +1,7 @@
 /* Photo OCR — the one sheet every secondary surface opens in (photo, model
  * and style pickers, a History take, a confirm).
  *
- * Built on the vendored modal shell (_vendored/modal/: `.detail-dialog`,
+ * Built on the vendored modal shell (_vendored/surfaces/modal/: `.detail-dialog`,
  * `.detail-card`, `.detail-header`, the unpainted × close), so its iOS
  * anchoring and scroll lock come for free and nothing here restyles the
  * shell. Each open builds its own native <dialog> and removes it on close,
@@ -11,7 +11,7 @@
 
 'use strict';
 
-import { icon } from './_vendored/icons/icons.js';
+import { icon } from './_vendored/shell/icons/icons.js';
 
 let sheetSeq = 0;
 

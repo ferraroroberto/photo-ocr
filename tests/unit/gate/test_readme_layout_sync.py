@@ -47,6 +47,6 @@ def test_every_top_level_script_is_named_in_the_tree() -> None:
 def test_every_vendored_component_dir_is_named_in_the_tree() -> None:
     tree = _layout_tree_text()
     vendored_root = REPO_ROOT / "app" / "webapp" / "static" / "_vendored"
-    components = sorted(p.name for p in vendored_root.iterdir() if p.is_dir())
+    components = sorted(p.name for g in vendored_root.iterdir() if g.is_dir() for p in g.iterdir() if p.is_dir())
     missing = [c for c in components if c not in tree]
     assert not missing, f"README.md Repo layout tree omits _vendored/ components: {missing}"

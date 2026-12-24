@@ -96,7 +96,7 @@ def test_toast_is_the_vendored_neutral_one(js_source: str) -> None:
     # `'good'` kind is how the green success toast comes back.
     styles = (STATIC_DIR / "styles" / "styles.css").read_text(encoding="utf-8")
     assert ".toast" not in styles
-    assert "_vendored/toast/toast.js" in js_source
+    assert "_vendored/surfaces/toast/toast.js" in js_source
     assert ", 'good')" not in js_source
 
 

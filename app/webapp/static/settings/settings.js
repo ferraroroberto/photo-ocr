@@ -10,8 +10,8 @@ import { state, els, toast, modelLabel, copyText } from '../state.js';
 import { jsonApi } from '../api.js';
 import { renderTakeOptions, styleLabel } from '../capture/capture.js';
 import { openSheet } from '../sheet.js';
-import { initDataStructure } from '../_vendored/data-structure/data-structure.js';
-import { buildReadoutText } from '../_vendored/page-foot/page-foot.js';
+import { initDataStructure } from '../_vendored/data/data-structure/data-structure.js';
+import { buildReadoutText } from '../_vendored/shell/page-foot/page-foot.js';
 
 // The server holds the defaults. These device-only copies, written before the server held the
 // defaults, would shadow it, so boot clears any that are left.
