@@ -327,6 +327,8 @@
       <section class="card history-card">
         <input id="historySearch" type="search" data-track="history.search" class="input-native history-search" placeholder="Search extracted text…" aria-label="Search saved takes" autocomplete="off" hidden>
         <ul id="historyList" class="history-list action-rows" data-surface="history.list"></ul>
+        <!-- The empty states sit beside the list: inside a row, their action reads as a row verb. -->
+        <div id="historyEmpty"></div>
         <button id="loadMoreHistory" type="button" data-track="history.load-more" class="ghost-btn load-more-btn" hidden><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg> <span id="loadMoreLabel">Load more</span></button>
       </section>
     </section>

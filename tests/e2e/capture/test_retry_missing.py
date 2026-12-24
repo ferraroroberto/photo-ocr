@@ -1,7 +1,7 @@
 """Browser regression for "Retry missing" (#168, #195): a partly read take
 shows one tinted action in the result card naming the unread count (and the
 header says so), a click re-reads only the unread photos, and the outcome is
-one toast.
+one toast. A refused retry says why on the card and can be tried again.
 
 The real SPA and the real photo upload run; only the OCR job endpoints are
 intercepted, so the test is deterministic and never touches the hub. The
@@ -64,6 +64,7 @@ def test_retry_missing_appears_only_when_photos_are_missing_and_fills_the_gap(
 ) -> None:
     before = _session_ids(base_url)
     retried = False
+    refusals = ["hub unreachable"]  # the first retry is refused
 
     def json_route(body: dict):
         def handler(route: Route) -> None:
@@ -83,6 +84,13 @@ def test_retry_missing_appears_only_when_photos_are_missing_and_fills_the_gap(
 
     def handle_retry(route: Route) -> None:
         nonlocal retried
+        if refusals:
+            route.fulfill(
+                status=503,
+                content_type="application/json",
+                body=json.dumps({"detail": refusals.pop()}),
+            )
+            return
         retried = True
         route.fulfill(
             status=200,
@@ -122,9 +130,15 @@ def test_retry_missing_appears_only_when_photos_are_missing_and_fills_the_gap(
         surface(authed_page, "capture.result-partial")
 
         retry.click()
+        error = authed_page.locator("#takeError")
+        expect(error).to_contain_text("hub unreachable")
+        surface(authed_page, "capture.error")
+
+        retry.click()
 
         expect(authed_page.locator("#extracted")).to_have_value(_WHOLE, timeout=5_000)
         expect(retry).to_be_hidden()
+        expect(error).to_be_hidden()
         expect(authed_page.locator("#captureHeadline")).not_to_contain_text("unread")
         expect(authed_page.locator("#toast")).to_contain_text("All photos read")
     finally:
