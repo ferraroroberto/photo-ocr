@@ -40,6 +40,9 @@
   --deficit-soft: color-mix(in srgb, var(--danger) 12%, transparent);
   --deficit-border-soft: color-mix(in srgb, var(--danger) 30%, transparent);
   --close-bg: transparent;  /* glyph-only controls draw nothing at rest */
+  /* theme-invariant: chips drawn on a photo sit on the image, not on a themed surface */
+  --photo-scrim: rgba(0, 0, 0, 0.65);
+  --photo-scrim-fg: #fff;
   /* radii (rounded scale) — {sm, md, lg, pill, nav}; other strays fold into md. */
   --radius-sm: 8px;         /* rounded.sm — read by the vendored icon-button */
   --radius-md: 12px;
@@ -279,9 +282,7 @@ html, body {
   font-size: var(--icon-feature);
 }
 /* The tile is one button filling the 96px square (it opens the photo's
-   sheet); the chips are decoration over the photo and never take a tap. Chips on a photo
-   are theme-invariant (they sit on the image, not on a themed surface) —
-   literal scrim colors by design. */
+   sheet); the chips are decoration over the photo and never take a tap. */
 .thumb .thumb-select {
   position: absolute;
   inset: 0;
@@ -302,8 +303,8 @@ html, body {
   padding: 2px 6px;
   font-size: var(--font-caption);
   font-variant-numeric: tabular-nums;
-  background: rgba(0, 0, 0, 0.65);
-  color: #fff;
+  background: var(--photo-scrim);
+  color: var(--photo-scrim-fg);
   border-radius: var(--radius-pill);
   pointer-events: none;
 }
