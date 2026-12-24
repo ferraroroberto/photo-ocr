@@ -206,7 +206,7 @@ photo-ocr/
 │   │                            action-row · modal · sign-in · switch · icon-button · select-native ·
 │   │                            segmented · page-foot · auto-update · usage-log · poll ·
 │   │                            data-structure · settings-group · security-settings),
-│   │                            copied verbatim from project-scaffolding
+│   │                            copied verbatim from project-scaffolding, grouped as controls/, surfaces/, shell/, access/ and data/
 │   └── tray/                    system-tray launcher
 ├── config/
 │   ├── config.json              app-level (log level, language hint)

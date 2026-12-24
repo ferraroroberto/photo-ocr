@@ -1,5 +1,5 @@
 /* Photo OCR — the sheet (sheet.js): the app-side layer on the vendored modal
- * shell (_vendored/modal/modal.css). The shell owns the dialog box, its
+ * shell (_vendored/surfaces/modal/modal.css). The shell owns the dialog box, its
  * safe-area-aware phone anchoring (top margin past the status bar, height
  * capped short of the home indicator), the scroll lock and the × close; this
  * file only lays out what goes inside the card. No sticky footer: actions end

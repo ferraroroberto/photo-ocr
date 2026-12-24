@@ -73,7 +73,7 @@ def test_served_images_route_static(path, config):
     [
         "app/webapp/static/main.js",
         "app/webapp/static/index.html",
-        "app/webapp/static/_vendored/nav/nav-tabs.css",
+        "app/webapp/static/_vendored/shell/nav/nav-tabs.css",
         "app/webapp/routers/sessions.py",
         "app/webapp/server.py",
         "src/ocr_client.py",

@@ -148,7 +148,7 @@ export function writeToken(t) {
 // ----------------------------------------------------------- toasts
 // The one fleet toast (neutral frosted; only an error tints). Re-exported so
 // every module keeps importing `toast` from here.
-export { showToast as toast } from './_vendored/toast/toast.js';
+export { showToast as toast } from './_vendored/surfaces/toast/toast.js';
 
 // ----------------------------------------------------------- model labels
 // Model aliases are config ids (`gemini_flash`); people read "Gemini Flash".

@@ -9,8 +9,8 @@ import { state, els, toast, HISTORY_PAGE_SIZE, modelLabel, copyText } from '../s
 import { jsonApi } from '../api.js';
 import { adoptTake, followJob, postJob, retryMissing, runTakeJob } from '../capture/extract.js';
 import { defaultPromptId } from '../settings/settings.js';
-import { icon } from '../_vendored/icons/icons.js';
-import { emptyStateEl } from '../_vendored/empty-state/empty-state.js';
+import { icon } from '../_vendored/shell/icons/icons.js';
+import { emptyStateEl } from '../_vendored/surfaces/empty-state/empty-state.js';
 import { confirmSheet, openSheet } from '../sheet.js';
 
 export async function loadHistory(offset) {

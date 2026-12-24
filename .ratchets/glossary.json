@@ -4,7 +4,7 @@
     {"key": ".fleet.toml", "counts": {"avoided-word": 2}},
     {"key": "CLAUDE.md", "counts": {"avoided-word": 2}},
     {"key": "README.md", "counts": {"avoided-word": 4}},
-    {"key": "app/webapp/static/_vendored/icons/README.md", "counts": {"avoided-word": 1}},
+    {"key": "app/webapp/static/_vendored/shell/icons/README.md", "counts": {"avoided-word": 1}},
     {"key": "docs/architecture.mmd", "counts": {"avoided-word": 1}},
     {"key": "docs/gate.md", "counts": {"avoided-word": 2}},
     {"key": "docs/iphone-debugging.md", "counts": {"avoided-word": 2}},

@@ -184,7 +184,7 @@ html, body {
   touch-action: manipulation;
 }
 
-/* Lucide sprite glyphs (see _vendored/icons/README.md — required contract).
+/* Lucide sprite glyphs (see _vendored/shell/icons/README.md — required contract).
    stroke: currentColor recolors every icon for free in light + dark. */
 .icon {
   display: inline-block;
@@ -562,7 +562,7 @@ html, body {
 }
 
 /* ---------- cards ----------
-   Base .card + header row come from _vendored/card/card.css. App-side
+   Base .card + header row come from _vendored/surfaces/card/card.css. App-side
    extras only: the gap between stacked cards, none above the first, so the
    first card starts where every fleet app's does. */
 .card { margin: 0 0 var(--gap); }
@@ -770,7 +770,7 @@ html, body {
   border-radius: var(--radius-md);
   padding: 0 2px;
 }
-/* A take is an action-row (_vendored/action-row): the row layout, title/meta
+/* A take is an action-row (_vendored/controls/action-row): the row layout, title/meta
    type and 44px kebab all come from the component; the chips are the one
    status .chip. */
 
@@ -849,5 +849,5 @@ html, body {
 }
 
 /* ---------- toast ---------- */
-/* The toast is the vendored component (_vendored/toast/toast.css): the nav's
+/* The toast is the vendored component (_vendored/surfaces/toast/toast.css): the nav's
    glass, neutral for every message, tinted only for a real error. */

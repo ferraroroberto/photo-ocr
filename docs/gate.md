@@ -120,7 +120,7 @@ shrinks (`--update-baseline`); a background loop that must run while nobody view
 is declared in `[[request_budget.loops]]` with its reason, and a single hit that must stay
 carries `request-budget-exempt: <reason>`. The baseline is empty: blocking work runs on a
 named pool (`app/webapp/pools.py`), `RequestTimingMiddleware` is installed, and the one
-server loop is declared. The vendored `_vendored/poll` helper stays for any new browser poll.
+server loop is declared. The vendored `_vendored/data/poll` helper stays for any new browser poll.
 
 The runtime half of the budget is the e2e test `tests/e2e/shell/test_request_budget.py`. It runs the
 vendored probe `tests/e2e/budget/_request_budget.py` on the main page with a frozen clock

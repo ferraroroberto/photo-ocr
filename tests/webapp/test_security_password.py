@@ -50,17 +50,38 @@ def test_a_password_saved_in_settings_signs_a_device_in(app, caplog) -> None:
         assert signed_in.json() == {"token": token}
 
         # Changing it needs that token, and keeps it.
-        assert client.post(_ROUTE, json={"password": "second-pass-8842"}).status_code == 401
+        assert (
+            client.post(_ROUTE, json={"password": "second-pass-8842"}).status_code
+            == 401
+        )
         headers = {"Authorization": f"Bearer {token}"}
-        changed = client.post(_ROUTE, json={"password": "second-pass-8842"}, headers=headers)
-        assert changed.json() == {"restart_needed": False, "access_token_created": False}
-        assert client.post("/api/login", json={"password": "second-pass-8842"}).status_code == 200
+        changed = client.post(
+            _ROUTE, json={"password": "second-pass-8842"}, headers=headers
+        )
+        assert changed.json() == {
+            "restart_needed": False,
+            "access_token_created": False,
+        }
+        assert (
+            client.post("/api/login", json={"password": "second-pass-8842"}).status_code
+            == 200
+        )
         assert client.get(_ROUTE, headers=headers).json() == {"configured": True}
 
         # The terminal setter writes the same store, so it still works beside the sheet.
         password.set_password("from-the-terminal-99")
-        assert client.post("/api/login", json={"password": "from-the-terminal-99"}).status_code == 200
+        assert (
+            client.post(
+                "/api/login", json={"password": "from-the-terminal-99"}
+            ).status_code
+            == 200
+        )
 
-    for secret in ("first-pass-7731", "second-pass-8842", "from-the-terminal-99", token):
+    for secret in (
+        "first-pass-7731",
+        "second-pass-8842",
+        "from-the-terminal-99",
+        token,
+    ):
         assert secret not in caplog.text
         assert secret not in saved.text + changed.text

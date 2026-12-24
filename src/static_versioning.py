@@ -48,7 +48,7 @@ _HASHED_SUFFIXES = (".js", ".css")
 # ``import ... from './foo.js'`` — captures the quoted relative module
 # path so ``?v=<hash>`` can be stamped onto it. Any existing ``?v=…`` is
 # captured too, so re-stamping an already-stamped body is idempotent.
-# The path may descend into subdirectories (``./_vendored/nav/nav-tabs.js``)
+# The path may descend into subdirectories (``./_vendored/shell/nav/nav-tabs.js``)
 # or climb out of one (``../icons/icons.js`` inside a vendored module).
 _JS_IMPORT_RE = re.compile(
     r"""(from\s*['"])((?:\.\./|\./)[\w\-./]+\.js)(\?v=[^'"]*)?(['"])"""
@@ -90,7 +90,7 @@ def compute_asset_hashes(static_dir: Path) -> Dict[str, str]:
     for path in _iter_hashable_files(static_dir):
         # Keyed by the slash-separated path relative to static/ — a root
         # file's key is its plain filename, a vendored file's key carries
-        # its subdirectory (``_vendored/nav/nav-tabs.css``).
+        # its subdirectory (``_vendored/shell/nav/nav-tabs.css``).
         rel = path.relative_to(static_dir).as_posix()
         try:
             per_file[rel] = _short_hash(path.read_bytes())
