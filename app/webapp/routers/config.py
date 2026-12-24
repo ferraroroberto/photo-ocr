@@ -9,8 +9,10 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException, Request
 
 # Local imports
+from app.webapp.routers._helpers import MAX_JSON_BYTES
 from src import password
 from src.ocr_prompts import OcrPrompt, load_ocr_prompts
+from src.safe_files.safe_body import limited_json
 from src.webapp_config import WebappConfig, update_webapp_config
 
 router = APIRouter()
@@ -55,7 +57,7 @@ async def get_config(request: Request) -> Dict[str, Any]:
 
 @router.post("/api/config")
 async def patch_config(request: Request) -> Dict[str, Any]:
-    body = await request.json()
+    body = await limited_json(request, MAX_JSON_BYTES)
     allowed = {
         "ocr_model_default",
         "ocr_prompt_default",
