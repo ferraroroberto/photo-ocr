@@ -30,7 +30,7 @@ pytestmark = pytest.mark.smoke
 _CAPTURE_TARGETS = (".choose-photos-btn", ".camera-btn")
 _TAKE_TARGETS = ("#takeModel", "#takeStyle", "#extractBtn", "#takeMenuBtn", ".thumb-add-btn")
 # Whatever History shows: its rows (tap + kebab) or the empty state's action.
-_HISTORY_TARGETS = ("#historyList button",)
+_HISTORY_TARGETS = ("#historyList button, #historyEmpty button",)
 # The vendored bottom-tab nav owns its own geometry (project-scaffolding): its
 # desktop-measure tabs are 37px, so the 44px touch floor is held on phone widths.
 _NAV_TABS = ("#tabCapture", "#tabHistory")
@@ -52,7 +52,7 @@ def _open_tab(page: Page, tab: str) -> None:
     if tab != "#tabHistory":
         page.locator(tab).click()
         return
-    old = page.locator("#historyList > li").first.element_handle()
+    old = page.locator("#historyList > li, #historyEmpty > *").first.element_handle()
     page.locator(tab).click()
     page.wait_for_function("el => !el.isConnected", arg=old, timeout=5_000)
 
@@ -113,7 +113,7 @@ def test_primary_controls_fit_every_viewport_and_theme(
     page.wait_for_selector("#extractBtn", state="attached", timeout=5_000)
     # Boot's own History load has rendered (config loaded), so from here every
     # History click triggers exactly one rebuild for _open_tab to wait out.
-    page.wait_for_selector("#historyList .empty-state-action", state="attached", timeout=5_000)
+    page.wait_for_selector("#historyEmpty .empty-state-action", state="attached", timeout=5_000)
     canvas: dict[str, str] = {}
     for leg in MATRIX:
         width, theme = leg

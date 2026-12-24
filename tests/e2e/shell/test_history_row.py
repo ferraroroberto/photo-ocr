@@ -369,7 +369,7 @@ def test_history_rows_take_sheet_and_deletes(authed_page: Page, base_url: str) -
     _search_hit_opens_sheet(page, sheet)
     # No matches offers clearing the search, which restores the list.
     page.locator("#historySearch").fill("zzz")
-    expect(page.locator("#historyList")).to_contain_text("No matches")
+    expect(page.locator("#historyEmpty")).to_contain_text("No matches")
     surface(page, "history.no-matches")
     page.get_by_role("button", name="Clear search").click()
     expect(page.locator("#historySearch")).to_have_value("")
@@ -380,7 +380,7 @@ def test_history_rows_take_sheet_and_deletes(authed_page: Page, base_url: str) -
     # The empty state names its way forward.
     page.locator("#tabHistory").click()
     expect(rows).to_have_count(0)
-    empty = page.locator("#historyList .empty-state")
+    empty = page.locator("#historyEmpty .empty-state")
     expect(empty).to_contain_text("No saved takes")
     expect(empty).to_contain_text("30 days")
     surface(page, "history.empty")

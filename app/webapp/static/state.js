@@ -117,6 +117,7 @@ export const els = {
   buildReadout: document.getElementById('buildReadout'),
   historyHeadline: document.getElementById('historyHeadline'),
   historyList: document.getElementById('historyList'),
+  historyEmpty: document.getElementById('historyEmpty'),
   historySearch: document.getElementById('historySearch'),
   cleanAll: document.getElementById('cleanAll'),
   loadMoreHistory: document.getElementById('loadMoreHistory'),

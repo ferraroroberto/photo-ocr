@@ -3,7 +3,8 @@
 The server half is `src/self_restart.py` (vendored, tested in project-scaffolding and, for its
 wiring, in `tests/webapp/test_restart_api.py`). The two routes are stubbed here so the test
 never pulls, fetches or restarts anything: it covers what only a page can show, the prompt a
-behind checkout raises at boot and the Settings row that keeps its switch on the server.
+behind checkout raises at boot and the Settings row that keeps its switch on the server. The
+newer-build banner is covered here too, with a stubbed build hash.
 """
 
 from __future__ import annotations
@@ -58,4 +59,16 @@ def test_startup_prompt_and_auto_update_row(authed_page: Page, base_url: str) ->
     switch.click()
     expect(switch).to_have_attribute("aria-checked", "true")
     assert posts == [{"enabled": True}], posts
+
+    # A server on a newer build than the page offers a reload, read on return to the page.
+    page.route(
+        "**/api/version",
+        lambda route: route.fulfill(
+            status=200, content_type="application/json", body='{"asset_hash": "newer-build"}'
+        ),
+    )
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    banner = page.locator('[data-surface="app.update-banner"]')
+    expect(banner).to_contain_text("New version available")
+    surface(page, "app.update-banner")
     assert not errors, errors

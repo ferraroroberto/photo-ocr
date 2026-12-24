@@ -274,6 +274,16 @@ surfaces:
       - to: capture.error
         via: the read fails
 
+  - id: capture.take-not-saved
+    area: capture
+    title: Take withheld from History
+    root:
+      none: a state drawn inside the capture.take-photos root
+    reach:
+      - Save to history switched off
+    holds:
+      - the Not saved to History exception and the switch off
+
   - id: capture.error
     area: capture
     title: Read failed line
@@ -320,6 +330,16 @@ surfaces:
         via: New take
       - to: capture.extracting
         via: Retry N unread
+
+  - id: capture.result-partial
+    area: capture
+    title: Partly read result
+    root:
+      none: a state drawn inside the capture.result root
+    reach:
+      - a read that could not read every photo
+    holds:
+      - the N photos unread exception and Retry N unread
 
   - id: capture.add-sheet
     area: capture
@@ -373,6 +393,16 @@ surfaces:
     links:
       - to: capture.take-photos
         via: close
+
+  - id: capture.photo-sheet-warned
+    area: capture
+    title: Photo sheet, warned photo
+    root:
+      none: a state drawn inside the capture.photo-sheet root
+    reach:
+      - a tile carrying a Blurry, Dark or Glare chip
+    holds:
+      - the warning line, with Retake and Keep it
 
   - id: capture.model-picker
     area: capture
@@ -508,6 +538,16 @@ surfaces:
         via: Delete take
       - to: capture.result
         via: Retry N unread
+
+  - id: history.take-sheet-failed
+    area: history
+    title: Take sheet, last read failed
+    root:
+      none: a state drawn inside the history.take-sheet root
+    reach:
+      - the kebab of a take whose redo failed
+    holds:
+      - the last good text and why the last read failed
 
   - id: history.redo-picker
     area: history
@@ -774,6 +814,16 @@ surfaces:
       - the number saves when the field is left, or on Enter
     states:
       - "a value that is not a whole number from 1 to 100 is refused in place, with the error line, and the field returns to the saved value"
+
+  - id: settings.max-photos-error
+    area: settings
+    title: Max photos refused
+    root:
+      none: a state drawn inside the settings.max-photos-sheet root
+    reach:
+      - a value that is not a whole number from 1 to 100
+    holds:
+      - the error line under the field
 
   - id: settings.confirm-delete-all
     area: settings

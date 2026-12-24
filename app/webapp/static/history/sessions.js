@@ -265,6 +265,7 @@ function renderHistory() {
   }
   renderHistoryHeadline();
   els.historyList.innerHTML = '';
+  els.historyEmpty.innerHTML = '';
   if (els.historySearch) {
     els.historySearch.placeholder = state.historyTotal
       ? 'Search ' + state.historyTotal + (state.historyTotal === 1 ? ' saved take…' : ' saved takes…')
@@ -272,7 +273,6 @@ function renderHistory() {
   }
   if (!state.historyItems.length) {
     // Canonical fleet empty-state block, naming the way forward.
-    const li = document.createElement('li');
     const empty = emptyStateEl('history', 'No saved takes', {
       actionLabel: 'Capture a take',
       onAction: function () { document.getElementById('tabCapture').click(); },
@@ -285,8 +285,7 @@ function renderHistory() {
       hint.textContent = 'With Save to history on, takes are kept here for ' + days + ' days.';
       empty.insertBefore(hint, empty.querySelector('.empty-state-action'));
     }
-    li.appendChild(empty);
-    els.historyList.appendChild(li);
+    els.historyEmpty.appendChild(empty);
   }
   let group = null;
   state.historyItems.forEach(function (s) {
@@ -307,8 +306,8 @@ function renderSearchResults() {
   const results = state.searchResults || [];
   renderHistoryHeadline();
   els.historyList.innerHTML = '';
+  els.historyEmpty.innerHTML = '';
   if (!results.length) {
-    const li = document.createElement('li');
     const none = emptyStateEl('history', 'No matches for “' + state.searchQuery + '”', {
       actionLabel: 'Clear search',
       onAction: function () {
@@ -318,8 +317,7 @@ function renderSearchResults() {
       },
     });
     none.dataset.surface = 'history.no-matches';
-    li.appendChild(none);
-    els.historyList.appendChild(li);
+    els.historyEmpty.appendChild(none);
   } else {
     // Ranked by relevance, so no date overlines.
     results.forEach(function (r) {
