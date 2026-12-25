@@ -96,14 +96,14 @@ const usage = initUsageLog({
 // Vendored fleet nav (see _vendored/shell/nav/README.md): discovers the tabs
 // from the markup, persists the active one so the installed PWA reopens where
 // you left it, and owns the iOS pinning behaviour. Settings is no tab (fleet
-// NAV-03): every pane's header gear opens it, and choosing any tab leaves it,
-// so onChange hides the pane.
+// NAV-03): every pane's header gear opens it over the current tab, and a tab
+// switched by code (a shared photo) closes it.
 // Opening History reloads it (there is no Refresh button); before boot has
 // the config the boot sequence loads it instead.
 const navTabs = initNavTabs({
   storageKey: TAB_KEY,
   onChange: function (tab) {
-    els.settingsPane.hidden = true;
+    if (els.settingsPane.open) els.settingsPane.close();
     // Constant ids only (the usage-track ratchet); the app has these two tabs.
     if (tab === 'history') usage.trackView('history');
     else usage.trackView('capture');
@@ -111,23 +111,24 @@ const navTabs = initNavTabs({
   },
 });
 
-// Show the Settings pane over the current tab. The vendored nav only manages
-// its own tabs' panes, so hide them here and leave no tab selected; the nav's
-// next setTab (any tab tap) shows that tab's pane again. The stored tab is
-// untouched, so a reload from Settings reopens the last real tab.
+// The Settings page is a modal <dialog> over the current tab, which keeps its
+// pane and nav selection. The dialog's top layer covers everything outside it,
+// so the page's one toast rides inside while it is open.
+function moveToast(into) {
+  into.appendChild(document.getElementById('toast'));
+}
 function openSettings() {
-  document.querySelectorAll('main.app > section.pane').forEach(function (pane) {
-    pane.hidden = pane !== els.settingsPane;
-  });
-  navTabs.setTab(null);
-  usage.trackView('settings');
+  if (els.settingsPane.open) return;
+  els.settingsPane.showModal();
+  els.settingsPane.scrollTop = 0;
+  moveToast(els.settingsPane);
   refreshDataStructure();
   bindSecurity();
-  const scroller = document.querySelector('.app');
-  if (scroller) scroller.scrollTop = 0;
-  window.scrollTo(0, 0);
 }
 for (const gear of els.settingsGears) gear.addEventListener('click', openSettings);
+els.settingsPane.addEventListener('close', function () { moveToast(document.querySelector('main.app')); });
+els.settingsPane.querySelector('.settings-page-close')
+  .addEventListener('click', function () { els.settingsPane.close(); });
 
 // Settings > Security: the vendored Password row and its sheet. Bound on the
 // first Settings open (each bind builds a sheet), so a launch costs no request.
@@ -195,7 +196,10 @@ async function boot() {
   initRestartSheet({ fetchJson: jsonApi, postJson: postJson });
   initStartupUpdate({ fetchJson: jsonApi, postJson: postJson });
   bindAutoUpdate(document.getElementById('autoUpdateRow'), { fetchJson: jsonApi, postJson: postJson })
-    .then(function (shown) { document.getElementById('updatesGroup').hidden = !shown; });
+    .then(function (shown) {
+      document.getElementById('settingsUpdatesHead').hidden = !shown;
+      document.getElementById('updatesGroup').hidden = !shown;
+    });
 
   try {
     await fetchConfig();

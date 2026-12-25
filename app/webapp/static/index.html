@@ -52,6 +52,7 @@
   <link rel="stylesheet" href="/static/_vendored/shell/page-foot/page-foot.css">
   <link rel="stylesheet" href="/static/_vendored/shell/page-foot/restart-sheet.css">
   <link rel="stylesheet" href="/static/_vendored/controls/switch/switch.css">
+  <link rel="stylesheet" href="/static/_vendored/surfaces/settings-group/settings-group.css">
   <link rel="stylesheet" href="/static/_vendored/shell/auto-update/auto-update.css">
   <link rel="stylesheet" href="/static/_vendored/shell/text-size/text-size.css">
   <title>Photo OCR</title>
@@ -333,106 +334,107 @@
       </section>
     </section>
 
-    <!-- Settings is never a tab (fleet NAV-03): every pane's header gear opens
-         it, so it carries no tabpanel role and no nav button. -->
-    <section id="paneSettings" class="pane" data-surface="settings.pane" aria-label="Settings" hidden>
-      <div class="card home-head">
-        <span class="home-title"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg> Settings</span>
-        <button type="button" class="icon-button home-toggle theme-toggle" data-track="head.theme" title="Toggle theme" aria-label="Toggle dark mode"><svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg></button>
-        <button type="button" class="icon-button home-toggle home-settings" data-track="head.settings" title="Settings" aria-label="Settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg></button>
-      </div>
-      <!-- Inset groups under overline headers (design.md settings group):
-           each row saves to the server as it changes, with a toast. A row
-           opens its sheet; Text size, changed often, stays inline. -->
-      <h2 class="settings-overline">Display</h2>
-      <section class="card settings-group" data-surface="settings.display">
-        <div class="settings-row">
-          <svg class="icon" aria-hidden="true"><use href="#i-type"></use></svg>
-          <span class="settings-label" id="textSizeLabel">Text size</span>
-          <div class="segmented settings-segmented" id="textSizeControl" role="group" aria-label="Text size">
-            <button type="button" class="segmented-item" data-textsize="small" data-track="settings.text-small" aria-pressed="false">Small</button>
-            <button type="button" class="segmented-item" data-textsize="default" data-track="settings.text-default" aria-pressed="false">Default</button>
-            <button type="button" class="segmented-item" data-textsize="large" data-track="settings.text-large" aria-pressed="false">Large</button>
+    <!-- Settings (vendored settings-group): the full page every pane's header
+         gear opens over the current tab; its close button or Escape returns to
+         it. Never a tab (fleet NAV-03). Each row saves to the server as it
+         changes, with a toast. A row opens its sheet; Text size, changed often,
+         stays inline. -->
+    <dialog id="paneSettings" class="settings-page" data-surface="settings.pane" data-track-view="settings" aria-labelledby="settingsTitle">
+      <header class="settings-page-head">
+        <h2 class="settings-page-title" id="settingsTitle" tabindex="-1" autofocus>Settings</h2>
+        <button type="button" class="icon-button settings-page-close" data-track="settings.close" aria-label="Close settings"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+      </header>
+      <div class="settings-page-body">
+        <h3 class="settings-group-label" id="settingsDisplayHead">Display</h3>
+        <section class="card settings-group" aria-labelledby="settingsDisplayHead" data-surface="settings.display">
+          <div class="settings-row">
+            <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-type"></use></svg>
+            <span class="settings-row-label">Text size</span>
+            <div class="segmented settings-segmented" id="textSizeControl" role="group" aria-label="Text size">
+              <button type="button" class="segmented-item" data-textsize="small" data-track="settings.text-small" aria-pressed="false">Small</button>
+              <button type="button" class="segmented-item" data-textsize="default" data-track="settings.text-default" aria-pressed="false">Default</button>
+              <button type="button" class="segmented-item" data-textsize="large" data-track="settings.text-large" aria-pressed="false">Large</button>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <h2 class="settings-overline">Reading</h2>
-      <section class="card settings-group" data-surface="settings.reading">
-        <button id="setModel" type="button" data-track="settings.model" class="settings-row settings-link" aria-haspopup="dialog">
-          <svg class="icon" aria-hidden="true"><use href="#i-scan-text"></use></svg>
-          <span class="settings-label">Default model</span>
-          <span id="setModelValue" class="settings-value"></span>
-          <svg class="icon settings-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
-        </button>
-        <button id="setStyle" type="button" data-track="settings.style" class="settings-row settings-link" aria-haspopup="dialog">
-          <svg class="icon" aria-hidden="true"><use href="#i-file-text"></use></svg>
-          <span class="settings-label">Style</span>
-          <span id="setStyleValue" class="settings-value"></span>
-          <svg class="icon settings-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
-        </button>
-        <button id="setPrompt" type="button" data-track="settings.prompt" class="settings-row settings-link" aria-haspopup="dialog">
-          <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
-          <span class="settings-label">Prompt</span>
-          <span class="settings-value">View</span>
-          <svg class="icon settings-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
-        </button>
-      </section>
-
-      <!-- The app's own SQLite files, one row each. The vendored
-           data-structure builds the rows and their sheet. -->
-      <h2 class="settings-overline" id="dataStructureTitle">Data structure</h2>
-      <section class="card settings-group" id="dataStructure" aria-labelledby="dataStructureTitle" data-surface="settings.data-structure"></section>
-
-      <!-- The vendored auto-update row: the group stays hidden until the server
-           answers its setting (main.js reveals it). The hint is shortened so it fits an iPhone-width row. -->
-      <div id="updatesGroup" hidden>
-      <h2 class="settings-overline">Updates</h2>
-      <section class="card settings-group" data-surface="settings.updates">
-        <label class="settings-row auto-update-row" id="autoUpdateRow" hidden>
-          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-refresh-cw"></use></svg>
-          <span class="settings-row-text">
-            <span class="settings-row-label">Update automatically</span>
-            <span class="settings-row-hint" aria-live="polite" data-auto-update-hint>Pulls when the app starts</span>
-          </span>
-          <button type="button" class="toggle" role="switch" aria-checked="false" aria-label="Update automatically" data-auto-update-toggle data-track="settings.auto-update">
-            <span class="knob"></span><span class="toggle-label">OFF</span>
+        <h3 class="settings-group-label" id="settingsReadingHead">Reading</h3>
+        <section class="card settings-group" aria-labelledby="settingsReadingHead" data-surface="settings.reading">
+          <button id="setModel" type="button" data-track="settings.model" class="settings-row" aria-haspopup="dialog">
+            <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-scan-text"></use></svg>
+            <span class="settings-row-label">Default model</span>
+            <span id="setModelValue" class="settings-row-value"></span>
+            <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
           </button>
-        </label>
-      </section>
+          <button id="setStyle" type="button" data-track="settings.style" class="settings-row" aria-haspopup="dialog">
+            <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-file-text"></use></svg>
+            <span class="settings-row-label">Style</span>
+            <span id="setStyleValue" class="settings-row-value"></span>
+            <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+          </button>
+          <button id="setPrompt" type="button" data-track="settings.prompt" class="settings-row" aria-haspopup="dialog">
+            <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+            <span class="settings-row-label">Prompt</span>
+            <span class="settings-row-value">View</span>
+            <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+          </button>
+        </section>
+
+        <!-- The app's own SQLite files, one row each. The vendored
+             data-structure builds the rows and their sheet. -->
+        <h3 class="settings-group-label" id="settingsDataStructureHead">Data structure</h3>
+        <section class="card settings-group" id="dataStructure" aria-labelledby="settingsDataStructureHead" data-surface="settings.data-structure">
+        </section>
+
+        <!-- The vendored auto-update row: label and card stay hidden until the
+             server answers its setting (main.js reveals them). The hint is
+             short so it fits an iPhone-width row. -->
+        <h3 class="settings-group-label" id="settingsUpdatesHead" hidden>Updates</h3>
+        <section class="card settings-group" id="updatesGroup" aria-labelledby="settingsUpdatesHead" data-surface="settings.updates" hidden>
+          <label class="settings-row auto-update-row" id="autoUpdateRow" hidden>
+            <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-refresh-cw"></use></svg>
+            <span class="settings-row-text">
+              <span class="settings-row-label">Update automatically</span>
+              <span class="settings-row-hint" aria-live="polite" data-auto-update-hint>Pulls when the app starts</span>
+            </span>
+            <button type="button" class="toggle" role="switch" aria-checked="false" aria-label="Update automatically" data-auto-update-toggle data-track="settings.auto-update">
+              <span class="knob"></span><span class="toggle-label">OFF</span>
+            </button>
+          </label>
+        </section>
+
+        <!-- The vendored security-settings group: the row's value and the Set
+             password sheet come from security-settings.js. -->
+        <h3 class="settings-group-label" id="settingsGroupSecurity">Security</h3>
+        <section class="card settings-group" aria-labelledby="settingsGroupSecurity" data-surface="shared.security">
+          <button id="securityPasswordRow" type="button" data-track="security.password" class="settings-row" aria-haspopup="dialog">
+            <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+            <span class="settings-row-label">Password</span>
+            <span class="settings-row-value" data-security-password-state></span>
+            <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+          </button>
+        </section>
+
+        <h3 class="settings-group-label" id="settingsStorageHead">Storage</h3>
+        <section class="card settings-group" aria-labelledby="settingsStorageHead" data-surface="settings.storage">
+          <button id="setRetention" type="button" data-track="settings.retention" class="settings-row" aria-haspopup="dialog">
+            <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-history"></use></svg>
+            <span class="settings-row-label">Keep takes for</span>
+            <span id="setRetentionValue" class="settings-row-value"></span>
+            <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+          </button>
+          <button id="setMaxPhotos" type="button" data-track="settings.max-photos" class="settings-row" aria-haspopup="dialog">
+            <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-image"></use></svg>
+            <span class="settings-row-label">Max photos per take</span>
+            <span id="setMaxPhotosValue" class="settings-row-value"></span>
+            <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+          </button>
+          <div class="settings-action">
+            <button id="cleanAll" type="button" data-track="settings.clean-all" class="button-tint danger" aria-haspopup="dialog">Delete all saved takes…</button>
+          </div>
+        </section>
       </div>
-
-      <!-- The vendored security-settings group: the row's value and the Set
-           password sheet come from security-settings.js. -->
-      <h2 class="settings-overline" id="settingsGroupSecurity">Security</h2>
-      <section class="card settings-group" aria-labelledby="settingsGroupSecurity" data-surface="shared.security">
-        <button type="button" class="settings-row settings-link" id="securityPasswordRow" aria-haspopup="dialog" data-track="security.password">
-          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-lock"></use></svg>
-          <span class="settings-row-label">Password</span>
-          <span class="settings-row-value" data-security-password-state></span>
-          <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
-        </button>
-      </section>
-
-      <h2 class="settings-overline">Storage</h2>
-      <section class="card settings-group" data-surface="settings.storage">
-        <button id="setRetention" type="button" data-track="settings.retention" class="settings-row settings-link" aria-haspopup="dialog">
-          <svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg>
-          <span class="settings-label">Keep takes for</span>
-          <span id="setRetentionValue" class="settings-value"></span>
-          <svg class="icon settings-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
-        </button>
-        <button id="setMaxPhotos" type="button" data-track="settings.max-photos" class="settings-row settings-link" aria-haspopup="dialog">
-          <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>
-          <span class="settings-label">Max photos per take</span>
-          <span id="setMaxPhotosValue" class="settings-value"></span>
-          <svg class="icon settings-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
-        </button>
-        <div class="settings-action">
-          <button id="cleanAll" type="button" data-track="settings.clean-all" class="button-tint danger" aria-haspopup="dialog">Delete all saved takes…</button>
-        </div>
-      </section>
-    </section>
+    </dialog>
 
     <!-- Build identity (vendored page-foot): which build the PWA is running,
          under every tab. Filled by settings.js loadVersion(). -->

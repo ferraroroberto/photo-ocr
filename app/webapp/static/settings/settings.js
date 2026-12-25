@@ -1,4 +1,4 @@
-/* Photo OCR — the Settings pane: config fetch, the Display / Reading /
+/* Photo OCR — the Settings page: config fetch, the Display / Reading /
  * Storage inset groups whose rows save to the server as they change (the
  * default model and style a new take starts from, the prompt that style
  * sends, retention, max photos), the Data structure group, and the
