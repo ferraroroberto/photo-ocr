@@ -30,7 +30,11 @@ from src.extract_state import ACTIVE_PHASES, ExtractPhase
 from src.image_utils import ImageValidationError, validate_and_persist
 from src.ocr_client import chunk_count
 from src.ocr_prompts import OcrPrompt, get_prompt
+from src.safe_files.safe_body import limited_upload
 from src.webapp_config import WebappConfig
+
+#: The largest single photo a phone sends.
+MAX_PHOTO_BYTES = 64 * 1024 * 1024
 
 logger = logging.getLogger(__name__)
 
@@ -283,7 +287,7 @@ async def _persist_uploads(
     original_photos = list(session.meta.photos)
     added_paths: List[str] = []
     for upload in files:
-        raw = await upload.read()
+        raw = await limited_upload(upload, MAX_PHOTO_BYTES)
         seq = session.next_sequence_index()
         try:
             p = validate_and_persist(
