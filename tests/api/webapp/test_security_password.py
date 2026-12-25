@@ -17,7 +17,7 @@ from fastapi.testclient import TestClient
 from app.webapp.server import create_app
 from src import password
 from src.webapp_config import load_webapp_config
-from tests.webapp._clients import PC_CLIENT
+from tests.unit.webapp._clients import PC_CLIENT
 
 _ROUTE = "/api/security/password"
 

@@ -2,7 +2,7 @@
 vendored Set password sheet inside the app's own styles. The sheet's behaviour
 is proven in project-scaffolding; this proves the app's wiring of the row, the
 post and the restart. ``/api/security/password`` is mocked, so nothing is
-stored; the real route is covered by ``tests/webapp/test_security_password.py``."""
+stored; the real route is covered by ``tests/api/webapp/test_security_password.py``."""
 
 from __future__ import annotations
 

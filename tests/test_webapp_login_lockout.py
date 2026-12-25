@@ -15,7 +15,7 @@ from app.webapp.login_alert import APP_NAME, make_alert_owner
 from app.webapp.server import create_app
 from src.login_lockout import LoginLockout
 from src.webapp_config import WebappConfig
-from tests.webapp._clients import PC_CLIENT
+from tests.unit.webapp._clients import PC_CLIENT
 
 PASSWORD = "correct-horse"
 TOKEN = "bearer-token-value"

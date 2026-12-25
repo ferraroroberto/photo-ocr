@@ -42,7 +42,7 @@ atexit.register(shutil.rmtree, _PASSWORD_DIR, onexc=_force_remove)
 from app.webapp.server import create_app  # noqa: E402
 from src.archive import SessionArchive  # noqa: E402
 from src.js_bundle import JsBundleHost  # noqa: E402
-from tests.webapp._clients import PC_CLIENT  # noqa: E402
+from tests.unit.webapp._clients import PC_CLIENT  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

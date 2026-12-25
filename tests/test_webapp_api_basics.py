@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.webapp.server import create_app
 from src.archive import SessionArchive
-from tests.webapp._clients import PC_CLIENT
+from tests.unit.webapp._clients import PC_CLIENT
 
 
 @pytest.fixture

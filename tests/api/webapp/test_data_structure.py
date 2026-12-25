@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 
 from app.webapp.server import create_app
 from src.archive import ARCHIVE_DIR_ENV
-from tests.webapp._clients import PC_CLIENT
+from tests.unit.webapp._clients import PC_CLIENT
 
 _ROW_VALUE = "a-value-from-a-row"
 

@@ -19,11 +19,11 @@ from fastapi.testclient import TestClient
 from app.webapp.middleware import require_authenticated
 from app.webapp.server import create_app
 from src.self_restart import TRAY_RESTART, RestartTarget, restart_router
-from tests.webapp._clients import PC_CLIENT
+from tests.unit.webapp._clients import PC_CLIENT
 
 TOKEN = "t" * 32
 ORIGIN = {"Origin": "http://testserver"}
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def _gated_app() -> FastAPI:

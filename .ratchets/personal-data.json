@@ -41,7 +41,7 @@
     {"key": "tests/unit/gate/test_readme_layout_sync.py", "counts": {"term-app": 1}},
     {"key": "tests/test_static_app_js.py", "counts": {"term-app": 3}},
     {"key": "tests/test_webapp_api_basics.py", "counts": {"term-app": 1}},
-    {"key": "tests/webapp/test_launcher_layout.py", "counts": {"user-path": 3}},
+    {"key": "tests/unit/webapp/test_launcher_layout.py", "counts": {"user-path": 3}},
     {"key": "tray.bat", "counts": {"handle-default": 1}}
   ]
 }
