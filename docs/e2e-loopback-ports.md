@@ -7,7 +7,7 @@ Every TCP connection a browser closes leaves its (ephemeral port, server port) p
 - **One browser context per engine.** The `authed_page` fixture opens its pages in the session-scoped `_shared_context` (`tests/e2e/conftest.py`) instead of a fresh context per test. A fresh context starts with an empty HTTP cache and closes its connections to the app on teardown. Isolation is kept by `_reset_context`, which clears the page's storage and routes and the context's cookies and permissions after every test.
 - **A test that changes context-wide state takes `isolated_page`.** It gets its own fresh context. `page.clock.install()` fakes time for the whole context and cannot be undone, so the extract-progress test uses it rather than leave a fake clock on the shared context.
 - **Keep-alive HTTP for the harness's own calls.** The `/healthz` readiness poll (`scripts/disposable_webapp.py`) and the tests' direct API calls (`tests/e2e/_http.py`) go through a `requests.Session`, which reuses one connection.
-- **A named failure.** A failure whose text carries `ERR_ADDRESS_IN_USE` leads with `PORT POOL EXHAUSTED`, and the run ends with a section of that name listing the affected tests (`tests/e2e/_port_pool.py`, pinned by `tests/e2e_harness/test_port_pool.py`). The gate output then reads as a host-capacity problem: wait a few minutes and re-run.
+- **A named failure.** A failure whose text carries `ERR_ADDRESS_IN_USE` leads with `PORT POOL EXHAUSTED`, and the run ends with a section of that name listing the affected tests (`tests/e2e/_port_pool.py`, pinned by `tests/unit/e2e_harness/test_port_pool.py`). The gate output then reads as a host-capacity problem: wait a few minutes and re-run.
 
 ## Measuring
 

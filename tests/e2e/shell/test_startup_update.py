@@ -1,7 +1,7 @@
 """Browser check of the startup update prompt and the "Update automatically" row.
 
 The server half is `src/self_restart.py` (vendored, tested in project-scaffolding and, for its
-wiring, in `tests/webapp/test_restart_api.py`). The two routes are stubbed here so the test
+wiring, in `tests/api/webapp/test_restart_api.py`). The two routes are stubbed here so the test
 never pulls, fetches or restarts anything: it covers what only a page can show, the prompt a
 behind checkout raises at boot and the Settings row that keeps its switch on the server. The
 newer-build banner is covered here too, with a stubbed build hash.

@@ -19,7 +19,7 @@ from app.webapp.server import create_app
 from src import password
 from src.archive import SessionArchive
 from src.webapp_config import WebappConfig
-from tests.webapp._clients import PC_CLIENT
+from tests.unit.webapp._clients import PC_CLIENT
 
 
 def _set_token(app, *, token: str = "", password: str = "") -> None:
