@@ -299,6 +299,7 @@ def _delete_flows(page: Page, mock, rows, sheet) -> None:
     confirm.locator("[data-confirm='yes']").click()
     expect(page.locator("#toast")).to_contain_text("History cleared")
     assert mock.deletes == ["s-one", "all"]
+    page.get_by_role("button", name="Close settings").click()
 
 
 def test_history_rows_take_sheet_and_deletes(authed_page: Page, base_url: str) -> None:

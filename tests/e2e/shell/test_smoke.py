@@ -131,23 +131,43 @@ class _ConfigStore:
 
 
 def _open_settings_from_the_gear(page: Page):
-    # The Capture pane is the default tab; Settings starts hidden. The nav
-    # lists only the real destinations, and every pane (Settings included)
-    # opens with the home-head row: theme toggle, then the gear.
-    expect(page.locator("#paneSettings")).to_be_hidden()
+    # The Capture pane is the default tab; Settings starts closed. The nav
+    # lists only the real destinations, and every pane opens with the
+    # home-head row: theme toggle, then the gear.
+    pane = page.locator("#paneSettings")
+    expect(pane).to_be_hidden()
     expect(page.locator('.tabs .tab[data-tab="settings"]')).to_have_count(0)
     expect(page.locator(".tabs .tab")).to_have_count(2)
-    for pane in ("#paneCapture", "#paneHistory", "#paneSettings"):
-        head = page.locator(f"{pane} > .card.home-head")
+    for tab_pane in ("#paneCapture", "#paneHistory"):
+        head = page.locator(f"{tab_pane} > .card.home-head")
         expect(head.locator(".theme-toggle")).to_have_count(1)
         expect(head.locator(".home-settings")).to_have_count(1)
         # .icon-button's (project-scaffolding#339): a glyph on nothing at rest
         assert is_unpainted(head.locator(".home-toggle"))
     page.locator("#paneCapture .home-settings").click()
-    pane = page.locator("#paneSettings")
     expect(pane).to_be_visible()
-    expect(page.locator("#paneCapture")).to_be_hidden()
+    # The page is a modal dialog over the tab, which stays as it was.
+    assert pane.evaluate("el => el.matches('dialog:modal')")
+    expect(pane.locator(".settings-page-title")).to_have_text("Settings")
     return pane
+
+
+def _close_and_escape_return_to_the_tab(page: Page, pane) -> None:
+    close = pane.get_by_role("button", name="Close settings")
+    close.click()
+    expect(pane).to_be_hidden()
+    expect(page.locator("#paneCapture")).to_be_visible()
+    # The toast rode inside the page while it was open, and is back outside.
+    expect(page.locator("main.app > #toast")).to_have_count(1)
+    page.locator("#tabHistory").click()
+    page.locator("#paneHistory .home-settings").click()
+    expect(pane).to_be_visible()
+    expect(pane.locator(":scope > #toast")).to_have_count(1)
+    page.keyboard.press("Escape")
+    expect(pane).to_be_hidden()
+    expect(page.locator("#paneHistory")).to_be_visible()
+    page.locator("#paneHistory .home-settings").click()
+    expect(pane).to_be_visible()
 
 
 def _pick_default_model_and_style(page: Page, config: _ConfigStore) -> None:
@@ -211,7 +231,7 @@ def _assert_type_scale(page: Page) -> None:
     # body (16px), never the 12px caption; every control inherits the page
     # font (the vendored base layer).
     sizes = page.evaluate(
-        "['#setModelValue', '#setModel .settings-label']"
+        "['#setModelValue', '#setModel .settings-row-label']"
         ".map(q => getComputedStyle(document.querySelector(q)).fontSize)"
     )
     assert sizes == ["14px", "16px"], sizes
@@ -253,7 +273,8 @@ def test_settings_groups_save_as_they_change(
     authed_page: Page, base_url: str
 ) -> None:
     """Settings is never a tab (fleet NAV-03): it opens from the header gear
-    every pane carries beside the theme toggle, and any tab tap leaves it.
+    every pane carries beside the theme toggle, as a full page that its close
+    button and Escape leave.
     Its Display, Reading and Storage rows save to the server as they change,
     with a toast, and revert on a failed save; Data structure opens the
     vendored viewer, whose Copy Mermaid works over plain http; Security opens
@@ -282,8 +303,8 @@ def test_settings_groups_save_as_they_change(
 
     pane = _open_settings_from_the_gear(authed_page)
 
-    # Five groups under overlines (Updates shows once the server answers its setting); no card titles, no Save button.
-    expect(pane.locator(".settings-overline")).to_have_text(["Display", "Reading", "Data structure", "Updates", "Security", "Storage"])
+    # Sentence-case group labels (Updates shows once the server answers its setting); no card titles, no Save button.
+    expect(pane.locator(".settings-group-label")).to_have_text(["Display", "Reading", "Data structure", "Updates", "Security", "Storage"])
     surface(authed_page, "settings.pane")
     expect(pane.locator(".card-title, #saveSettings, #ocrPromptPreview")).to_have_count(0)
     _expect_delete_all_is_the_outlined_danger_button(pane)
@@ -315,11 +336,9 @@ def test_settings_groups_save_as_they_change(
         "aria-label", "Model for this take: Claude Opus"
     )
 
-    # Any tab tap leaves Settings; the gear on another pane reopens it.
-    authed_page.locator("#tabHistory").click()
-    expect(pane).to_be_hidden()
-    authed_page.locator("#paneHistory .home-settings").click()
-    expect(pane).to_be_visible()
+    # The reload closed the page; reopen it, then leave by both ways out.
+    authed_page.locator("#paneCapture .home-settings").click()
+    _close_and_escape_return_to_the_tab(authed_page, pane)
 
     _assert_type_scale(authed_page)
 

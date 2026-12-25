@@ -598,74 +598,17 @@ html, body {
 .ghost-btn:active { background: var(--card-off); }
 
 /* ---------- settings ----------
-   design.md settings group: overline headers over inset groups; each row a
-   lead glyph, a label, the current value in fg-muted and a chevron when it
-   opens a sheet (rows.md tall, the whole row one target). Text size, changed
-   often, stays inline as the vendored segmented control. */
-.settings-overline {
-  margin: var(--space-md) var(--space-xs) var(--space-xs);
-  color: var(--muted);
-  font-size: var(--font-caption);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.card.settings-group {
-  margin-top: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-}
-.settings-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  width: 100%;
-  min-height: var(--row-md);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--font-body);
-  text-align: left;
-}
-.settings-row + .settings-row { border-top: 1px solid var(--line-muted); }
-.settings-row > .icon { width: var(--icon-title); height: var(--icon-title); color: var(--muted); flex: none; }
-/* The `settings-row-*` names are the same parts as the vendored
-   data-structure writes them (its rows, and the chevrons in its sheet). */
-.settings-label,
-.settings-row-label { flex: 1 1 auto; min-width: 0; }
-/* A row with a hint under its label (the vendored auto-update row). */
-.settings-row-text { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; padding: var(--space-xs) 0; }
-.settings-row-text > .settings-row-label { flex: none; }
-.settings-row-hint { color: var(--muted); font-size: var(--font-body-sm); }
-.settings-value,
-.settings-row-value {
-  max-width: 50%;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: var(--font-body-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* A value that asks for action (Security > Password reading Not set). */
-.settings-row-value[data-tone="attention"] { color: var(--attention-text); font-weight: 600; }
-.settings-row .settings-chevron,
-.settings-row .settings-row-chevron,
-.schema-row .settings-row-chevron { width: var(--icon-inline); height: var(--icon-inline); color: var(--muted); flex: none; }
-.settings-link,
-.data-structure-row { cursor: pointer; }
-.settings-link:active,
-.data-structure-row:active { background: var(--neutral-soft); }
-/* A group's labelled action (the vendored outlined danger button): across the
-   card under the rows, off the row rhythm. */
+   The page, its groups and rows are the vendored settings-group's; only what is
+   this app's own lives here. */
+.settings-segmented { min-width: 0; margin-left: auto; }
+/* Delete all, the Storage group's labelled action (design.md: outlined danger in
+   a dialog): across the card, under a hairline on the rows' inset. */
 .settings-action {
+  margin: 0 var(--space-md);
   padding: var(--space-sm) 0;
   border-top: 1px solid var(--line-muted);
 }
 .settings-action > .button-tint { width: 100%; }
-.settings-segmented { flex: 0 1 60%; }
 
 /* Settings sheets: a note or one field, an error line in danger text. The
    body's own class is `.settings-form`: `.settings-sheet` is the fleet's name

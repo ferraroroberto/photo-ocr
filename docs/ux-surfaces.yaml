@@ -57,10 +57,9 @@ surfaces:
       - a Capture tab and a History tab
     does:
       - switches the pane and remembers the tab for the next launch
-      - choosing either tab leaves Settings
       - opening History reloads its list
     states:
-      - no tab is selected while Settings is open
+      - covered while Settings is open, the tab underneath still selected
     phone: a floating pill at the bottom of a touch screen; a narrow window with a mouse puts it across the top
     desktop: a vertical rail on a mouse screen of 1100px or wider
     why: the fleet navigation contract; Settings is never a tab, so the pill holds only the two working views
@@ -76,7 +75,7 @@ surfaces:
     root:
       none: the same header card sits at the top of each pane and carries no id of its own
     reach:
-      - the top of the Capture, History and Settings panes
+      - the top of the Capture and History panes
     holds:
       - the pane's icon and title
       - an exception line, empty when nothing is wrong (Capture and History only)
@@ -585,14 +584,13 @@ surfaces:
     reach:
       - the gear in any pane's header
     holds:
-      - the pane header, with its own sun or moon and gear
+      - a header with the Settings title and a close button
       - the Display, Reading, Data structure, Updates, Security and Storage groups
-      - the build readout
     does:
       - each row saves to the server as it changes and toasts the result
     states:
       - a failed save toasts and puts the row back
-    why: Settings is a pane over the tabs, not a tab, so the nav leaves no tab selected
+    why: Settings is a full page over the tabs, not a tab, so it covers the nav and returns to the tab it opened from
     links:
       - to: settings.display
         via: Display
@@ -607,9 +605,9 @@ surfaces:
       - to: settings.storage
         via: Storage
       - to: capture.pane
-        via: the Capture tab
+        via: close or Escape, from Capture
       - to: history.pane
-        via: the History tab
+        via: close or Escape, from History
 
   - id: settings.display
     area: settings
