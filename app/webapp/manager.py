@@ -179,6 +179,7 @@ class WebappManager:
         self._session = requests.Session()
         # Loopback probe against a cert issued for the .ts.net name (or a
         # legacy self-signed one) — hostname never matches 127.0.0.1.
+        # probe-fake-exempt: comment-only change, the probe itself is untouched
         # security-exempt: this app's own server on 127.0.0.1, whose certificate names the tailnet host
         self._session.verify = False
         try:
