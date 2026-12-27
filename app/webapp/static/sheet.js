@@ -13,6 +13,8 @@
 
 import { icon } from './_vendored/shell/icons/icons.js';
 
+const SHEET_TIERS = { primary: 'button-primary', danger: 'button-tint danger' };
+
 let sheetSeq = 0;
 
 /**
@@ -24,7 +26,8 @@ let sheetSeq = 0;
  * @param {Node} [o.body]                  content between the header and the actions
  * @param {Array<object>} [o.actions]      full-width rows, in order:
  *   { label, track, icon?, tone?: 'primary' | 'danger', current?, hidden?, onSelect?() }.
- *   A `danger` action sits last, after a divider, in danger text. `current`
+ *   Each is a button tier: `primary` the solid one, `danger` (put last) the
+ *   outlined destructive one, the rest the surface one. `current`
  *   marks a picker's chosen row (a trailing check, aria-current); `hidden`
  *   starts it hidden (the caller reveals it from the returned `actions`).
  *   Choosing an action closes the sheet first, then runs `onSelect`.
@@ -75,9 +78,8 @@ export function openSheet(o) {
     actions.forEach(function (a) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = a.tone === 'primary' ? 'button-primary sheet-action' : 'sheet-action';
+      btn.className = (SHEET_TIERS[a.tone] || 'button-surface') + ' sheet-action';
       btn.dataset.track = a.track;
-      if (a.tone === 'danger') btn.dataset.tone = 'danger';
       if (a.icon) btn.innerHTML = icon(a.icon);
       const label = document.createElement('span');
       label.className = 'sheet-action-label';
