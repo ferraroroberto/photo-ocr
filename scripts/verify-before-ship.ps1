@@ -224,6 +224,24 @@ try {
     if ($probeFakeExit -eq 3) { Fail "probe fake ratchet NOT CONFIRMED (git unusable, no merge base, or a file could not be read or parsed)." }
     if ($probeFakeExit -ne 0) { Fail "probe fake ratchet failed (a probe lacks a per-platform fake test, or a bad table or baseline)." }
 
+    # Port host ratchet: fails when a script or code file gains a port or machine-local host
+    # literal outside the config resolvers, beyond .ratchets/port-host.json. Exit 3 (git
+    # unusable, or a file that cannot be read or parsed) is its own failure, never a pass.
+    Write-Host "==> port host ratchet..." -ForegroundColor Cyan
+    & $python -m fleet_ratchets.port_host_ratchet
+    $portHostExit = $LASTEXITCODE
+    if ($portHostExit -eq 3) { Fail "port host ratchet NOT CONFIRMED (git unusable, or a file could not be read or parsed)." }
+    if ($portHostExit -ne 0) { Fail "port host ratchet failed (a port or host literal was added, or a bad table or baseline)." }
+
+    # Clean tree ratchet: boots a disposable webapp (scripts/start_smoke.py) and fails when that
+    # changes `git status` beyond .ratchets/clean-tree.json. Exit 3 (the smoke did not boot, or
+    # the tree could not be read) is its own failure, never a pass.
+    Write-Host "==> clean tree ratchet..." -ForegroundColor Cyan
+    & $python -m fleet_ratchets.clean_tree_ratchet
+    $cleanTreeExit = $LASTEXITCODE
+    if ($cleanTreeExit -eq 3) { Fail "clean tree ratchet NOT CONFIRMED (the start smoke or git status could not be observed)." }
+    if ($cleanTreeExit -ne 0) { Fail "clean tree ratchet failed (the start smoke wrote into the work tree, or a bad table or baseline)." }
+
     Write-Host "==> glossary ratchet (no new use of an avoided word)..." -ForegroundColor Cyan
     & $python -m fleet_ratchets.glossary_ratchet
     if ($LASTEXITCODE -ne 0) { Fail "glossary ratchet failed or was NOT CONFIRMED." }

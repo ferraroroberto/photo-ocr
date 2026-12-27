@@ -135,7 +135,9 @@ flowchart TB
   E2E --> SERVER
 
   VERIFYGATE["scripts/verify-before-ship.ps1\nbyte-compile + pytest + e2e vs. disposable webapp"]
+  STARTSMOKE["scripts/start_smoke.py — disposable offline boot\nrun by the clean-tree ratchet"]
   VERIFYGATE --> UNITTESTS
+  VERIFYGATE -->|"clean-tree ratchet"| STARTSMOKE
   VERIFYGATE --> E2E
 
   CLASSIFY["scripts/classify_e2e.py — changed files → e2e tier\n(skip/static/full); rules declared in .fleet.toml [e2e]\nconsumed by the pre-ship gate and the /e2e flow"]

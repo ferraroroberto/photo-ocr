@@ -49,6 +49,8 @@ def route(paths, config):
         ".ratchets/doc-refs.json",
         ".ratchets/dead-code.json",
         ".ratchets/ux-surface.json",
+        ".ratchets/port-host.json",
+        ".ratchets/clean-tree.json",
         "assets/tray/photo-ocr.ico",
         "assets/stream-deck/photo-ocr-144.png",
     ],
