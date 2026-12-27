@@ -23,6 +23,7 @@ from collections.abc import Iterator
 import pytest
 from playwright.sync_api import Page, Route, expect
 
+from tests.e2e._geometry import assert_min_target
 from tests.e2e._modules import serve_separate_modules
 from tests.e2e._surface import surface
 
@@ -207,7 +208,7 @@ def test_photo_sheet_holds_every_photo_action(authed_page: Page, base_url: str) 
     expect(sheet.locator(".sheet-action").last).to_have_text("Remove photo")
     surface(authed_page, "capture.photo-sheet")
     # The × is the vendored modal close (34px + its ::before band to 44).
-    _assert_hit_targets(authed_page, [f"{_SHEET} button:not(.detail-close)"])
+    assert_min_target(sheet.locator("button:not(.detail-close)"))
 
     # Move right: the photo travels, the sheet stays open on it.
     before = _srcs(authed_page)

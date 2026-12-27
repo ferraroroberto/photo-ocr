@@ -497,26 +497,15 @@ html, body {
   font-size: var(--font-body-sm);
 }
 
-/* A link row inside the take card (the design.md settings-group link row):
-   lead glyph, label, chevron, the whole row one target at rows.md. "N photos"
-   folds the photos under a result; "Show the text" goes back. */
+/* The ghost button that switches the take card between the text and the photos
+   ("N photos", "Show the text"): glyph, label, chevron across the card. */
 .take-link {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  width: 100%;
-  min-height: var(--row-md);
-  padding: 0;
-  border: 0;
-  border-bottom: 1px solid var(--line-muted);
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--font-body);
   text-align: left;
-  cursor: pointer;
 }
-.take-link .icon { width: var(--icon-title); height: var(--icon-title); color: var(--muted); }
+.take-link .icon { width: var(--icon-title); height: var(--icon-title); }
 .take-link-label { flex: 1 1 auto; }
 .take-link .take-link-chevron { width: var(--icon-inline); height: var(--icon-inline); }
 
@@ -581,21 +570,13 @@ html, body {
   white-space: pre-wrap;
   word-wrap: break-word;
 }
-.ghost-btn {
+.load-more-btn {
+  margin-top: var(--space-sm);
   display: inline-flex;
   align-items: center;
   gap: 0.35em;
-  min-height: var(--hit-min);
-  padding: var(--space-sm) var(--gap);
-  font-size: var(--font-label);
-  background: transparent;
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: background 0.15s;
 }
-.ghost-btn:active { background: var(--card-off); }
+.load-more-btn .icon { width: var(--icon-inline); height: var(--icon-inline); }
 
 /* ---------- settings ----------
    The page, its groups and rows are the vendored settings-group's; only what is
