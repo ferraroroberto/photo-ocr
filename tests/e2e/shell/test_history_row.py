@@ -237,7 +237,7 @@ def _open_first_take_sheet(page: Page, first):
     expect(sheet.locator(".take-sheet-meta")).to_contain_text("2.5 s")
     expect(sheet.get_by_role("button", name="Retry 0 unread")).to_be_hidden()
     expect(sheet.locator(".sheet-action").last).to_have_text("Delete take")
-    expect(sheet.locator(".sheet-action").last).to_have_attribute("data-tone", "danger")
+    expect(sheet.locator(".sheet-action").last).to_have_class("button-tint danger sheet-action")
     assert is_unpainted(sheet.locator(".detail-close"))
     return sheet
 
