@@ -503,6 +503,7 @@ html, body {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
+  min-height: var(--hit-min);
   text-align: left;
 }
 .take-link .icon { width: var(--icon-title); height: var(--icon-title); }

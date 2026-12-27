@@ -13,9 +13,9 @@
   color: var(--ink);
 }
 
-/* Action list: full-width vendored button tiers, stacked. The gap keeps the
-   36px surface tier's 44px tap targets apart. This file only lays the label
-   out; button.css owns how each tier looks. */
+/* Action list: full-width vendored button tiers, stacked at one row height and
+   label size (as the confirm row below), so the surface rows match the primary
+   and danger ones. button.css owns each tier's fill, border and colour. */
 .sheet-actions {
   display: flex;
   flex-direction: column;
@@ -27,6 +27,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-sm);
+  min-height: 48px;
+  font-size: var(--font-label);
 }
 .sheet-action .icon { width: var(--icon-title); height: var(--icon-title); }
 .sheet-action .sheet-action-check { color: var(--accent-text); }
