@@ -226,6 +226,7 @@ photo-ocr/
 │   ├── tray_lifecycle.ps1       vendored tray helper; tray.bat uses it when fleet-config's shared copy is absent
 │   ├── static_ratchet_gate.py   gate wrapper: only exit 0 passes, exit 3 = NOT CONFIRMED
 │   ├── docs_ratchet_gate.py     gate wrapper: only exit 0 passes, exit 3 = NOT CONFIRMED
+│   ├── start_smoke.py           disposable offline boot the clean-tree ratchet runs
 │   ├── run-e2e.ps1              e2e leg runner (used by the pre-ship gate)
 │   ├── design_review_synthetic.py  throwaway webapp for /design-review's synthetic and e2e runs
 │   ├── disposable_webapp.py     free-port throwaway webapp shared by the e2e autoboot and the synthetic run
@@ -437,7 +438,7 @@ Without a tray, a bare run already boots its own disposable webapp on a free por
 
 ### Verifying changes before ship
 
-`scripts/verify-before-ship.ps1` is the single pre-ship gate: it byte-compiles `app`/`src`/`tests`, runs thirteen ratchets (static, docs, structure, conventions, comment, instruction, doc refs, dead code, runtime write, usage track, request budget, windows only, personal data) plus the ux surface check and the design lint, runs the non-e2e pytest suite, then runs the Playwright e2e suite (Chromium + WebKit/iPhone, proportionate to the diff) against a disposable webapp it boots itself on a free port. See [docs/gate.md](docs/gate.md) for what each ratchet checks and its config/baseline files.
+`scripts/verify-before-ship.ps1` is the single pre-ship gate: it byte-compiles `app`/`src`/`tests`, runs fifteen ratchets (static, docs, structure, conventions, comment, instruction, doc refs, dead code, runtime write, usage track, request budget, windows only, personal data, port host, clean tree) plus the ux surface check and the design lint, runs the non-e2e pytest suite, then runs the Playwright e2e suite (Chromium + WebKit/iPhone, proportionate to the diff) against a disposable webapp it boots itself on a free port. See [docs/gate.md](docs/gate.md) for what each ratchet checks and its config/baseline files.
 
 ```powershell
 powershell.exe -File scripts/verify-before-ship.ps1

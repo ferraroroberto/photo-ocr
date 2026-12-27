@@ -161,6 +161,21 @@ never a pass. The Mac nightly runs no ratchet stage, so this check happens in th
 only. The baseline only shrinks (`--update-baseline`); a hit that must stay carries
 `<rule>-exempt: <reason>`.
 
+The port host ratchet (`fleet_ratchets.port_host_ratchet`, rules in `.fleet.toml`
+`[port_host_ratchet]`) counts port and machine-local host literals in scripts and code,
+per file and rule, and fails the gate when a count rises above `.ratchets/port-host.json`,
+so no machine has to edit a tracked file to run the app. The resolvers, which own the
+defaults, are not read: `app/webapp/manager.py` (bind and port) and `src/webapp_config.py`
+(hub address). A file it cannot read or parse fails as NOT CONFIRMED, never a pass.
+
+The clean tree ratchet (`fleet_ratchets.clean_tree_ratchet`, rules in `.fleet.toml`
+`[clean_tree_ratchet]`) runs `scripts/start_smoke.py` and fails the gate when the boot
+changes `git status` beyond `.ratchets/clean-tree.json` (empty). The smoke boots a
+disposable webapp on a free port with a scratch data directory, waits for `/healthz` and
+stops it. It stays off the network: git may use no transport, so the start-up update check
+reads `unknown`, and npm only reads its cache. A smoke that does not boot fails as NOT
+CONFIRMED, never a pass.
+
 ## Surfaces and loopback ports
 
 Each surface the suite opens is tagged `surface(page, "<id>")` from the vendored

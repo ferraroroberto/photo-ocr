@@ -97,6 +97,8 @@ structure_ratchet_doc = { src = "docs/ratchets/code/structure-ratchet.md", sha =
 usage_track_ratchet_doc = { src = "docs/ratchets/web/usage-track-ratchet.md", sha = "8720322", dest = "docs/ratchets/web/usage-track-ratchet.md" }
 ux_surface_ratchet_doc = { src = "docs/ratchets/web/ux-surface-ratchet.md", sha = "8720322", dest = "docs/ratchets/web/ux-surface-ratchet.md" }
 windows_only_ratchet_doc = { src = "docs/ratchets/testing/windows-only-ratchet.md", sha = "8720322", dest = "docs/ratchets/testing/windows-only-ratchet.md" }
+port_host_ratchet_doc = { src = "docs/ratchets/machine/port-host-ratchet.md", sha = "de45032", dest = "docs/ratchets/machine/port-host-ratchet.md" }
+clean_tree_ratchet_doc = { src = "docs/ratchets/machine/clean-tree-ratchet.md", sha = "de45032", dest = "docs/ratchets/machine/clean-tree-ratchet.md" }
 
 [static_ratchet]
 enabled  = true
@@ -390,6 +392,18 @@ tier = "none"
 path = ".ratchets/dead-code.json"
 label = "dead-code-ratchet-baseline"
 
+# Likewise data for fleet_ratchets.port_host_ratchet.
+[[e2e.rule]]
+tier = "none"
+path = ".ratchets/port-host.json"
+label = "port-host-ratchet-baseline"
+
+# Likewise data for fleet_ratchets.clean_tree_ratchet.
+[[e2e.rule]]
+tier = "none"
+path = ".ratchets/clean-tree.json"
+label = "clean-tree-ratchet-baseline"
+
 # Desktop tray / Stream Deck icons -- never served to the browser.
 [[e2e.rule]]
 tier = "none"
@@ -510,6 +524,23 @@ baseline = ".ratchets/security.json"
 tools    = ["ruff", "semgrep", "pip-audit", "gitleaks"]
 # Every control in the contract test is exempted with a reason; an unfilled contract fails the gate.
 require_contract = true
+
+# [port_host_ratchet] -- fleet_ratchets.port_host_ratchet fails when a script or code file gains a
+# port or machine-local host literal beyond .ratchets/port-host.json. The resolvers own the
+# defaults: manager.py the webapp bind and port (config/config.json), webapp_config.py the hub
+# address (config/webapp_config.json). Mechanism: docs/ratchets/machine/port-host-ratchet.md.
+[port_host_ratchet]
+enabled   = true
+baseline  = ".ratchets/port-host.json"
+resolvers = ["app/webapp/manager.py", "src/webapp_config.py"]
+
+# [clean_tree_ratchet] -- fleet_ratchets.clean_tree_ratchet fails when the start smoke changes
+# `git status` beyond .ratchets/clean-tree.json. The smoke is a disposable, offline boot on its
+# own port and scratch data dir. Mechanism: docs/ratchets/machine/clean-tree-ratchet.md.
+[clean_tree_ratchet]
+enabled  = true
+baseline = ".ratchets/clean-tree.json"
+smoke    = ["{python}", "scripts/start_smoke.py"]
 
 # fleet-ratchets update bot (project-scaffolding docs/ratchets/general/ratchets-package.md, "Update bot"):
 # a daily local job opens a bump pull request when a newer ratchets-v release is tagged.

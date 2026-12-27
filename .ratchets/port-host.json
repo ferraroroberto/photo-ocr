@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "entries": [
+    {"key": "scripts/gen_tailscale_cert.py", "counts": {"port-literal": 2}},
+    {"key": "scripts/run_named_tunnel.py", "counts": {"port-literal": 1}},
+    {"key": "src/ocr_client.py", "counts": {"port-literal": 1, "hub-literal": 1}}
+  ]
+}
