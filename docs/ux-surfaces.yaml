@@ -51,6 +51,8 @@ surfaces:
     area: chrome
     title: Tab navigation
     root: data-surface
+    walk:
+      state: initial
     reach:
       - always on screen once a pane shows
     holds:
@@ -74,6 +76,8 @@ surfaces:
     title: Pane header
     root:
       none: the same header card sits at the top of each pane and carries no id of its own
+    walk:
+      state: initial
     reach:
       - the top of the Capture and History panes
     holds:
@@ -96,6 +100,8 @@ surfaces:
     area: chrome
     title: Build readout
     root: data-surface
+    walk:
+      state: initial
     reach:
       - the foot of every pane
     holds:
@@ -108,6 +114,8 @@ surfaces:
     area: chrome
     title: Toast
     root: data-surface
+    walk:
+      state: toast-raised
     reach:
       - raised by an action's outcome
     holds:
@@ -124,6 +132,8 @@ surfaces:
     area: chrome
     title: New version banner
     root: data-surface
+    walk:
+      state: new-build
     reach:
       - appears when the server runs a newer build than the page
     holds:
@@ -139,6 +149,8 @@ surfaces:
     area: chrome
     title: Startup update prompt
     root: data-surface
+    walk:
+      state: update-available
     reach:
       - appears once at launch when the checkout is behind its remote, or an automatic pull finished
     holds:
@@ -155,6 +167,8 @@ surfaces:
     area: chrome
     title: Sign-in sheet
     root: data-surface
+    walk:
+      state: signed-out
     reach:
       - any call the server answers with 401
     holds:
@@ -171,6 +185,8 @@ surfaces:
     area: capture
     title: Capture
     root: data-surface
+    walk:
+      state: initial
     reach:
       - the Capture tab
       - the first screen on every launch, unless the last tab was History
@@ -195,6 +211,8 @@ surfaces:
     area: capture
     title: Empty take
     root: data-surface
+    walk:
+      state: initial
     reach:
       - a fresh launch
       - after Start over or New take
@@ -216,6 +234,8 @@ surfaces:
     area: capture
     title: Photos in this take
     root: data-surface
+    walk:
+      state: photos-added
     reach:
       - the first photo added
       - the N photos row on the result
@@ -259,6 +279,8 @@ surfaces:
     area: capture
     title: Reading progress
     root: data-surface
+    walk:
+      state: read-running
     reach:
       - Extract text, Retry missing or Redo from History
     holds:
@@ -278,6 +300,9 @@ surfaces:
     title: Take withheld from History
     root:
       none: a state drawn inside the capture.take-photos root
+    walk:
+      from: capture.take-photos
+      trigger: '#saveToHistoryHost [role="switch"]'
     reach:
       - Save to history switched off
     holds:
@@ -287,6 +312,8 @@ surfaces:
     area: capture
     title: Read failed line
     root: data-surface
+    walk:
+      state: read-failed
     reach:
       - a failed Extract, Redo or Retry
     holds:
@@ -300,6 +327,8 @@ surfaces:
     area: capture
     title: Result
     root: data-surface
+    walk:
+      state: take-read
     reach:
       - a finished read
       - Show the text on the photos view
@@ -335,6 +364,8 @@ surfaces:
     title: Partly read result
     root:
       none: a state drawn inside the capture.result root
+    walk:
+      state: take-partly-read
     reach:
       - a read that could not read every photo
     holds:
@@ -344,6 +375,9 @@ surfaces:
     area: capture
     title: Add photos sheet
     root: data-surface
+    walk:
+      from: capture.take-photos
+      trigger: '.thumb-add-btn'
     reach:
       - the strip's plus tile
     holds:
@@ -359,6 +393,9 @@ surfaces:
     area: capture
     title: This take sheet
     root: data-surface
+    walk:
+      from: capture.take-photos
+      trigger: '#takeMenuBtn'
     reach:
       - the more button beside Extract
     holds:
@@ -371,6 +408,9 @@ surfaces:
     area: capture
     title: Photo sheet
     root: data-surface
+    walk:
+      from: capture.take-photos
+      trigger: '.thumb-select'
     reach:
       - a photo tile
     holds:
@@ -398,6 +438,9 @@ surfaces:
     title: Photo sheet, warned photo
     root:
       none: a state drawn inside the capture.photo-sheet root
+    walk:
+      state: photo-warned
+      trigger: '.thumb.warned .thumb-select'
     reach:
       - a tile carrying a Blurry, Dark or Glare chip
     holds:
@@ -407,6 +450,9 @@ surfaces:
     area: capture
     title: Model for this take
     root: data-surface
+    walk:
+      from: capture.take-photos
+      trigger: '#takeModel'
     reach:
       - the model chip
     holds:
@@ -419,6 +465,9 @@ surfaces:
     area: capture
     title: Style for this take
     root: data-surface
+    walk:
+      from: capture.take-photos
+      trigger: '#takeStyle'
     reach:
       - the style chip
     holds:
@@ -431,6 +480,8 @@ surfaces:
     area: history
     title: History
     root: data-surface
+    walk:
+      trigger: '#tabHistory'
     reach:
       - the History tab
     holds:
@@ -452,6 +503,9 @@ surfaces:
     area: history
     title: Saved takes
     root: data-surface
+    walk:
+      state: saved-takes
+      trigger: '#tabHistory'
     reach:
       - the History tab
     holds:
@@ -479,6 +533,9 @@ surfaces:
     area: history
     title: Nothing saved
     root: data-surface
+    walk:
+      state: initial
+      trigger: '#tabHistory'
     reach:
       - History with no saved takes
     holds:
@@ -495,6 +552,9 @@ surfaces:
     area: history
     title: No matches
     root: data-surface
+    walk:
+      state: search-no-match
+      trigger: '#tabHistory'
     reach:
       - a search that finds nothing
     holds:
@@ -510,6 +570,9 @@ surfaces:
     area: history
     title: Take sheet
     root: data-surface
+    walk:
+      from: history.list
+      trigger: '.action-row-kebab'
     reach:
       - a History row's kebab
     holds:
@@ -543,6 +606,11 @@ surfaces:
     title: Take sheet, last read failed
     root:
       none: a state drawn inside the history.take-sheet root
+    walk:
+      state: redo-failed
+      trigger:
+        - '#tabHistory'
+        - '.action-row-kebab'
     reach:
       - the kebab of a take whose redo failed
     holds:
@@ -552,6 +620,9 @@ surfaces:
     area: history
     title: Redo with
     root: data-surface
+    walk:
+      from: history.take-sheet
+      trigger: '[data-track="history.redo"]'
     reach:
       - Redo with… on the take sheet
     holds:
@@ -566,6 +637,9 @@ surfaces:
     area: history
     title: Delete this take
     root: data-surface
+    walk:
+      from: history.take-sheet
+      trigger: '[data-track="history.delete"]'
     reach:
       - Delete take on the take sheet
     holds:
@@ -581,6 +655,8 @@ surfaces:
     area: settings
     title: Settings
     root: data-surface
+    walk:
+      trigger: '#paneCapture .home-settings'
     reach:
       - the gear in any pane's header
     holds:
@@ -613,6 +689,9 @@ surfaces:
     area: settings
     title: Display group
     root: data-surface
+    walk:
+      state: initial
+      from: settings.pane
     reach:
       - Settings
     holds:
@@ -625,6 +704,9 @@ surfaces:
     area: settings
     title: Reading group
     root: data-surface
+    walk:
+      state: initial
+      from: settings.pane
     reach:
       - Settings
     holds:
@@ -645,6 +727,9 @@ surfaces:
     area: settings
     title: Data structure group
     root: data-surface
+    walk:
+      state: initial
+      from: settings.pane
     reach:
       - Settings
     holds:
@@ -663,6 +748,9 @@ surfaces:
     area: settings
     title: Data structure sheet
     root: data-surface
+    walk:
+      from: settings.data-structure
+      trigger: '#dataStructure .data-structure-row'
     reach:
       - Settings › Data structure › a database
     holds:
@@ -681,6 +769,9 @@ surfaces:
     area: settings
     title: Storage group
     root: data-surface
+    walk:
+      state: initial
+      from: settings.pane
     reach:
       - Settings
     holds:
@@ -702,6 +793,9 @@ surfaces:
     area: settings
     title: Updates group
     root: data-surface
+    walk:
+      state: initial
+      from: settings.pane
     reach:
       - Settings
     holds:
@@ -718,6 +812,9 @@ surfaces:
     area: settings
     title: Security group
     root: data-surface
+    walk:
+      state: initial
+      from: settings.pane
     reach:
       - Settings
     holds:
@@ -734,6 +831,9 @@ surfaces:
     area: settings
     title: Set password
     root: data-surface
+    walk:
+      from: shared.security
+      trigger: '#securityPasswordRow'
     reach:
       - the Password row
     holds:
@@ -753,6 +853,9 @@ surfaces:
     area: settings
     title: Default model
     root: data-surface
+    walk:
+      from: settings.reading
+      trigger: '#setModel'
     reach:
       - the Default model row
     holds:
@@ -766,6 +869,9 @@ surfaces:
     area: settings
     title: Style
     root: data-surface
+    walk:
+      from: settings.reading
+      trigger: '#setStyle'
     reach:
       - the Style row
     holds:
@@ -777,6 +883,9 @@ surfaces:
     area: settings
     title: Prompt
     root: data-surface
+    walk:
+      from: settings.reading
+      trigger: '#setPrompt'
     reach:
       - the Prompt row
     holds:
@@ -788,6 +897,9 @@ surfaces:
     area: settings
     title: Keep takes for
     root: data-surface
+    walk:
+      from: settings.storage
+      trigger: '#setRetention'
     reach:
       - the Keep takes for row
     holds:
@@ -803,6 +915,9 @@ surfaces:
     area: settings
     title: Max photos per take
     root: data-surface
+    walk:
+      from: settings.storage
+      trigger: '#setMaxPhotos'
     reach:
       - the Max photos per take row
     holds:
@@ -818,6 +933,9 @@ surfaces:
     title: Max photos refused
     root:
       none: a state drawn inside the settings.max-photos-sheet root
+    walk:
+      state: max-photos-refused
+      from: settings.max-photos-sheet
     reach:
       - a value that is not a whole number from 1 to 100
     holds:
@@ -827,6 +945,9 @@ surfaces:
     area: settings
     title: Delete all saved takes
     root: data-surface
+    walk:
+      from: settings.storage
+      trigger: '#cleanAll'
     reach:
       - Delete all saved takes… in Settings
     holds:
@@ -843,6 +964,8 @@ surfaces:
     title: Drop photos
     root:
       none: a drop is handled on the whole page and shows no element of its own
+    walk:
+      none: dragging files onto the page is no click, and the drop draws no element
     reach:
       - dragging image files onto the page, on a desktop
     does:
@@ -860,6 +983,8 @@ surfaces:
     title: Shared photos
     root:
       none: photos shared from the Android share sheet arrive on Capture and draw no surface of their own
+    walk:
+      none: shared photos arrive from the Android share sheet and draw no surface of their own
     reach:
       - the installed app chosen in the Android share sheet
     does:
@@ -876,6 +1001,8 @@ surfaces:
     title: Start buttons by keyboard
     root:
       none: a key path on the empty take's two starts
+    walk:
+      none: a key path draws nothing of its own
     reach:
       - Enter or Space on Choose photos or Camera
     does:
@@ -887,6 +1014,8 @@ surfaces:
     title: Tab keys
     root:
       none: a key path on the tab navigation
+    walk:
+      none: a key path draws nothing of its own
     reach:
       - focus on a tab
     does:
@@ -897,6 +1026,8 @@ surfaces:
     title: Dismissing a sheet
     root:
       none: every sheet dismisses the same way, so the paths are listed once here
+    walk:
+      none: dismissing closes a sheet and draws nothing of its own
     reach:
       - Escape, a tap on the backdrop or the ×
     does:
