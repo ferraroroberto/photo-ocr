@@ -83,8 +83,10 @@ def test_the_startup_update_check_runs_when_the_app_starts(monkeypatch) -> None:
     # handler: without the explicit call in the lifespan this reads "not-started" for good.
     monkeypatch.setattr(
         "src.self_restart.inspect_update",
-        lambda checkout, fetch=False: {"state": "behind", "behind": 2, "ahead": 0},
+        lambda checkout, fetch=False: {"state": "behind", "branch": "main", "behind": 2, "ahead": 0},
     )
+    # A linked worktree skips the package listing of a `behind` answer; pinned so every checkout runs it.
+    monkeypatch.setattr("src.self_restart.owns_environment", lambda checkout: True)
     app = create_app()
     app.state.webapp_config = dataclasses.replace(
         app.state.webapp_config, auth_token=""
