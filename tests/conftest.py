@@ -25,7 +25,7 @@ if str(PROJECT_ROOT) not in sys.path:
 # must never see the live config/app_password.json: point it at a file that
 # does not exist. Assigned, not defaulted, so no outer value reaches the live
 # file; servers the suite spawns inherit it.
-_PASSWORD_DIR = Path(tempfile.mkdtemp(prefix="photo-ocr-password-"))
+_PASSWORD_DIR = Path(tempfile.mkdtemp(prefix="ocr-password-"))
 os.environ["APP_PASSWORD_FILE"] = str(_PASSWORD_DIR / "app_password.json")
 
 
@@ -66,7 +66,7 @@ def _isolated_webapp_config(tmp_path_factory, monkeypatch) -> None:
 def _isolated_runtime_data(tmp_path_factory, monkeypatch) -> None:
     """Point the app's runtime-data directory at a throwaway one.
 
-    ``create_app()`` mounts the usage log over ``runtime_db_path("photo-ocr",
+    ``create_app()`` mounts the usage log over ``runtime_db_path(<app slug>,
     ...)``; without this an API test that posts an event would write to the
     developer's real usage database.
     """

@@ -181,7 +181,7 @@ CONFIRMED, never a pass.
 Each surface the suite opens is tagged `surface(page, "<id>")` from the vendored
 `tests/e2e/_surface.py` (inert on every normal run), with its id from the map at
 [docs/ux-surfaces.yaml](ux-surfaces.yaml) or a state name for a variant.
-`/design-review photo-ocr --e2e` arms it against the throwaway webapp
+`/design-review <this app> --e2e` arms it against the throwaway webapp
 `scripts/design_review_synthetic.py` boots, never the live tray.
 
 The UX surface map ([docs/ux-surfaces.yaml](ux-surfaces.yaml)) lists every surface under

@@ -66,6 +66,7 @@ CLIP_TIMEOUT_S = 10
 def _build_icon():
     """Lazy import pystray + Pillow so plain CLI use doesn't drag them in."""
     from PIL import Image
+    # term-app-exempt: this app's fixed identifier
     tray_ico = PROJECT_ROOT / "assets" / "tray" / "photo-ocr.ico"
     if tray_ico.exists():
         return Image.open(tray_ico)
@@ -477,9 +478,9 @@ def run_tray(app_config: AppConfig) -> int:
     # pre-check can let two near-simultaneous launches through, so the guarantee
     # must live in the process. Held for the tray's lifetime; the OS frees the
     # named mutex on exit. `instance` is intentionally kept referenced (quit).
-    instance = SingleInstance(r"Global\photo-ocr-tray")
+    instance = SingleInstance(r"Global\photo-ocr-tray")  # term-app-exempt: this app's fixed identifier
     if not instance.acquired:
-        logger.info("ℹ️  Another photo-ocr tray is already running; exiting.")
+        logger.info("ℹ️  Another tray of this app is already running; exiting.")
         return 0
 
     mgr_cfg = load_config(app_config.webapp)
@@ -522,7 +523,7 @@ def run_tray(app_config: AppConfig) -> int:
     )
 
     icon = pystray.Icon(
-        "photo-ocr",
+        "photo-ocr",  # term-app-exempt: this app's fixed identifier
         icon=_build_icon(),
         title="Photo OCR",
         menu=menu,

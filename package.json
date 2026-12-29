@@ -1,5 +1,5 @@
 {
-  "name": "photo-ocr-static",
+  "name": "ocr-static",
   "private": true,
   "description": "JS tests for app/webapp/static/. Python is the primary language of this repo; this package only carries the Vitest harness for the small chunks of frontend logic.",
   "scripts": {

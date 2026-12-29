@@ -293,6 +293,7 @@ class SessionArchive:
         """
         if self.root != DEFAULT_ARCHIVE_DIR:
             return self.root / INDEX_FILENAME
+        # term-app-exempt: this app's fixed identifier
         return runtime_db_path("photo-ocr", INDEX_FILENAME, env_var="PHOTO_OCR_INDEX_PATH")
 
     def index_session(self, session: Session) -> None:

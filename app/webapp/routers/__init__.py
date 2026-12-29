@@ -1,1 +1,1 @@
-"""APIRouter modules for the photo-ocr webapp, split by concern."""
+"""APIRouter modules for this webapp, split by concern."""

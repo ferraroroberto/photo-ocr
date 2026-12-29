@@ -2,7 +2,7 @@
 
 A guide for **downstream apps** that want clean, deduplicated text out of one or more photos/screenshots without re-implementing the `capture → validate → chunk → vision-hub → overlap-merge` plumbing. Call this app's API instead.
 
-This is a **supported, consumable integration surface**. photo-ocr is the canonical local **image→text** service in the fleet — the pixel counterpart to [`voice-transcriber`](https://github.com/ferraroroberto/voice-transcriber) (the canonical local **audio→text** service) and [`local-llm-hub`](https://github.com/ferraroroberto/local-llm-hub) (the canonical LLM plane). Downstream apps proxy to it over loopback rather than duplicating the OCR stack.
+This is a **supported, consumable integration surface**. This app is the canonical local **image→text** service in the fleet — the pixel counterpart to [`voice-transcriber`](https://github.com/ferraroroberto/voice-transcriber) (the canonical local **audio→text** service) and [`local-llm-hub`](https://github.com/ferraroroberto/local-llm-hub) (the canonical LLM plane). Downstream apps proxy to it over loopback rather than duplicating the OCR stack.
 
 First consumer: **app-launcher**'s Coding-terminal "paste screenshot" button, which proxies a screenshot here and drops the extracted text into the compose bar — exactly how its 🎤 dictation button consumes the voice-transcriber.
 
@@ -74,7 +74,7 @@ Content-Type: multipart/form-data
 
 Query params, all optional:
 
-- `model` — a vision alias on the hub (`claude_opus` default, `claude_sonnet`, `claude_haiku`, `gemini_flash`, `gemini_pro`, `gemini_lite`). Unknown model → `400`. Leave it unset to follow photo-ocr's configured default; the hub runs `gemini_*` calls one at a time, so they are much slower on multi-photo takes.
+- `model` — a vision alias on the hub (`claude_opus` default, `claude_sonnet`, `claude_haiku`, `gemini_flash`, `gemini_pro`, `gemini_lite`). Unknown model → `400`. Leave it unset to follow photo-ocr's configured default; the hub runs `gemini_*` calls one at a time, so they are much slower on multi-photo takes. <!-- term-app-exempt: this app's fixed identifier -->
 - `prompt_id` — one of the entries in `config/ocr_prompts.json` (`verbatim-merge` default, `structured-markdown`, `plain-stripped`, `code-fenced`).
 - `incognito` — `true` keeps the take out of History; pair with `DELETE /api/sessions/{id}` if you also want it off disk. Default `false` (the take stays in History, recoverable, like a PWA session).
 - `source` — a short label identifying who triggered this take, recorded in History so the entry is attributable. Defaults to `"api"`; a consumer should pass its own name (e.g. `app-launcher`). Surfaces in `GET /api/sessions`, the History UI badge, and full-text search (`GET /api/search?q=app-launcher`). See [History as a single source of truth](#history-as-a-single-source-of-truth).
@@ -154,13 +154,13 @@ Add `?wait=true` to run it to completion and get the single-shot shape (`session
 { "git_sha": "6768630", "built_at": "2026-06-11T...", "asset_hash": "ab12cd34" }
 ```
 
-Exempt from auth. Use `git_sha` to pin the build you integration-tested against. `GET /healthz` → `{ "ok": true, "service": "photo-ocr-webapp" }` for a plain liveness probe.
+Exempt from auth. Use `git_sha` to pin the build you integration-tested against. `GET /healthz` → `{ "ok": true, "service": "photo-ocr-webapp" }` for a plain liveness probe. <!-- term-app-exempt: this app's fixed identifier -->
 
 ---
 
 ## History as a single source of truth
 
-photo-ocr is the fleet's canonical OCR service, so every extraction — including ones triggered by *other apps* through this API — lands in History and stays recoverable on disk (`archive/YYYY/MM/DD/…`), exactly like a take made in the PWA. That makes History a cross-fleet audit trail: you never lose the context of an extraction just because it was kicked off from app-launcher's "paste screenshot" button rather than a manual capture.
+This app is the fleet's canonical OCR service, so every extraction — including ones triggered by *other apps* through this API — lands in History and stays recoverable on disk (`archive/YYYY/MM/DD/…`), exactly like a take made in the PWA. That makes History a cross-fleet audit trail: you never lose the context of an extraction just because it was kicked off from app-launcher's "paste screenshot" button rather than a manual capture.
 
 Two things make that trail usable:
 
@@ -197,7 +197,7 @@ with open("screenshot.png", "rb") as fh:
         f"{BASE}/api/extract",
         params={"source": "my-app"},
         files={"files": ("screenshot.png", fh.read(), "image/png")},
-        timeout=960.0,          # above photo-ocr's extract_run_budget_s
+        timeout=960.0,          # above the app's extract_run_budget_s
         verify=False,           # cert is for the .ts.net name, not loopback
     )
 resp.raise_for_status()

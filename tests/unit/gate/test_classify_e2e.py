@@ -51,8 +51,8 @@ def route(paths, config):
         ".ratchets/ux-surface.json",
         ".ratchets/port-host.json",
         ".ratchets/clean-tree.json",
-        "assets/tray/photo-ocr.ico",
-        "assets/stream-deck/photo-ocr-144.png",
+        "assets/tray/photo-ocr.ico",  # term-app-exempt: this app's fixed identifier
+        "assets/stream-deck/photo-ocr-144.png",  # term-app-exempt: this app's fixed identifier
     ],
 )
 def test_inert_paths_route_skip(path, config):

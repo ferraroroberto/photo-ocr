@@ -39,9 +39,9 @@ def test_clipboard_uses_text_plain_mime(js_source: str) -> None:
 def test_token_keys_are_namespaced(js_source: str) -> None:
     # Avoid colliding with voice-transcriber's localStorage on phones that
     # serve both apps from the same origin.
-    assert "photo-ocr.token" in js_source
-    assert "photo-ocr.promptId" in js_source
-    assert "photo-ocr.model" in js_source
+    assert "photo-ocr.token" in js_source  # term-app-exempt: this app's fixed identifier
+    assert "photo-ocr.promptId" in js_source  # term-app-exempt: this app's fixed identifier
+    assert "photo-ocr.model" in js_source  # term-app-exempt: this app's fixed identifier
 
 
 def test_history_page_size(js_source: str) -> None:

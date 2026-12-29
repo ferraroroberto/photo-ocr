@@ -11,7 +11,7 @@
 # through app/webapp/static/sheet.js; its call site stamps the sheet's id. The vendored
 # data-structure sheet alone builds its own dialog and stamps it.
 
-app: photo-ocr
+app: photo-ocr  # term-app-exempt: this app's fixed identifier
 
 notes: >
   One single-page app served at `/`. Phone first: a floating bottom-tab pill

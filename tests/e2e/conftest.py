@@ -1,4 +1,4 @@
-"""Fixtures for the photo-ocr Playwright smoke suite.
+"""Fixtures for the Playwright smoke suite.
 
 Three run modes:
 
@@ -60,6 +60,7 @@ logger = logging.getLogger(__name__)
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _WEBAPP_CONFIG = _REPO_ROOT / "config" / "webapp_config.json"
 _BASE_URL = "https://127.0.0.1:8444"
+# term-app-exempt: this app's fixed identifier
 _TOKEN_KEY = "photo-ocr.token"  # must match TOKEN_KEY in app/webapp/static/state.js
 
 # Playwright device descriptor for the WebKit projection — iOS Mobile

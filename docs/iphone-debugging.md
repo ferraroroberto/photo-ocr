@@ -23,7 +23,7 @@ logic — exactly what Playwright's bundled WebKit on Windows cannot reproduce:
   status-bar handling, `apple-mobile-web-app-capable` edge cases.
 - **The camera path** — `<input type="file" capture="environment">` opening
   the real iOS camera UI, HEIC capture, EXIF orientation off a real sensor,
-  and the gallery picker. photo-ocr is a camera-first app, so this is the
+  and the gallery picker. This app is a camera-first app, so this is the
   most likely place a real-device-only bug hides.
 - **Real WKWebView limits** — memory pressure when several multi-megapixel
   photos are held in a take, background-tab suspension policies.
@@ -70,7 +70,7 @@ only path to real-iOS-Safari DevTools without a Mac.
 
 ### Debugging the installed PWA, not just Safari
 
-photo-ocr is normally used as a **Home-Screen PWA**, and the PWA container is
+This app is normally used as a **Home-Screen PWA**, and the PWA container is
 a *separate* WebKit process from Safari proper. In the proxy's listing at
 `:9221` it shows up as its own entry, distinct from any open Safari tabs —
 select that entry to debug the installed app. A bug that only reproduces in
@@ -108,7 +108,7 @@ $30–$50/month.
 | **LambdaTest** | Cheapest entry tier; smaller device pool. |
 
 **Do not** wire any of these into the codebase. This is reference material;
-photo-ocr ships no paid-service integration.
+This app ships no paid-service integration.
 
 ## D. Cloud Mac → iOS Simulator (reference only — no setup expected)
 

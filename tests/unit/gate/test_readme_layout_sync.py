@@ -1,6 +1,6 @@
 """The README's "Repo layout" tree must name every tracked top-level module.
 
-Audit findings (ferraroroberto/photo-ocr#267) landed twice because the
+Audit findings (#267) landed twice because the
 hand-maintained ASCII tree silently fell behind real `src/`, `scripts/` and
 vendored-component additions -- nothing forced the two back in sync, and
 the heading-based docs ratchet has no notion of "every file is mentioned".

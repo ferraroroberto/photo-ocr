@@ -16,7 +16,7 @@
 // Keep in step with manifest.webmanifest's share_target and share_inbox.js.
 const SHARE_PATH = '/share-target';
 const SHARE_FIELD = 'photos';
-const SHARE_CACHE = 'photo-ocr-share';
+const SHARE_CACHE = 'photo-ocr-share';  // term-app-exempt: this app's fixed identifier
 const SHARE_ENTRY = '/share-inbox/';
 const SHARE_PARAM = 'share-target';
 

@@ -1,4 +1,4 @@
-# Runtime deps for photo-ocr.
+# Runtime deps for this app.
 #
 #   python -m venv .venv
 #   .venv\Scripts\python.exe -m pip install -r requirements.txt

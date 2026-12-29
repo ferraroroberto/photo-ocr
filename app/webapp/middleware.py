@@ -1,4 +1,4 @@
-"""Bearer-token / loopback auth middleware for the photo-ocr webapp."""
+"""Bearer-token / loopback auth middleware for this webapp."""
 
 from __future__ import annotations
 
@@ -166,6 +166,7 @@ class BearerTokenMiddleware:
         response = JSONResponse(
             status_code=401,
             content={"detail": detail},
+            # term-app-exempt: this app's fixed identifier
             headers={"WWW-Authenticate": 'Bearer realm="photo-ocr"'},
         )
         await response(scope, receive, send)
