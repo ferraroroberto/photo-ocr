@@ -55,7 +55,7 @@ import {
 } from './capture/share_inbox.js';
 
 // --------------------------------------------------------------- theme toggle
-// Same feature as home-automation / app-launcher: the pre-paint script in
+// Same feature as the sister apps: the pre-paint script in
 // index.html applies the stored theme (or the system preference) before first
 // render; this block owns the sun/moon toggle in every pane's header + persistence.
 function applyTheme(dark) {
@@ -78,6 +78,7 @@ for (const toggle of els.themeToggles) toggle.addEventListener('click', toggleTh
 
 // Text size (A11Y-02): the zoom lock's escape. The pre-paint script in index.html
 // stamps html[data-textsize]; this wires the Settings control to it.
+// term-app-exempt: this app's fixed identifier
 bindTextSize(document.getElementById('textSizeControl'), 'photo-ocr');
 
 // ----------------------------------------------------------------- usage log

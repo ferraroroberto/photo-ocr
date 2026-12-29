@@ -1,4 +1,4 @@
-"""Smoke tests for the photo-ocr webapp.
+"""Smoke tests for the webapp.
 
 Tight by design: two tests that catch the bugs we actually hit on the
 SPA — one boot test (JS exceptions on boot, empty select dropdowns,
@@ -292,12 +292,14 @@ def test_settings_groups_save_as_they_change(
     mock_security(authed_page)
     # A device value left by the old Settings must not shadow the server.
     authed_page.add_init_script(
+        # term-app-exempt: this app's fixed identifier
         "localStorage.setItem('photo-ocr.model', 'claude_opus');"
-        "localStorage.setItem('photo-ocr.promptId', 'stale');"
+        "localStorage.setItem('photo-ocr.promptId', 'stale');"  # term-app-exempt: this app's fixed identifier
     )
     _navigate_collecting_errors(authed_page, base_url)
     expect(authed_page.locator("#setModelValue")).to_have_text("Gemini Flash")
     assert authed_page.evaluate(
+        # term-app-exempt: this app's fixed identifier
         "[localStorage.getItem('photo-ocr.model'), localStorage.getItem('photo-ocr.promptId')]"
     ) == [None, None]
 
@@ -331,6 +333,7 @@ def test_settings_groups_save_as_they_change(
     expect(authed_page.locator("#setModelValue")).to_have_text("Claude Opus")
     expect(authed_page.locator("#setRetentionValue")).to_have_text("90 days")
     expect(authed_page.locator("#setMaxPhotosValue")).to_have_text("20")
+    # term-app-exempt: this app's fixed identifier
     assert authed_page.evaluate("localStorage.getItem('photo-ocr.model')") is None
     expect(authed_page.locator("#takeModel")).to_have_attribute(
         "aria-label", "Model for this take: Claude Opus"

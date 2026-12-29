@@ -11,7 +11,7 @@ from src.login_lockout import LockoutAlert, LoginLockout
 from src.notify import Notifier, TelegramConfig, build_notifier
 from src.webapp_config import WebappConfig
 
-APP_NAME = "photo-ocr"
+APP_NAME = "photo-ocr"  # term-app-exempt: this app's fixed identifier
 
 
 def make_alert_owner(

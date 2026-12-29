@@ -163,7 +163,7 @@ def _mount_restart(app: FastAPI) -> None:
     router = restart_router(
         targets=[RestartTarget("app", "Restart app", TRAY_RESTART)],
         startup_target="app",
-        status_dir=runtime_data_dir("photo-ocr") / "restart",
+        status_dir=runtime_data_dir("photo-ocr") / "restart",  # term-app-exempt: this app's fixed identifier
         guard=require_authenticated,
     )
     app.include_router(router)
@@ -278,6 +278,7 @@ def create_app() -> FastAPI:
     # Local-only view/tap log (vendored). The bearer middleware above already
     # gates /api/usage/* (loopback bypass, token otherwise), so no extra
     # dependency is needed; the DB lives in the runtime-data root, not the repo.
+    # term-app-exempt: this app's fixed identifier
     usage_db = runtime_db_path("photo-ocr", "usage.sqlite3", create=True)
     # The bundle's cache lives beside the app's other runtime data, never in a code folder.
     app.state.js_bundle = JsBundleHost(

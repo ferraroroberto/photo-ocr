@@ -47,7 +47,7 @@ class WebappCommand(BaseCommand):
             scheme = "http"
 
         logger.info(
-            f"🚀 photo-ocr webapp on {scheme}://{dial_host(host)}:{port}"
+            f"🚀 webapp on {scheme}://{dial_host(host)}:{port}"
         )
         run(host, port, **kwargs)
         return 0

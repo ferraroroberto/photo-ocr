@@ -66,6 +66,7 @@ def sw_page(
     context.set_default_navigation_timeout(_TIMEOUT_MS)
     if auth_token:
         context.add_init_script(
+            # term-app-exempt: this app's fixed identifier
             f"window.localStorage.setItem('photo-ocr.token', {json.dumps(auth_token)});"
         )
     try:
@@ -125,6 +126,7 @@ def test_shared_photos_start_a_new_take(sw_page: Page, base_url: str) -> None:
     # starts empty instead of replaying the share.
     assert "share-target" not in page.url
     left = page.evaluate(
+        # term-app-exempt: this app's fixed identifier
         "() => caches.open('photo-ocr-share').then(c => c.keys()).then(k => k.length)"
     )
     assert left == 0

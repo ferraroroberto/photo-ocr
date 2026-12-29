@@ -28,9 +28,9 @@ def _tray_match_pattern() -> re.Pattern[str]:
 @pytest.mark.parametrize(
     "command_line",
     [
-        r"C:\repo\.venv\Scripts\pythonw.exe launcher.py tray",
-        r"C:\repo\.venv\Scripts\pythonw.exe scripts\launcher.py tray",
-        r"C:\repo\.venv\Scripts\pythonw.exe scripts/launcher.py tray",
+        r"C:\repo-a\.venv\Scripts\pythonw.exe launcher.py tray",
+        r"C:\repo-a\.venv\Scripts\pythonw.exe scripts\launcher.py tray",
+        r"C:\repo-a\.venv\Scripts\pythonw.exe scripts/launcher.py tray",
     ],
 )
 def test_tray_match_finds_both_launcher_spellings(command_line: str) -> None:

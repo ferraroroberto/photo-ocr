@@ -137,7 +137,7 @@ def disposable_webapp(
     answer ``/healthz`` within ``startup_timeout``. The temp data directory is
     removed on exit; ``log_path`` defaults to a file inside it.
     """
-    data_dir = Path(tempfile.mkdtemp(prefix="photo-ocr-disposable-"))
+    data_dir = Path(tempfile.mkdtemp(prefix="ocr-disposable-"))
     log_path = log_path or data_dir / "webapp.log"
     runtime_files.make_dirs(log_path.parent)
     proc: Optional[subprocess.Popen] = None

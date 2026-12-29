@@ -10,7 +10,7 @@
 'use strict';
 
 // Keep in step with sw.js.
-const SHARE_CACHE = 'photo-ocr-share';
+const SHARE_CACHE = 'photo-ocr-share';  // term-app-exempt: this app's fixed identifier
 const SHARE_ENTRY = '/share-inbox/';
 const SHARE_PARAM = 'share-target';
 

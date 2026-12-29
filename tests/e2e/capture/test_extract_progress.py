@@ -9,7 +9,7 @@ of the local LLM hub while still proving the UI advances through chunk
 progress and renders the final result.
 
 Upload half (runs under both projections, notably the WebKit/iPhone one,
-since the phone camera path is photo-ocr's primary surface): picking an
+since the phone camera path is this app's primary surface): picking an
 image feeds it through ``handleFilePick`` → ``uploadPhoto`` →
 ``POST /api/sessions/{id}/photos``; a thumbnail reaches ``ready`` only
 after that upload succeeds server-side, so a ``ready`` thumbnail is proof

@@ -262,6 +262,7 @@ include  = ["app/", "src/"]
 check  = "row-height-scale"
 detail = "row/action-rail heights outside the 44px, 52px, 60px scale: 48pxx1"
 reason = "toolbar row sized to the 48px buttons at styles.css:542"
+# term-app-exempt: this repo's own issue or storage key
 record = "https://github.com/ferraroroberto/photo-ocr/issues/214"
 
 # /perf-review (fleet-config skills/perf-review): "ready" is the empty take's
@@ -273,10 +274,11 @@ record = "https://github.com/ferraroroberto/photo-ocr/issues/214"
 ready_selector = ".choose-photos-btn"
 
 # /design-review's e2e capture (tests/e2e/_surface.py) flips light/dark in place on an open
+# term-app-exempt: this app's fixed identifier
 # surface; this app stamps html[data-theme] at load from photo-ocr.theme (else the OS
 # scheme), so the hook has to set that key too or its dark shots stay light.
 [design.review]
-theme_storage_key = "photo-ocr.theme"
+theme_storage_key = "photo-ocr.theme"  # term-app-exempt: this repo's own issue or storage key
 
 # `measure --e2e` and `--synthetic` walk this throwaway webapp (empty History, temp
 # data dir), never the live tray on :8444 (scripts/design_review_synthetic.py).

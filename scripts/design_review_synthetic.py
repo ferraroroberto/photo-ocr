@@ -1,6 +1,6 @@
 """Throwaway webapp for the design-review walk's synthetic run.
 
-``/design-review photo-ocr --synthetic`` (and ``measure --e2e``) runs this
+``/design-review <this app> --synthetic`` (and ``measure --e2e``) runs this
 (``[design.review.synthetic]`` in ``.fleet.toml``) with the repo's venv python,
 from the repo root. It boots a disposable webapp (``scripts/disposable_webapp.py``)
 on a free loopback port with a temp runtime-data directory. It prints

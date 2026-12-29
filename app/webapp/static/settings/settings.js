@@ -15,6 +15,7 @@ import { buildReadoutText } from '../_vendored/shell/page-foot/page-foot.js';
 
 // The server holds the defaults. These device-only copies, written before the server held the
 // defaults, would shadow it, so boot clears any that are left.
+// term-app-exempt: this app's fixed identifier
 const LEGACY_DEVICE_KEYS = ['photo-ocr.model', 'photo-ocr.promptId'];
 
 // Retention presets for "Keep takes for"; any other stored value is shown

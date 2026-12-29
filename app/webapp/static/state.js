@@ -41,9 +41,9 @@
 
 'use strict';
 
-export const TOKEN_KEY = 'photo-ocr.token';
-export const THEME_KEY = 'photo-ocr.theme';
-export const TAB_KEY = 'photo-ocr.tab';
+export const TOKEN_KEY = 'photo-ocr.token';  // term-app-exempt: this app's fixed identifier
+export const THEME_KEY = 'photo-ocr.theme';  // term-app-exempt: this app's fixed identifier
+export const TAB_KEY = 'photo-ocr.tab';  // term-app-exempt: this app's fixed identifier
 export const HISTORY_PAGE_SIZE = 10;
 
 export const state = {

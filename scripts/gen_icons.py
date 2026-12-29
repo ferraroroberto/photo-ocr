@@ -1,13 +1,13 @@
 """Generate PWA/tray/Stream-Deck icons from the shared fleet icon-brand generator.
 
 Thin caller onto ``project-scaffolding``'s ``brand_gen.render_set()`` — the
-master art is photo-ocr's vendored Lucide ``camera.svg``, not a bespoke
+master art is this app's vendored Lucide ``camera.svg``, not a bespoke
 Pillow-drawn silhouette (so the icons form a coherent family across the
 fleet).
 
 Writes into ``app/webapp/static/icons/``: ``icon-512.png``, ``icon-512-maskable.png``,
 ``icon-180.png``, ``icon-192.png``, ``favicon.ico``. Into ``assets/tray/``:
-``photo-ocr.ico``. Into ``assets/stream-deck/``: ``photo-ocr-144.png``.
+``<slug>.ico``. Into ``assets/stream-deck/``: ``<slug>-144.png``.
 
 The generated icons are committed, so this is a dev-only regen, not part of
 first-time ``setup.bat``. It needs a sibling ``project-scaffolding`` checkout:
@@ -54,7 +54,7 @@ def main() -> None:
         out_dir=STATIC_DIR / "icons",
         tray_out_dir=PROJECT_ROOT / "assets" / "tray",
         stream_deck_out_dir=PROJECT_ROOT / "assets" / "stream-deck",
-        project_slug="photo-ocr",
+        project_slug="photo-ocr",  # term-app-exempt: this app's fixed identifier
     )
     print(f"wrote icons to {STATIC_DIR / 'icons'}")
 

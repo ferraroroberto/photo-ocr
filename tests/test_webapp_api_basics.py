@@ -34,7 +34,7 @@ def test_healthz_returns_ok(app_factory) -> None:
         assert r.status_code == 200
         body = r.json()
         assert body["ok"] is True
-        assert body["service"] == "photo-ocr-webapp"
+        assert body["service"] == "photo-ocr-webapp"  # term-app-exempt: this app's fixed identifier
 
 
 def test_get_config_returns_prompts_and_models(app_factory) -> None:
