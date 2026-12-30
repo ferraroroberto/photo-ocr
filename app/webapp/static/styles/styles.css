@@ -37,12 +37,12 @@
      under AA). Never canvas-subtle inside a card: true black in dark. */
   --neutral-soft: color-mix(in srgb, var(--muted) 16%, transparent);
   --card-2: var(--neutral-soft); /* a pressed row inside a card (read by the vendored data-structure) */
-  --deficit-soft: color-mix(in srgb, var(--danger) 12%, transparent);
-  --deficit-border-soft: color-mix(in srgb, var(--danger) 30%, transparent);
+  --deficit-soft: color-mix(in srgb, var(--danger) 16%, transparent);
+  --deficit-border-soft: color-mix(in srgb, var(--danger) 28%, transparent);
   --close-bg: transparent;  /* glyph-only controls draw nothing at rest */
   /* theme-invariant: chips drawn on a photo sit on the image, not on a themed surface */
-  --photo-scrim: rgba(0, 0, 0, 0.65);
-  --photo-scrim-fg: #fff;
+  --photo-scrim: rgba(0, 0, 0, 0.65); /* palette-role-exempt: lies on the photo, not on a themed surface */
+  --photo-scrim-fg: #fff; /* palette-role-exempt: lies on the photo, not on a themed surface */
   /* radii (rounded scale) — {sm, md, lg, pill, nav}; other strays fold into md. */
   --radius-sm: 8px;         /* rounded.sm — read by the vendored icon-button */
   --radius-md: 12px;
@@ -127,7 +127,7 @@
   --tabbar-bg: rgba(42, 45, 52, 0.55);
   --tabbar-border: rgba(255, 255, 255, 0.14);
   --tabbar-pill: rgba(255, 255, 255, 0.14);
-  --tabbar-shadow: 0 10px 30px -6px rgba(0, 0, 0, 0.6);
+  --tabbar-shadow: 0 10px 30px -6px rgba(1, 4, 9, 0.6);
 }
 
 /* P3 wide-gamut twins — richer oklch() on wide-gamut displays; sRGB displays
@@ -678,11 +678,9 @@ html, body {
 }
 .overline {
   color: var(--muted);
-  font-size: var(--font-caption);
+  font-size: var(--font-body-sm);
   font-weight: 600;
   line-height: 1.1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .history-group:first-child { padding-top: var(--space-xs); }
 /* The empty state's one helper line (the retention fact). */
@@ -691,7 +689,7 @@ html, body {
   font-size: var(--font-body-sm);
 }
 .history-item .preview mark {
-  background: color-mix(in srgb, var(--attention) 30%, transparent);
+  background: color-mix(in srgb, var(--attention) 16%, transparent);
   color: inherit;
   border-radius: var(--radius-md);
   padding: 0 2px;
