@@ -11,6 +11,8 @@ suite, then runs the Playwright e2e suite (Chromium + WebKit/iPhone) against a
 **disposable webapp it boots itself on a free port** — so a forgotten tray can't let a
 regression slip through as a skipped suite.
 
+A full e2e run is spread over 4 pytest-xdist workers, each booting its own webapp and writing its own `webapp/e2e-autoboot-webapp-<worker>.log`; the static slice runs serially.
+
 The e2e leg is proportionate to the diff: `scripts/classify_e2e.py` classifies the
 branch's changed files against `origin/main` (rules in `.fleet.toml` `[e2e]`). A
 docs-only branch **skips** the leg and the gate prints the tier and reason; a

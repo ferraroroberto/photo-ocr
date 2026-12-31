@@ -139,10 +139,13 @@ def _autoboot_server() -> Iterator[str]:
     up: under the pre-ship gate a missing server must not pass silently.
     """
     logs_dir = _REPO_ROOT / "webapp"  # gitignored runtime dir
+    # Each pytest-xdist worker boots its own webapp, so each writes its own log.
+    worker = os.environ.get("PYTEST_XDIST_WORKER")
+    log_name = f"e2e-autoboot-webapp{f'-{worker}' if worker else ''}.log"
     try:
         with disposable_webapp(
             startup_timeout=_AUTOBOOT_TIMEOUT_S,
-            log_path=logs_dir / "e2e-autoboot-webapp.log",
+            log_path=logs_dir / log_name,
         ) as base:
             _wait_for_js_bundle(base)
             yield base

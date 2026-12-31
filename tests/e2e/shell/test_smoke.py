@@ -269,6 +269,66 @@ def _expect_delete_all_is_the_outlined_danger_button(pane) -> None:
     expect(delete_all).to_have_attribute("aria-haspopup", "dialog")
 
 
+_BEHIND = {
+    "state": "behind", "behind": 2, "ahead": 0, "auto_update": False,
+    "checked_at": "2026-12-02T08:00:00Z", "target": "app",
+}
+
+
+def _stub_restart_routes(page: Page) -> list[dict]:
+    """A checkout behind its remote and an auto-update switch held in memory,
+    so the test never pulls, fetches or restarts anything (the server half is
+    ``tests/api/webapp/test_restart_api.py``). Returns the switch's POSTs."""
+    store = {"enabled": False}
+    posts: list[dict] = []
+
+    def auto_update(route) -> None:
+        if route.request.method == "POST":
+            body = json.loads(route.request.post_data or "{}")
+            posts.append(body)
+            store["enabled"] = body["enabled"]
+        route.fulfill(status=200, content_type="application/json", body=json.dumps(store))
+
+    page.route("**/api/restart/startup-check", lambda route: route.fulfill(json=_BEHIND))
+    page.route("**/api/restart/auto-update", auto_update)
+    return posts
+
+
+def _dismiss_startup_prompt(page: Page) -> None:
+    # Behind at startup: one prompt, offering the pull and restart, never a
+    # restart on its own. Dismissed, so it is out of the way of the rest.
+    prompt = page.locator('[data-surface="app.startup-update"]')
+    expect(prompt).to_be_visible()
+    expect(prompt).to_contain_text("Update available")
+    expect(prompt.get_by_role("button", name="Pull and restart")).to_be_visible()
+    surface(page, "app.startup-update")
+    prompt.get_by_role("button", name="Dismiss").click()
+    expect(prompt).to_be_hidden()
+
+
+def _save_auto_update_on_the_server(page: Page, posts: list[dict]) -> None:
+    # "Update automatically" is off until the server says otherwise, and a tap
+    # saves it there.
+    group = page.locator('[data-surface="settings.updates"]')
+    expect(group).to_be_visible()
+    switch = group.get_by_role("switch", name="Update automatically")
+    expect(switch).to_have_attribute("aria-checked", "false")
+    surface(page, "settings.updates")
+    switch.click()
+    expect(switch).to_have_attribute("aria-checked", "true")
+    assert posts == [{"enabled": True}], posts
+
+
+def _expect_newer_build_banner(page: Page) -> None:
+    # A server on a newer build than the page offers a reload, read on return
+    # to the page.
+    page.route("**/api/version", lambda route: route.fulfill(json={"asset_hash": "newer-build"}))
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    banner = page.locator('[data-surface="app.update-banner"]')
+    expect(banner).to_contain_text("New version available")
+    surface(page, "app.update-banner")
+
+
 def test_settings_groups_save_as_they_change(
     authed_page: Page, base_url: str
 ) -> None:
@@ -281,6 +341,8 @@ def test_settings_groups_save_as_they_change(
     the vendored Set password sheet;
     the prompt opens read-only in a sheet; a retention outside the presets
     is shown as-is; the device keeps no model / style of its own (#197).
+    The same load raises the startup update prompt, saves the "Update
+    automatically" switch and ends on the newer-build banner.
 
     ``/api/config`` is served from an in-memory store here, so the test
     never writes the checkout's real config file."""
@@ -290,13 +352,15 @@ def test_settings_groups_save_as_they_change(
     authed_page.route("**/api/config", config.handle)
     mock_schema(authed_page)
     mock_security(authed_page)
+    update_posts = _stub_restart_routes(authed_page)
     # A device value left by the old Settings must not shadow the server.
     authed_page.add_init_script(
         # term-app-exempt: this app's fixed identifier
         "localStorage.setItem('photo-ocr.model', 'claude_opus');"
         "localStorage.setItem('photo-ocr.promptId', 'stale');"  # term-app-exempt: this app's fixed identifier
     )
-    _navigate_collecting_errors(authed_page, base_url)
+    errors = _navigate_collecting_errors(authed_page, base_url)
+    _dismiss_startup_prompt(authed_page)
     expect(authed_page.locator("#setModelValue")).to_have_text("Gemini Flash")
     assert authed_page.evaluate(
         # term-app-exempt: this app's fixed identifier
@@ -312,6 +376,7 @@ def test_settings_groups_save_as_they_change(
     _expect_delete_all_is_the_outlined_danger_button(pane)
     walk_data_structure(authed_page)
     walk_security(authed_page)
+    _save_auto_update_on_the_server(authed_page, update_posts)
 
     _pick_default_model_and_style(authed_page, config)
 
@@ -346,6 +411,9 @@ def test_settings_groups_save_as_they_change(
     _assert_type_scale(authed_page)
 
     _text_size_large_survives_reload(authed_page)
+
+    _expect_newer_build_banner(authed_page)
+    assert not errors, errors
 
 
 def test_save_to_history_switch_sets_incognito(
