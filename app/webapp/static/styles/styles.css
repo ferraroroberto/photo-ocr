@@ -78,6 +78,8 @@
   --icon-feature: 24px;
   /* row/hit-target heights the vendored nav uses (sm = hit-target.min, lg = rail tab) */
   --row-sm: 44px;
+  /* The pitch of two icon buttons in one row (row-control). */
+  --icon-btn-gap: 16px;
   --row-md: 52px;
   --row-lg: 60px;
   /* elevation — cards lean on surface + hairline border; the floating nav and
