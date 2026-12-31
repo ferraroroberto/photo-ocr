@@ -9,6 +9,7 @@ repos in a temp directory: nothing real is rewritten.
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import tomllib
@@ -16,6 +17,7 @@ from pathlib import Path
 
 import fleet_ratchets
 import pytest
+from fleet_ratchets.ratchet_baseline import TIER_ENV, WEEKLY_TIER
 
 from src.no_window import NO_WINDOW
 
@@ -72,10 +74,12 @@ def test_an_unreadable_tree_exits_three_not_a_pass(name: str, tmp_path: Path) ->
         (tmp_path / rel).write_bytes(data)
     _git(tmp_path, "init", "-q")
     _git(tmp_path, "add", ".")
+    # A weekly check prints WEEKLY and exits 0 on a per-change run, so only the
+    # weekly tier gives a verdict to assert on.
     proc = subprocess.run(
         [sys.executable, str(_RATCHETS / f"{name}_ratchet.py"), "--root", str(tmp_path)],
         capture_output=True, text=True, stdin=subprocess.DEVNULL,
-        creationflags=NO_WINDOW, check=False,
+        creationflags=NO_WINDOW, check=False, env={**os.environ, TIER_ENV: WEEKLY_TIER},
     )
     assert proc.returncode == 3
     assert next(iter(STAGES[name][1])) in proc.stdout + proc.stderr
