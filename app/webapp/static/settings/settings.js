@@ -10,6 +10,7 @@ import { state, els, toast, modelLabel, copyText } from '../state.js';
 import { jsonApi } from '../api.js';
 import { renderTakeOptions, styleLabel } from '../capture/capture.js';
 import { openSheet } from '../sheet.js';
+import { bindNumberRow, showNumberRow } from '../_vendored/controls/row-control/number-row.js';
 import { initDataStructure } from '../_vendored/data/data-structure/data-structure.js';
 import { buildReadoutText } from '../_vendored/shell/page-foot/page-foot.js';
 
@@ -26,8 +27,6 @@ const RETENTION_PRESETS = [
   { days: 90, label: '90 days' },
   { days: 365, label: '1 year' },
 ];
-const MAX_PHOTOS_MIN = 1;
-const MAX_PHOTOS_MAX = 100;
 
 // The default a new take starts from: the server's, else the first available.
 export function defaultModel() {
@@ -50,7 +49,10 @@ export function renderSettings() {
   els.setModelValue.textContent = modelLabel(defaultModel());
   els.setStyleValue.textContent = styleLabel(defaultPromptId());
   els.setRetentionValue.textContent = retentionLabel(cfg.history_retention_days || 30);
-  els.setMaxPhotosValue.textContent = String(cfg.max_photos_per_session || 50);
+  // A field being typed in keeps its text; its own save repaints it.
+  if (document.activeElement !== els.maxPhotosInput) {
+    showNumberRow(els.maxPhotosInput, cfg.max_photos_per_session || 50);
+  }
 }
 
 // Write one setting to the server. On success the row shows the new value and
@@ -191,51 +193,6 @@ function openRetentionSheet() {
   paint();
 }
 
-// "Max photos per take": a number that saves when the field is left (or on
-// Enter), inside the 1-100 range; anything else is refused in place.
-function openMaxPhotosSheet() {
-  const body = document.createElement('div');
-  body.className = 'settings-form';
-  const label = document.createElement('label');
-  label.className = 'settings-sheet-field';
-  const caption = document.createElement('span');
-  caption.textContent = 'Photos per take (' + MAX_PHOTOS_MIN + '–' + MAX_PHOTOS_MAX + ')';
-  const input = document.createElement('input');
-  input.type = 'number';
-  input.inputMode = 'numeric';
-  input.min = String(MAX_PHOTOS_MIN);
-  input.max = String(MAX_PHOTOS_MAX);
-  input.className = 'input-native';
-  input.id = 'maxPhotosInput';
-  input.value = String(state.config.max_photos_per_session || 50);
-  label.append(caption, input);
-  const error = document.createElement('p');
-  error.className = 'settings-sheet-error';
-  error.hidden = true;
-  body.append(label, error);
-
-  input.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Enter') input.blur();
-  });
-  input.addEventListener('change', async function () {
-    const n = Number(input.value);
-    const saved = state.config.max_photos_per_session || 50;
-    if (!Number.isInteger(n) || n < MAX_PHOTOS_MIN || n > MAX_PHOTOS_MAX) {
-      error.textContent = 'Use a whole number from ' + MAX_PHOTOS_MIN + ' to ' + MAX_PHOTOS_MAX + '.';
-      error.hidden = false;
-      input.value = String(saved);
-      return;
-    }
-    error.hidden = true;
-    if (n === saved) return;
-    if (!(await saveSetting({ max_photos_per_session: n }, 'Max photos per take: ' + n))) {
-      input.value = String(saved);
-    }
-  });
-  const sheet = openSheet({ title: 'Max photos per take', track: 'settings.max-photos-sheet', body: body });
-  sheet.dialog.dataset.surface = 'settings.max-photos-sheet';
-}
-
 // Settings > Data structure: the vendored rows and their sheet (GET /api/schema,
 // structure only, never a row). Read when Settings opens, never polled.
 let dataStructure = null;
@@ -257,7 +214,11 @@ export function initSettings() {
   els.setStyle.addEventListener('click', openStyleSheet);
   els.setPrompt.addEventListener('click', openPromptSheet);
   els.setRetention.addEventListener('click', openRetentionSheet);
-  els.setMaxPhotos.addEventListener('click', openMaxPhotosSheet);
+  bindNumberRow(els.maxPhotosInput, async function (n) {
+    if (!(await saveSetting({ max_photos_per_session: n }, 'Max photos per take: ' + n))) {
+      showNumberRow(els.maxPhotosInput, state.config.max_photos_per_session || 50);
+    }
+  });
 }
 
 export async function fetchConfig() {

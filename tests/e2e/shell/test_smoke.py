@@ -63,7 +63,7 @@ def test_boot_renders_spa(authed_page: Page, base_url: str) -> None:
 
     # renderSettings runs after /api/config resolves: the default model and
     # style rows must carry a value, or the config never reached the page.
-    for row in ("#setModelValue", "#setStyleValue", "#setRetentionValue", "#setMaxPhotosValue"):
+    for row in ("#setModelValue", "#setStyleValue", "#setRetentionValue"):
         expect(authed_page.locator(row)).not_to_have_text("")
 
     # The empty take shows only its two starts (Choose photos the primary,
@@ -211,19 +211,21 @@ def _pick_retention_preset(page: Page, posts: list[dict]) -> None:
 
 
 def _set_max_photos(page: Page, posts: list[dict]) -> None:
-    # Max photos: saves when the field is left, inside 1-100 only.
-    page.locator("#setMaxPhotos").click()
+    # Max photos: saves when the field is left, inside 1-100 only. A refused
+    # number stays in the field, unsaved, with the reason under the row.
     field = page.locator("#maxPhotosInput")
+    sent = len(posts)
     field.fill("500")
     field.press("Enter")
-    expect(page.locator(".settings-sheet-error")).to_be_visible()
+    expect(page.locator("#maxPhotosError")).to_be_visible()
     surface(page, "settings.max-photos-error")
-    expect(field).to_have_value("50")
-    field.fill("20")
-    field.press("Enter")
-    expect(page.locator("#setMaxPhotosValue")).to_have_text("20")
+    expect(field).to_have_value("500")
+    assert len(posts) == sent, posts
+    with page.expect_response("**/api/config"):
+        field.fill("20")
+        field.press("Enter")
+    expect(page.locator("#maxPhotosError")).to_be_hidden()
     assert posts[-1] == {"max_photos_per_session": 20}, posts
-    page.keyboard.press("Escape")
 
 
 def _assert_type_scale(page: Page) -> None:
@@ -397,7 +399,7 @@ def test_settings_groups_save_as_they_change(
     authed_page.reload(wait_until="domcontentloaded")
     expect(authed_page.locator("#setModelValue")).to_have_text("Claude Opus")
     expect(authed_page.locator("#setRetentionValue")).to_have_text("90 days")
-    expect(authed_page.locator("#setMaxPhotosValue")).to_have_text("20")
+    expect(authed_page.locator("#maxPhotosInput")).to_have_value("20")
     # term-app-exempt: this app's fixed identifier
     assert authed_page.evaluate("localStorage.getItem('photo-ocr.model')") is None
     expect(authed_page.locator("#takeModel")).to_have_attribute(

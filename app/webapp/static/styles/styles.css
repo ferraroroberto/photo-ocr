@@ -592,10 +592,10 @@ html, body {
 }
 .settings-action > .button-tint { width: 100%; }
 
-/* Settings sheets: a note or one field, an error line in danger text. The
-   body's own class is `.settings-form`: `.settings-sheet` is the fleet's name
-   for a detail dialog (the vendored data-structure sheet carries it), and a
-   `display` rule on a dialog would show it while closed. */
+/* Settings sheets: a control and its note. The body's own class is
+   `.settings-form`: `.settings-sheet` is the fleet's name for a detail dialog
+   (the vendored data-structure sheet carries it), and a `display` rule on a
+   dialog would show it while closed. */
 .settings-form {
   display: grid;
   gap: var(--space-sm);
@@ -603,25 +603,6 @@ html, body {
 .settings-sheet-note {
   margin: 0;
   color: var(--muted);
-  font-size: var(--font-body-sm);
-}
-.settings-sheet-field {
-  display: grid;
-  gap: var(--space-xs);
-  font-size: var(--font-body-sm);
-}
-.settings-sheet-field .input-native {
-  height: var(--hit-min);
-  padding: 0 10px;
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius-md);
-  background: var(--input-bg);
-  color: var(--ink);
-  font-size: var(--font-body);
-}
-.settings-sheet-error {
-  margin: 0;
-  color: var(--danger-text);
   font-size: var(--font-body-sm);
 }
 /* The prompt sheet: the style's prompt, read-only and scrollable. */

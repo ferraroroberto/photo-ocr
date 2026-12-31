@@ -776,16 +776,15 @@ surfaces:
       - Settings
     holds:
       - Keep takes for with its current value
-      - Max photos per take with its current value
+      - Max photos per take, a number typed in the row
       - Delete all saved takes…, in the danger tint
     does:
-      - the first two rows open their sheets
+      - Keep takes for opens its sheet
+      - the Max photos number saves when the field is left, or on Enter
       - Delete all saved takes… asks first
     links:
       - to: settings.retention-sheet
         via: Keep takes for
-      - to: settings.max-photos-sheet
-        via: Max photos per take
       - to: settings.confirm-delete-all
         via: Delete all saved takes…
 
@@ -911,35 +910,18 @@ surfaces:
       - a stored value outside the presets raises no segment and is named in the note until a preset replaces it
     why: presets, not a free number, because retention is a few clear choices
 
-  - id: settings.max-photos-sheet
-    area: settings
-    title: Max photos per take
-    root: data-surface
-    walk:
-      from: settings.storage
-      trigger: '#setMaxPhotos'
-    reach:
-      - the Max photos per take row
-    holds:
-      - a number field for photos per take
-      - an error line
-    does:
-      - the number saves when the field is left, or on Enter
-    states:
-      - "a value that is not a whole number from 1 to 100 is refused in place, with the error line, and the field returns to the saved value"
-
   - id: settings.max-photos-error
     area: settings
     title: Max photos refused
     root:
-      none: a state drawn inside the settings.max-photos-sheet root
+      none: a state of the Max photos per take row, inside the settings.storage root
     walk:
       state: max-photos-refused
-      from: settings.max-photos-sheet
+      from: settings.storage
     reach:
       - a value that is not a whole number from 1 to 100
     holds:
-      - the error line under the field
+      - the refused value, unsaved, with the error line under the row
 
   - id: settings.confirm-delete-all
     area: settings
