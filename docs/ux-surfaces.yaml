@@ -777,7 +777,7 @@ surfaces:
     holds:
       - Keep takes for with its current value
       - Max photos per take, a number typed in the row
-      - Delete all saved takes…, in the danger tint
+      - Delete all saved takes…, alone below the card, in the danger tint
     does:
       - Keep takes for opens its sheet
       - the Max photos number saves when the field is left, or on Enter

@@ -585,13 +585,9 @@ html, body {
    The page, its groups and rows are the vendored settings-group's; only what is
    this app's own lives here. */
 .settings-segmented { min-width: 0; margin-left: auto; }
-/* Delete all, the Storage group's labelled action (design.md: outlined danger in
-   a dialog): across the card, under a hairline on the rows' inset. */
-.settings-action {
-  margin: 0 var(--space-md);
-  padding: var(--space-sm) 0;
-  border-top: 1px solid var(--line-muted);
-}
+/* Delete all, alone below the Storage card (design.md: a destructive action
+   stands by itself), as wide as the cards. */
+.settings-action { margin-top: var(--space-md); }
 .settings-action > .button-tint { width: 100%; }
 
 /* Settings sheets: a control and its note. The body's own class is
