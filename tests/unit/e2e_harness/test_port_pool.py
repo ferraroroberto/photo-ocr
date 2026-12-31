@@ -12,6 +12,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 CHILD_TIMEOUT_S = 120
 _NO_WINDOW = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
@@ -32,13 +34,17 @@ def test_ordinary_failure():
 """
 
 
-def test_port_pool_failure_is_named_and_an_ordinary_one_is_not(tmp_path: Path) -> None:
+# The gate runs the browser suite under pytest-xdist, so both shapes are checked.
+@pytest.mark.parametrize("workers", [[], ["-n", "2"]], ids=["serial", "xdist"])
+def test_port_pool_failure_is_named_and_an_ordinary_one_is_not(
+    tmp_path: Path, workers: list[str]
+) -> None:
     (tmp_path / "conftest.py").write_text(_CONFTEST, encoding="utf-8")
     (tmp_path / "test_child.py").write_text(_TESTS, encoding="utf-8")
     proc = subprocess.run(
         [
             sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
-            "--rootdir", str(tmp_path), str(tmp_path),
+            "--rootdir", str(tmp_path), str(tmp_path), *workers,
         ],
         cwd=REPO_ROOT,
         capture_output=True,
@@ -46,7 +52,7 @@ def test_port_pool_failure_is_named_and_an_ordinary_one_is_not(tmp_path: Path) -
         encoding="utf-8",
         timeout=CHILD_TIMEOUT_S,
         creationflags=_NO_WINDOW,
-        env={**os.environ, "PYTHONPATH": str(REPO_ROOT), "PYTHONUTF8": "1"},
+        env={**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, [str(REPO_ROOT), os.environ.get("PYTHONPATH")])), "PYTHONUTF8": "1"},
     )
     out = proc.stdout
     assert proc.returncode == 1, out

@@ -10,6 +10,8 @@ httpx>=0.27
 # Playwright browser-E2E smoke tests (tests/e2e). After install:
 #   .venv\Scripts\python.exe -m playwright install chromium
 pytest-playwright>=0.5
+# The gate runs the full e2e suite on 4 workers.
+pytest-xdist>=3.9
 
 # Icon generation: scripts/gen_icons.py calls project-scaffolding's shared
 # brand_gen.py, which rasterizes the vendored Lucide master SVG with resvg-py

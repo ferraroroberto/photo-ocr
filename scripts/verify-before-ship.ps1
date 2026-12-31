@@ -351,6 +351,10 @@ try {
         $e2eArgs = @($e2eTarget -split "\s+" | Where-Object { $_ })
         foreach ($b in $e2eBrowsers) { $e2eArgs += @("--browser", $b) }
         $e2eArgs += @("-q", "--junitxml=webapp/e2e-junit.xml")
+        # The full suite runs on 4 pytest-xdist workers, each with its own throwaway
+        # webapp. A red that shows only under workers is shared state, not a flake.
+        # The static slice is too small to repay 4 boots.
+        if ($tier -eq "full") { $e2eArgs += @("-n", "4") }
         $env:PHOTO_OCR_E2E_AUTOBOOT = "1"
         try {
             & $python -m pytest @e2eArgs

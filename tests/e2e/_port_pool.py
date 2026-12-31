@@ -27,8 +27,6 @@ PORT_POOL_HEADLINE = (
     "than debugging the page."
 )
 
-_PORT_POOL_FAILURES: list[str] = []
-
 
 def is_port_pool_failure(text: str) -> bool:
     return PORT_POOL_MARKER in text
@@ -42,15 +40,24 @@ def pytest_runtest_makereport(
     report = yield
     if report.failed and is_port_pool_failure(report.longreprtext):
         report.longrepr = f"{PORT_POOL_HEADLINE}\n\n{report.longreprtext}"
-        _PORT_POOL_FAILURES.append(report.nodeid)
     return report
 
 
 def pytest_terminal_summary(terminalreporter: Any) -> None:
-    """Print the port-pool section naming each affected test."""
-    if not _PORT_POOL_FAILURES:
+    """Print the port-pool section naming each affected test.
+
+    Read from the reports, which pytest-xdist carries back from its workers to
+    the process that prints the summary.
+    """
+    affected = [
+        report.nodeid
+        for outcome in ("failed", "error")
+        for report in terminalreporter.stats.get(outcome, [])
+        if is_port_pool_failure(report.longreprtext)
+    ]
+    if not affected:
         return
     terminalreporter.write_sep("=", "PORT POOL EXHAUSTED", red=True, bold=True)
     terminalreporter.write_line(PORT_POOL_HEADLINE)
-    for nodeid in dict.fromkeys(_PORT_POOL_FAILURES):
+    for nodeid in dict.fromkeys(affected):
         terminalreporter.write_line(f"  {nodeid}")
