@@ -204,6 +204,7 @@ export async function copyExtracted() {
     const original = els.copyExtracted.innerHTML;
     els.copyExtracted.innerHTML = icon('check') + ' Copied';
     setTimeout(function () {
+      // security-exempt: puts back this button's own markup, read from it above; no user or model text reaches it
       els.copyExtracted.innerHTML = original;
     }, 1200);
   } catch (exc) {
