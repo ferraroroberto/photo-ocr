@@ -263,8 +263,8 @@ def _text_size_large_survives_reload(page: Page) -> None:
 
 
 def _expect_delete_all_is_the_outlined_danger_button(pane) -> None:
-    """Delete all is the vendored `.button-tint.danger`, last in Storage, opening a dialog."""
-    delete_all = pane.locator(".settings-group").last.locator(".settings-action").last.locator("button")
+    """Delete all is the vendored `.button-tint.danger`, alone below the last card, opening a dialog."""
+    delete_all = pane.locator(".settings-page-body > :last-child.settings-action > button")
     expect(delete_all).to_have_id("cleanAll")
     expect(delete_all).to_have_class(re.compile(r"\bbutton-tint\b"))
     expect(delete_all).to_have_class(re.compile(r"\bdanger\b"))
