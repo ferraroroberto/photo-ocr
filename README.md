@@ -204,7 +204,7 @@ Where new code goes, and why each top-level folder exists: [`docs/layout.md`](do
 │   │       └── _vendored/       fleet components (nav · home-head · icons · card ·
 │   │                            button · toast · build-watch · empty-state · base · text-size ·
 │   │                            action-row · modal · sign-in · switch · icon-button · select-native ·
-│   │                            segmented · page-foot · auto-update · usage-log · poll ·
+│   │                            segmented · row-control · page-foot · auto-update · usage-log · poll ·
 │   │                            data-structure · settings-group · security-settings),
 │   │                            copied verbatim from project-scaffolding, grouped as controls/, surfaces/, shell/, access/ and data/
 │   └── tray/                    system-tray launcher

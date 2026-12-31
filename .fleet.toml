@@ -43,7 +43,7 @@ home-head = { src = "app/webapp/static/_vendored/shell/home-head", sha = "1d30f1
 base = { src = "app/webapp/static/_vendored/shell/base", sha = "05d7a7869688a3593970031ac3c4de270c1b3740", dest = "app/webapp/static/_vendored/shell/base" }
 text-size = { src = "app/webapp/static/_vendored/shell/text-size", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/text-size" }
 action-row = { src = "app/webapp/static/_vendored/controls/action-row", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/action-row" }
-modal = { src = "app/webapp/static/_vendored/surfaces/modal", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/surfaces/modal" }
+modal = { src = "app/webapp/static/_vendored/surfaces/modal", sha = "732ddf6b7ed6b0ad57d31d777bbb92ef7d6cea81", dest = "app/webapp/static/_vendored/surfaces/modal" }
 sign-in = { src = "app/webapp/static/_vendored/access/sign-in", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/access/sign-in" }
 button = { src = "app/webapp/static/_vendored/controls/button", sha = "64319021892f3adcc425a10b022f4630d1a6bbb6", dest = "app/webapp/static/_vendored/controls/button" }
 select-native = { src = "app/webapp/static/_vendored/controls/select-native", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/select-native" }
@@ -54,12 +54,12 @@ icon-button = { src = "app/webapp/static/_vendored/controls/icon-button", sha = 
 card = { src = "app/webapp/static/_vendored/surfaces/card", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/card" }
 empty-state = { src = "app/webapp/static/_vendored/surfaces/empty-state", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/empty-state" }
 segmented = { src = "app/webapp/static/_vendored/controls/segmented", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/segmented" }
-page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "787b06d2f76f03fad7849815cba83bfaf839a75b", dest = "app/webapp/static/_vendored/shell/page-foot" }
+page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "732ddf6b7ed6b0ad57d31d777bbb92ef7d6cea81", dest = "app/webapp/static/_vendored/shell/page-foot" }
 auto-update = { src = "app/webapp/static/_vendored/shell/auto-update", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/auto-update" }
 usage-log = { src = "app/webapp/static/_vendored/data/usage-log", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/data/usage-log" }
 box_lock_gate = { src = "scripts/box_lock_gate.ps1", sha = "de5b351ecbc58f0908bc1cbdcdf76fd41f36005d", dest = "scripts/box_lock_gate.ps1" }
 paced_browser = { src = "tests/e2e/_paced_browser.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "tests/e2e/_paced_browser.py" }
-security-settings = { src = "app/webapp/static/_vendored/access/security-settings", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/access/security-settings" }
+security-settings = { src = "app/webapp/static/_vendored/access/security-settings", sha = "732ddf6b7ed6b0ad57d31d777bbb92ef7d6cea81", dest = "app/webapp/static/_vendored/access/security-settings" }
 icons = { src = "app/webapp/static/_vendored/shell/icons", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/icons" }
 webapp_serve = { src = "app/webapp/serve.py", sha = "0b042f2c679a234c62b96f005e62dae5d3075a73", dest = "app/webapp/serve.py" }
 single_instance = { src = "app/tray/single_instance.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/tray/single_instance.py" }
@@ -79,7 +79,8 @@ data-structure = { src = "app/webapp/static/_vendored/data/data-structure", sha 
 # design, so they are excluded. Procedure + limits: project-scaffolding
 # docs/ratchets/code/static-ratchet.md.
 fleet_glossary = { src = "docs/fleet-glossary.md", sha = "c1db5cbeafae0131e5fd1b8cc5288eaaf8f7af4a", dest = "docs/fleet-glossary.md" }
-settings-group = { src = "app/webapp/static/_vendored/surfaces/settings-group", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/surfaces/settings-group" }
+row-control = { src = "app/webapp/static/_vendored/controls/row-control", sha = "732ddf6b7ed6b0ad57d31d777bbb92ef7d6cea81", dest = "app/webapp/static/_vendored/controls/row-control" }
+settings-group = { src = "app/webapp/static/_vendored/surfaces/settings-group", sha = "732ddf6b7ed6b0ad57d31d777bbb92ef7d6cea81", dest = "app/webapp/static/_vendored/surfaces/settings-group" }
 tray_lifecycle = { src = "scripts/tray_lifecycle.ps1", sha = "af465ff6e291e033f2f1343fe58c8828e9b17cda", dest = "scripts/tray_lifecycle.ps1" }
 comment_ratchet_doc = { src = "docs/ratchets/code/comment-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/comment-ratchet.md" }
 conventions_ratchet_doc = { src = "docs/ratchets/code/conventions-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/conventions-ratchet.md" }
@@ -264,6 +265,14 @@ detail = "row/action-rail heights outside the 44px, 52px, 60px scale: 48pxx1"
 reason = "toolbar row sized to the 48px buttons at styles.css:542"
 # term-app-exempt: this repo's own issue or storage key
 record = "https://github.com/ferraroroberto/photo-ocr/issues/214"
+
+# The vendored settings-group redefines --muted on a filled row in dark only; the
+# lint reads that row-scoped value as the theme token.
+[[design.accepted]]
+check  = "token-values"
+detail = "1 design token(s) off the spec (design.md Colors): --muted (dark) is var(--row-muted-hover), colors.fg-muted is #7d8590"
+reason = "row-scoped override in the vendored settings-group, not the theme token"
+record = "https://github.com/ferraroroberto/project-scaffolding/issues/1540"
 
 # /perf-review (fleet-config skills/perf-review): "ready" is the empty take's
 # primary start, "Choose photos", visible on the Capture tab (the phone's
@@ -552,7 +561,7 @@ exclude  = ["LICENSE"]
 
 [design_lint_ratchet]
 enabled = true
-switch_on = ["palette-role", "shadow-layer", "decorative-gradient", "tint-mix", "radius-role", "accent-stripe", "padded-counter", "overline-caps", "js-color-literal"]
+switch_on = ["palette-role", "shadow-layer", "decorative-gradient", "tint-mix", "radius-role", "accent-stripe", "padded-counter", "overline-caps", "js-color-literal", "row-box"]
 
 # ---------------------------------------------------------------------------
 # Security ratchet. fleet_ratchets.security_ratchet runs maintained scanners (ruff's

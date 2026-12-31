@@ -78,6 +78,8 @@
   --icon-feature: 24px;
   /* row/hit-target heights the vendored nav uses (sm = hit-target.min, lg = rail tab) */
   --row-sm: 44px;
+  /* The pitch of two icon buttons in one row (row-control). */
+  --icon-btn-gap: 16px;
   --row-md: 52px;
   --row-lg: 60px;
   /* elevation — cards lean on surface + hairline border; the floating nav and
@@ -583,19 +585,15 @@ html, body {
    The page, its groups and rows are the vendored settings-group's; only what is
    this app's own lives here. */
 .settings-segmented { min-width: 0; margin-left: auto; }
-/* Delete all, the Storage group's labelled action (design.md: outlined danger in
-   a dialog): across the card, under a hairline on the rows' inset. */
-.settings-action {
-  margin: 0 var(--space-md);
-  padding: var(--space-sm) 0;
-  border-top: 1px solid var(--line-muted);
-}
+/* Delete all, alone below the Storage card (design.md: a destructive action
+   stands by itself), as wide as the cards. */
+.settings-action { margin-top: var(--space-md); }
 .settings-action > .button-tint { width: 100%; }
 
-/* Settings sheets: a note or one field, an error line in danger text. The
-   body's own class is `.settings-form`: `.settings-sheet` is the fleet's name
-   for a detail dialog (the vendored data-structure sheet carries it), and a
-   `display` rule on a dialog would show it while closed. */
+/* Settings sheets: a control and its note. The body's own class is
+   `.settings-form`: `.settings-sheet` is the fleet's name for a detail dialog
+   (the vendored data-structure sheet carries it), and a `display` rule on a
+   dialog would show it while closed. */
 .settings-form {
   display: grid;
   gap: var(--space-sm);
@@ -603,25 +601,6 @@ html, body {
 .settings-sheet-note {
   margin: 0;
   color: var(--muted);
-  font-size: var(--font-body-sm);
-}
-.settings-sheet-field {
-  display: grid;
-  gap: var(--space-xs);
-  font-size: var(--font-body-sm);
-}
-.settings-sheet-field .input-native {
-  height: var(--hit-min);
-  padding: 0 10px;
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius-md);
-  background: var(--input-bg);
-  color: var(--ink);
-  font-size: var(--font-body);
-}
-.settings-sheet-error {
-  margin: 0;
-  color: var(--danger-text);
   font-size: var(--font-body-sm);
 }
 /* The prompt sheet: the style's prompt, read-only and scrollable. */
