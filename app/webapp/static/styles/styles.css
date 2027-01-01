@@ -350,7 +350,9 @@ html, body {
   cursor: pointer;
 }
 .thumb-add-btn .icon { width: var(--icon-feature); height: var(--icon-feature); }
-.thumb-add-btn:not(:disabled):hover { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .thumb-add-btn:not(:disabled):hover { color: var(--ink); }
+}
 .thumb-add-btn:disabled { color: var(--line); cursor: default; }
 /* Icon-only rows: the icon-button box is the 44px floor, so neighbours at
    the row gap never overlap targets. */
