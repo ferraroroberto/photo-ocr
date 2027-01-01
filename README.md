@@ -177,6 +177,13 @@ Where new code goes, and why each top-level folder exists: [`docs/layout.md`](do
 ├── AGENTS.md                    one-line pointer to CLAUDE.md
 ├── README.md                    this file
 ├── src/                         logic layer — no UI imports
+│   ├── build_info.py            vendored: the commit and build time the process started from
+│   ├── password.py              vendored: the sign-in password and its sessions
+│   ├── safe_files/safe_body.py  vendored: a request body read under a size cap
+│   ├── schema_routes.py         vendored: the schema route behind Data structure
+│   ├── security_routes.py       vendored: the routes behind Security settings
+│   ├── self_restart.py          vendored: restart this app from its own process
+│   ├── self_update.py           vendored: fast-forward the checkout and install moved pins
 │   ├── app_config.py
 │   ├── webapp_config.py
 │   ├── image_utils.py           validate, EXIF-rotate, downscale, persist
