@@ -179,7 +179,7 @@ Where new code goes, and why each top-level folder exists: [`docs/layout.md`](do
 ├── src/                         logic layer — no UI imports
 │   ├── build_info.py            vendored: the commit and build time the process started from
 │   ├── password.py              vendored: the sign-in password and its sessions
-│   ├── safe_body.py             vendored: a request body read under a size cap
+│   ├── safe_files/safe_body.py  vendored: a request body read under a size cap
 │   ├── schema_routes.py         vendored: the schema route behind Data structure
 │   ├── security_routes.py       vendored: the routes behind Security settings
 │   ├── self_restart.py          vendored: restart this app from its own process
