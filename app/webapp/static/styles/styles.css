@@ -231,11 +231,12 @@ html, body {
 }
 
 /* Empty take: the vendored empty-state block, its two starts side by side
-   as equal 48px buttons (Choose photos the primary, Camera the tint). */
+   as 48px buttons, equal where both labels fit and stacked on a narrow phone
+   (Choose photos the primary, Camera the tint). */
 .take-empty { padding-bottom: var(--space-md); }
 .take-starts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-sm);
   width: 100%;
   max-width: 420px;
@@ -471,6 +472,7 @@ html, body {
 .extract-btn .icon,
 .take-start .icon { width: var(--icon-title); height: var(--icon-title); }
 .take-start { cursor: pointer; font-size: var(--font-label); }
+.take-starts .take-start { flex: 1 0 0; min-width: max-content; }
 .button-primary:active { transform: scale(0.98); }
 .extract-btn { flex: 1 1 auto; }
 
