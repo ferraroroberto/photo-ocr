@@ -667,6 +667,11 @@ html, body {
   margin: 0;
   font-size: var(--font-body-sm);
 }
+/* A row's fill runs to the card's edges, and the last row sits on the card's
+   edge unless Load more follows it. */
+.history-item { box-shadow: calc(-1 * var(--space-md)) 0 0 var(--row-fill, transparent), var(--space-md) 0 0 var(--row-fill, transparent); }
+.history-card { overflow: hidden; }
+.history-card:has(> .history-list > .history-item):not(:has(> .load-more-btn:not([hidden]))) { padding-bottom: 0; }
 .history-item .preview mark {
   background: color-mix(in srgb, var(--attention) 16%, transparent);
   color: inherit;
