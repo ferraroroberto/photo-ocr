@@ -205,7 +205,7 @@ Where new code goes, and why each top-level folder exists: [`docs/layout.md`](do
 │   │                            button · toast · build-watch · empty-state · base · text-size ·
 │   │                            action-row · modal · sign-in · switch · icon-button · select-native ·
 │   │                            segmented · row-control · page-foot · auto-update · usage-log · poll ·
-│   │                            data-structure · settings-group · security-settings),
+│   │                            data-structure · settings-group · security-settings · tokens),
 │   │                            copied verbatim from project-scaffolding, grouped as controls/, surfaces/, shell/, access/ and data/
 │   └── tray/                    system-tray launcher
 ├── config/
