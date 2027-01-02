@@ -1,4 +1,7 @@
 {
   "version": 1,
-  "entries": []
+  "entries": [
+    {"key": "contract: button-padding @ app/webapp/static/styles/sheet.css", "items": {"48px": 1, ">": 1, "a": 1, "at": 1, "button": 2, "min-height": 1, "on": 2, "px": 1, "raw": 1, "sheet-confirm": 1, "sheet.css": 1, "status FAIL": 1}},
+    {"key": "contract: button-padding @ app/webapp/static/styles/styles.css", "items": {"48px": 1, ">": 1, "a": 1, "at": 1, "button": 2, "min-height": 1, "on": 2, "px": 1, "raw": 1, "result-actions": 1, "result-copy": 1, "status FAIL": 1, "styles.css": 1}}
+  ]
 }
